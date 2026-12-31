@@ -1,0 +1,67 @@
+# How this fork works
+
+[Status](../STATUS.md) · [Modules](../02-Architecture/Modules.md) · [Findings](../10-Findings/README.md) · [Workflow](Workflow.md)
+
+[Titanciv/CloudriseReborn](https://github.com/Titanciv/CloudriseReborn) is a version of its own. It began as a copy of [RunZoR/CloudriseReborn](https://github.com/RunZoR/CloudriseReborn), called upstream here, and goes its own way since 31 December 2026. `main` is always the newest state.
+
+## What counts
+
+1. What was built here stays. From upstream comes what is missing here or repairs something, nothing else.
+2. Nobody rebuilds, renames or moves our work to look like upstream. If both have built the same thing, ours stays, and a better idea of the other one goes into it.
+3. The goal is the game as it was in the western version 2.1.19.42851. What the original never had is a tool of the game master or a switch that is off.
+4. Every feature is a [module](../02-Architecture/Modules.md), so that either side can take a single one from the other.
+
+## First steps
+
+```powershell
+git clone https://github.com/Titanciv/CloudriseReborn.git
+cd CloudriseReborn
+git remote add upstream https://github.com/RunZoR/CloudriseReborn.git
+```
+
+Start the assistant in this folder. It reads `AGENTS.md` and the [status](../STATUS.md) by itself. How to build and start the server is in [setup](../SETUP.md#from-source). The game itself is needed for that, in version 2.1.19.42851.
+
+## Who does what
+
+| Part | Does | Leaves behind |
+|---|---|---|
+| Looking | Reads another client, plays, watches videos, asks people who were there | [Findings](../10-Findings/README.md), one file for each topic |
+| Building | Compares a finding with 2.1.19.42851, builds it, tests it | A commit with its checks, and `built` in the finding |
+| Playing | The owner and his friends try it in the real game | A line in the [client tests](../CLIENT-TESTS.md) |
+
+One person can do several of these. Whoever only looks needs no .NET and no server.
+
+## Several people at once
+
+- **A branch says who is on what.** `git fetch` and `git branch -r` before you begin. Then make yours from the newest `main` and push it at once, still empty: `work/<topic>` to build, `findings/<topic>` to write something down. If there is one for your topic already, ask its owner or take another topic.
+- One finished thing is one commit. When the self-test and the check of the documentation pass, join the newest `main` into your branch, test again, move `main` forward and delete the branch.
+- `main` only moves forward. No force push, no rewritten commits.
+- Conflicts in `CHANGELOG.md` and the client tests: keep both sides. The dashboard and the boards are written by `sync-docs.ps1`.
+
+## Upstream
+
+**Looked at until b76931c (2026-12-31).** Change this line whenever you have looked further.
+
+```powershell
+git fetch upstream
+git log --oneline b76931c..upstream/main
+node tools/modules/modules.mjs compare upstream/main
+node tools/modules/modules.mjs take NAME upstream/main
+```
+
+Read each new commit and decide: missing here and good, take it. A repair of something both have, write it into our version. Something we have built ourselves, leave it. Name the commit of upstream in the changelog.
+
+Left out so far, because this fork has its own:
+
+| Upstream | Here |
+|---|---|
+| `Portraits.cs`, kept for the account | `Honors.cs`, for each character |
+| `Game.StoryWays.cs` | `Secluded.cs`, for all quests |
+| `Fight.BossPrograms.cs`, `Fight.Projectiles.cs` | The [programs](../03-Systems/Programs.md) of the client, for everybody |
+| Boss files without programs | `bosses/plain`, for a server with `enemies.programs` off |
+
+In the other direction upstream may take whatever it likes, the licence is the same. [Pull request 7](https://github.com/RunZoR/CloudriseReborn/pull/7) stays open for that and shows this `main` (its branch `classes-and-dungeons` is moved along with every push). Nobody writes there without a yes of the owner.
+
+## What never goes in
+
+Files, code, texts and pictures of any client. Keys or tools for protected files. Logs with names, addresses, passwords, `data/`. The licence is AGPL-3.0, everything here is public.

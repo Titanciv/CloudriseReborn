@@ -31,7 +31,7 @@ foreach ($rid in $Runtime) {
     }
     dotnet publish (Join-Path $root 'server') -c Release -r $rid --self-contained -p:DebugType=none -o (Join-Path $folder $place[$rid]) --nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "The server for $rid could not be built." }
-    Set-Content (Join-Path $folder 'VERSION.txt') "CloudriseReborn $Version`nSource: https://github.com/RunZoR/CloudriseReborn/tree/$commit"
+    Set-Content (Join-Path $folder 'VERSION.txt') "CloudriseReborn $Version`nSource: https://github.com/Titanciv/CloudriseReborn/tree/$commit"
 
     $files = Get-ChildItem $folder -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($folder.Length + 1).Replace('\', '/') }
     $bad = $files | Where-Object { $_ -match $never }

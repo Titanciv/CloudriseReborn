@@ -15,51 +15,23 @@ dotnet run -c Release --project server -- --selftest
 
 Each worktree owns its data, builds and docs. Never point it at the main data directory. Keep the existing port allocation (main 8001, lanes A/B/C 8011/8012/8013 only in an explicitly authorized test environment). Self-tests allocate free ports. Read extracted analysis inputs from the primary checkout only. Never copy or symlink them into disposable worktrees. Reserve the game window for one tester. Others use bots or self-tests. Never reuse pre-history-cleanup clones. Preserve local work and saves independently before a fresh clone.
 
-## Task locks
+## Who is on what
 
-Before starting work on a [board task](../05-Development/Task-Board.md), create a separate worktree as above. Use Node.js 22+ and Git with read and push access to the shared repository as `origin`. Run these commands from that worktree, replacing the example ID and public alias. Use a distinct alias for each worker, up to 32 letters, digits, dots, underscores or hyphens, starting with a letter or digit.
-
-```powershell
-node tools/docs/task-lock.mjs board
-node tools/docs/task-lock.mjs claim CMB-001 Codex-A
-```
-
-The board shows 🔒 with the worker and UTC start time or 🔓 beside each task. The image in the Markdown views can lag. Click it for [active locks](https://github.com/RunZoR/CloudriseReborn/tree/task-locks). Task status and dependencies still apply. A free task can be blocked or waiting for a client test. Changes spanning several tasks need coordination with their owners.
-
-Start only when the claim succeeds. The update must match the previous tip of the shared `task-locks` branch. If another worker gets there first, refresh and choose a different task or retry if yours is still free. Never work offline on an unconfirmed claim. Each person can lock up to three open tasks, counted over all workers of that person by the Git name (`git config user.name`), which the lock publishes. Use the same public name for every worker, never an email address. Keep the lock through integration. On resume, before integrating or after an uncertain push, verify ownership in the original worktree.
-
-```powershell
-node tools/docs/task-lock.mjs list
-node tools/docs/task-lock.mjs check CMB-001
-```
-
-Stop if the check fails. After verifying the main push, or when stopping work and handing it back, release from that same worktree before removing it.
-
-```powershell
-node tools/docs/task-lock.mjs release CMB-001
-```
-
-Locks never expire automatically. For a lost worktree, first confirm with the worker and project owner that work has stopped. Use `node tools/docs/task-lock.mjs recover ID ClaimId` with the exact ID and claim identifier from `list`. This cannot remove a newer claim. Recovery is a coordination rule for trusted contributors with push access. Never merge, delete or manually edit the coordination branch. Its generated records contain public aliases and timestamps. They have separate history and leave the main changelog and working files alone.
-
-Run `node --test tools/docs/task-lock.test.mjs` to test contention and recovery against a temporary local remote with network transports disabled.
+Branches of this repository say it, see [several people at once](Fork.md#several-people-at-once). Look at them before you begin and push your own at once.
 
 ## Integrate one branch at a time
 
-Commit and push the task branch, fetch and merge origin/main there. Preserve both contributors' findings, reconcile overlapping claims and regenerate indexes. If two exports diverged, increment beyond both versions. Run the full self-test. From clean updated main merge the task, repeat tests and documentation checks, push. Remove the worktree only after verifying integration and separately preserving all local data.
+Commit and push the task branch, fetch and merge origin/main there. Keep the work of both, settle what contradicts and write the indexes anew. If two exports diverged, increment beyond both versions. Run the full self-test. From clean updated main merge the task, repeat tests and documentation checks, push. Remove the worktree only after verifying integration and separately preserving all local data.
 
 After each main push run `git fetch origin main`, `git status --short --branch` and `git rev-list --left-right --count HEAD...origin/main`. Require a clean tree and 0/0. For a direct GitHub commit reconcile locally in the same task. Inspect differences before any adjustment. Only when `git diff --quiet origin/main --` and `git diff --cached --quiet` both succeed and HEAD is an ancestor of origin/main may you run `git reset --mixed origin/main` to align the index and branch while preserving files.
 
 ## Releases
 
-`.github/workflows/release.yml` builds every push to main and starts both downloads on clean Windows and Linux machines. Once a day after 21:00 in Berlin it also publishes them with all changes since the last release, if there are any. The tag is `v<day>`. GitHub starts timed runs late or not at all, so the first run after 21:00 publishes, a timed one or a push, if need be the next morning, still under the day it belongs to. `tools/release/due.sh` decides that and keeps a day from being published twice. Releases are never deleted automatically. `tools/release/package.ps1` decides what goes in: committed files and the fresh build, and it stops on anything that looks like game or player data. `tools/release/notes.sh` takes the news from the changelog. `tools/release/try.ps1` is the start check. GitHub has no game, so the self-test still runs locally before a push.
-
-The same run builds the `Dockerfile` and checks it with `tools/release/try-image.sh`. Every push to main then goes to `ghcr.io/runzor/cloudrisereborn` as `test`. With a release the same image also becomes `latest` and gets the version as a name. Of several pushes waiting at once only the newest is built. Its commit is in the label `org.opencontainers.image.revision`. `.dockerignore` lets in only what the image needs. The `compose.yaml` names `latest`, or what `CLOUDRISE_TAG` says, because the container makes `data/content` from the owner's [game pack](../02-Architecture/Overview.md#game-pack) whenever the export version changes. Images are not deleted automatically.
-
-To check the package without publishing: `powershell -ExecutionPolicy Bypass -File tools/release/package.ps1`, result in `publish/release`.
+This fork publishes no downloads and no images. `.github/workflows/release.yml` belongs to upstream and stops by itself in any other repository. `powershell -ExecutionPolicy Bypass -File tools/release/package.ps1` makes both downloads, for Windows and Linux, in `publish/release`. It decides what goes in, committed files and the fresh build, and stops on anything that looks like data of the game or of players. `tools/release/try.ps1` is the start check. The image for Docker is built from the folder, see [hosting](../HOSTING.md#docker).
 
 ## Knowledge lifecycle
 
-For a fresh clone with default hooks, copy tools/docs/pre-commit to .git/hooks/pre-commit and enable execution on Unix. Check for an existing hook or custom hooks path first and integrate without replacing it. The hook runs Node directly. It checks companion changes in the index and reads the working tree for page content. It stops on unstaged tracked edits under docs, tools/docs, server or Markdown files. Review untracked links before staging because CI sees committed files only. Git does not distribute active hooks through a clone.
+For a fresh clone with default hooks, copy tools/docs/pre-commit to .git/hooks/pre-commit and enable execution on Unix. Check for an existing hook or custom hooks path first and integrate without replacing it. The hook runs Node directly. It checks that a change of the server has its entry in the changelog and reads the working tree for page content. It stops on unstaged tracked edits under docs, tools/docs, server or Markdown files. Review untracked links before staging because CI sees committed files only. Git does not distribute active hooks through a clone.
 
 After checking a system against changed source files, run `pwsh -File tools/docs/sync-docs.ps1 -Review Housing` with its exact page name. This explicitly updates the review date and source fingerprint. Ordinary sync leaves both alone. Stage all intended files and run check again to validate companion changes. Avoid editing staged files before commit. Source fingerprints cover declared dependencies, so update the sources list when code moves.
 

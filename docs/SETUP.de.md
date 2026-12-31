@@ -16,10 +16,10 @@ Der Ausweis des Servers: 64 Zeichen, die nur zu diesem einen Server gehören. Da
 
 ## Aus dem Quelltext
 
-Die [Releases](https://github.com/RunZoR/CloudriseReborn/releases/latest) bringen den fertigen Server mit. Willst du ihn selbst bauen, installiere das [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (nicht nur die Runtime) und hole den Quelltext:
+Von dieser Fassung gibt es keine fertigen Downloads, die [Releases](https://github.com/RunZoR/CloudriseReborn/releases/latest) des ursprünglichen Projekts enthalten einen anderen Server. Installiere das [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (nicht nur die Runtime) und hole den Quelltext:
 
 ```powershell
-git clone https://github.com/RunZoR/CloudriseReborn.git
+git clone https://github.com/Titanciv/CloudriseReborn.git
 ```
 
 Danach wie gewohnt `launcher.cmd` öffnen. Es baut den Server vor dem Start. Ohne das SDK nimmt es den Server, der schon da ist. Von selbst lädt es keinen, denn die Releases enthalten die Hauptlinie und nicht diese Fassung (`$source` in `get-server.ps1`). Führe ab und zu `git pull` aus, damit die Skripte dazu passen. Alles Weitere gilt für beide Wege.

@@ -1,8 +1,9 @@
 # CloudriseReborn
 
-[![Zum Discord](https://img.shields.io/badge/Discord-Mitmachen-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/7cFpNnJ6Nc)
+> **Das ist eine eigene Fassung.** Sie ist aus [RunZoR/CloudriseReborn](https://github.com/RunZoR/CloudriseReborn) entstanden und wird seit dem 31. Dezember 2026 getrennt weiterentwickelt: alle zehn Klassen mit den ursprünglichen Programmen ihrer Fähigkeiten, ein eigener Kampf für jeden Boss, ein Fenster für den Spielleiter und vieles mehr. Die Downloads und der Discord des ursprünglichen Projekts gehören nicht zu dieser Fassung.
+> Willst du mithelfen oder dir einen einzelnen Teil für deinen Server nehmen? [So arbeitet dieser Fork](docs/01-Project/Fork.md) · [Module](docs/02-Architecture/Modules.md) (englisch)
 
-**Komm auf unseren Discord** (auf Englisch): <https://discord.gg/7cFpNnJ6Nc>
+**Discord des ursprünglichen Projekts** (auf Englisch): <https://discord.gg/7cFpNnJ6Nc>
 
 *[English version](README.md)*
 
@@ -42,7 +43,7 @@ Vieles mehr ist gebaut, aber nur mit dem automatischen Test geprüft. Einzelheit
 
 ## In drei Schritten
 
-**1. Herunterladen.** `CloudriseReborn-windows-x64.zip` aus dem [neuesten Release](https://github.com/RunZoR/CloudriseReborn/releases/latest) holen und den ganzen Ordner entpacken. Dort erscheint jeden Abend eine neue Version, wenn sich etwas geändert hat. Lieber selbst bauen? Siehe [aus dem Quelltext](docs/SETUP.de.md#aus-dem-quelltext).
+**1. Holen.** Von dieser Fassung gibt es keinen fertigen Download. Installiere das [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) und hole den Quelltext mit `git clone https://github.com/Titanciv/CloudriseReborn.git`, oder hier über den grünen Knopf „Code“, „Download ZIP“, und entpacke den ganzen Ordner. Der erste Start baut den Server von selbst. Mehr unter [aus dem Quelltext](docs/SETUP.de.md#aus-dem-quelltext).
 
 **2. Startfenster öffnen.** Im Ordner **`launcher.cmd`** doppelklicken.
 
@@ -97,12 +98,11 @@ Nach einem erfolgreichen Start oder einer Anmeldung merkt sich das Fenster deine
 | Port 8001 ist belegt | [Einen anderen Port nehmen](docs/SETUP.de.md#kommandozeile) |
 | Das Spiel startet, verbindet aber nicht | Über das Startfenster starten, nicht über Steam. In `data\server.log` nachsehen |
 
-Kommst du nicht weiter? Frag im [Discord](https://discord.gg/7cFpNnJ6Nc).
 
 ## Neue Version holen
 
-Server beenden, das [neueste Release](https://github.com/RunZoR/CloudriseReborn/releases/latest) in einen neuen Ordner entpacken und den alten Ordner `data` hineinkopieren. Darin liegen deine Charaktere.
-Mit Git: Server beenden, `git pull` ausführen und `launcher.cmd` wieder starten.
+Server beenden, `git pull` ausführen und `launcher.cmd` wieder starten.
+Ohne Git: das neue ZIP in einen neuen Ordner entpacken und den alten Ordner `data` hineinkopieren. Darin liegen deine Charaktere.
 
 ## Mehr dazu
 

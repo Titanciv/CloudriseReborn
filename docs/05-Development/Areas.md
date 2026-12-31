@@ -3,9 +3,7 @@
 
 [Task board](Task-Board.md) · [Roadmap](../ROADMAP.md) · [Archive](Archive.md)
 
-[![Active task locks](https://raw.githubusercontent.com/RunZoR/CloudriseReborn/task-locks/locks.svg)](https://github.com/RunZoR/CloudriseReborn/tree/task-locks)
-
-The image may be cached. Run `node tools/docs/task-lock.mjs board` for current 🔒 and 🔓 markers. [Claim the task](../01-Project/Workflow.md#task-locks) before starting.
+Who is on what: `git branch -r`. Push a branch of your own before you begin, see [several people at once](../01-Project/Fork.md#several-people-at-once).
 
 ## Core gameplay
 

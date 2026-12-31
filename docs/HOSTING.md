@@ -68,9 +68,11 @@ To stop, press Ctrl+C in the server window.
 
 The server runs without a window and without the game. It does need game data that is created from an installed game, so prepare it on a Windows PC.
 
-**1. On the Windows PC**, with the Windows download of a [release](https://github.com/RunZoR/CloudriseReborn/releases/latest): run `.\start.cmd -ServerOnly` once until it says "Server ready", so that `data\content` exists. Stop it with Ctrl+C.
+This version has no downloads to fetch. Make them yourself on the Windows PC with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0): `powershell -ExecutionPolicy Bypass -File tools/release/package.ps1` leaves one for Windows and one for Linux in `publish/release`.
 
-**2. On the Linux server**, unpack `CloudriseReborn-linux-x64.tar.gz` of the **same** release:
+**1. On the Windows PC**, in the unpacked download for Windows: run `.\start.cmd -ServerOnly` once until it says "Server ready", so that `data\content` exists. Stop it with Ctrl+C.
+
+**2. On the Linux server**, unpack `CloudriseReborn-linux-x64.tar.gz` from the **same** run:
 
 ```bash
 sudo mkdir -p /opt/cloudrise/data
@@ -132,17 +134,18 @@ sudo ufw allow 8101/tcp
 
 ## Docker
 
-The image `ghcr.io/runzor/cloudrisereborn` appears together with each [release](https://github.com/RunZoR/CloudriseReborn/releases/latest). It contains no game data, so that comes from your own game here too.
+The image is built from this folder, so take the whole folder to the computer that runs it (`git clone`, or the ZIP). The finished images of `ghcr.io/runzor` hold the original project and not this version. The image contains no game data, so that comes from your own game here too. Built this way it has not been tried yet.
 
-**1. On a Windows PC with the game**, unpack the Windows download and run `.\pack.cmd` once. After a few minutes there is `game\game.pack` with about 6 GB: everything from your game a server may need. The game itself does not change any more, so this pack stays good for later versions too.
+**1. On a Windows PC with the game**, open this folder and run `.\pack.cmd` once. After a few minutes there is `game\game.pack` with about 6 GB: everything from your game a server may need. The game itself does not change any more, so this pack stays good for later versions too.
 
-**2. Choose the computer for the container.** With Docker Desktop on the same PC, stay in this folder. For another computer copy `compose.yaml` and `game\game.pack` there, in the same arrangement, and on Linux run `chmod -R a+rX game`.
+**2. Choose the computer for the container.** With Docker Desktop on the same PC, stay in this folder. For another computer get this folder there and copy `game\game.pack` into it, in the same arrangement, and on Linux run `chmod -R a+rX game`.
 The pack contains data of the game: copy it only to your own server, never share it and never put it into an image you publish.
 To see whether the copy is complete: `docker compose run --rm server --check-pack /cloudrise/game/game.pack`.
 
 **3. Create your account, note the fingerprint and start:**
 
 ```shell
+docker compose build
 docker compose run --rm server --create-admin <name>
 docker compose run --rm server --fingerprint
 docker compose up -d
@@ -158,15 +161,8 @@ docker compose logs -f
 - The page of the shop cannot be reached in the container. Edit the shop on Windows with `shop.cmd` and copy `data/shop.json` the same way.
 - Backup: `docker compose stop`, `docker compose cp server:/cloudrise/data backup`, `docker compose start`. Keep it private.
 - The first start, and the first one after some updates, reads the game data from the pack. On a home server that took about 2 minutes and up to 5.6 GB of memory, so keep 6 GB free. A small computer takes longer. Until then nobody can connect. `docker compose logs -f` shows it.
-- Update: `docker compose pull`, then `docker compose up -d`. The server makes new game data by itself if the new version needs it. If a version ever needs a file the pack does not have, it names the file and does not start. Then repeat step 1 with the new download.
-- Update by itself, on Linux every night at 5:00 with `crontab -e`. It only restarts the server, and disconnects players, if there is a new release. The server copies its database at each start and keeps the last ten copies, but on the same disk:
-
-```
-0 5 * * * cd /path/to/the/folder && docker compose pull -q && docker compose up -d
-```
-
-- Test channel: `latest` is the release of the day, `test` the newest state of main, built after every push and checked only for starting. To follow it, write `CLOUDRISE_TAG=test` into a file `.env` beside `compose.yaml`, then update as above. Accounts and characters stay, because the volume is the same. Make a backup first and keep it somewhere else. An older version does not open a database that a newer one has changed, so go back to `latest` only once the next release has appeared. The commit in use: `docker image inspect ghcr.io/runzor/cloudrisereborn:test --format '{{index .Config.Labels "org.opencontainers.image.revision"}}'`.
-- Without a pack, for example with less than 8 GB of memory: run `.\start.cmd -ServerOnly` on the Windows PC until it says "Server ready", copy `data\content` beside `compose.yaml` and switch on its line in that file. Then the image has to be of the same version as the Windows download, so write that version into `.env`, for example `CLOUDRISE_TAG=2026.12.30`, and repeat this for each update.
+- Update: `git pull`, then `docker compose up -d --build`. The server makes new game data by itself if the new version needs it. If a version ever needs a file the pack does not have, it names the file and does not start. Then repeat step 1 with the new version.
+- Without a pack, for example with less than 8 GB of memory: run `.\start.cmd -ServerOnly` on the Windows PC until it says "Server ready", copy `data\content` beside `compose.yaml` and switch on its line in that file. Then both have to be of the same version, so repeat this after every update.
 
 ## How players join
 

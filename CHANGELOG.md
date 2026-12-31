@@ -4,6 +4,12 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2026-12-31
 
+- New: **A version of its own.** This server goes its own way from today on, and anybody can take single parts of it for theirs.
+  - `main` of Titanciv/CloudriseReborn is the newest state. Our work stays, from upstream comes what is missing here or repairs something ([how this fork works](docs/01-Project/Fork.md)). `AGENTS.md` says so to every assistant.
+  - Every function is a [module](docs/02-Architecture/Modules.md). `tools/modules/modules.mjs` lists them, compares two versions and carries one over, in both directions. Tried with the card of a player in upstream at b76931c: one new file, six places in three others, all checks passed there.
+  - What somebody learns from another version, a video or a guide has a place of its own, [findings](docs/10-Findings/README.md), with rules and a list of what helps most.
+  - `docs/STATUS.md` is short now, the old one is `docs/STATUS-LOG.md`. The handover for the join went into the page about modules. Locks for tasks are gone, a branch says who is on what. A commit with findings or notes alone needs no entry here.
+  - The guides no longer send anybody to the downloads and images of upstream. `compose.yaml` builds the image from this folder, not tried yet. No change of the server.
 - Improved: **Biography requirements** Some side stories now ask for reputation, friendship, time played or a visit to a place before they start.
   - BIO-001 without collections and achievements. Factions 30, 47 and 49 stay waived. Self-test only, W21 open. Export 134, database step 26. One dungeon stroll check failed once in a complete run.
   - Joined with main up to b76931c, here with export 136.
@@ -180,7 +186,7 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 - Fixed: **Self-rescue from the first second.** A Reaper who heals can raise themselves with a heart of the group even right after a boss fight has begun.
   - The hearts of a fight were only counted out at the next tick, up to a second later (`PoolOf`). A check failed on a busy computer because of it.
   - Six more checks no longer depend on the speed of the computer or on chance: zones on the ground count from the moment the boss begins and he does not strike in between, the blow with which a summoned animal leaps is a certain one (`forced_state` 1), because one in five is seen through and moves nobody, as in the original (`effect_do_result` in the client's `combat/server/combat_system`).
-  - A handover for the join is in [docs/09-Handover/ACTIVE.md](docs/09-Handover/ACTIVE.md). No export or storage change. Self-test only.
+  - A handover for the join is in [docs/02-Architecture/Modules.md](docs/02-Architecture/Modules.md). No export or storage change. Self-test only.
 
 - New: **First acted talk** One side quest in the open world now plays its short talk after you accept it and when you reach its goal.
   - Message 643 for quest 3605 only, as a try. `Quest.Acts` from `quest_dialog`, `Quests.Acted`. QST-004 step 3, self-test only, W20 open. Export 133, no database step.

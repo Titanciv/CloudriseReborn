@@ -26,7 +26,8 @@ const changes = process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_EVENT_
   : git('diff','--cached','--name-only')
 if(mode!=='sync' && changes){
   const changed=new Set(changes.split('\n'))
-  for(const f of ['docs/STATUS.md','CHANGELOG.md']) if(!changed.has(f)) fail('Missing companion change: '+f)
+  // Notes and findings can be corrected on their own. Everything else tells the players what it brings.
+  if([...changed].some(f=>!f.startsWith('docs/')&&!f.endsWith('.md'))&&!changed.has('CHANGELOG.md')) fail('Missing companion change: CHANGELOG.md')
   for(const base of ['README','docs/SETUP','docs/HOSTING']){
     if(changed.has(base+'.md')!==changed.has(base+'.de.md')) fail('Update both languages: '+base)
   }
@@ -106,6 +107,10 @@ if(paths.has(handover)){
   if(h.type!=='handover'||!dateOK(h.updated)||!tasks.some(t=>t.id===h.task&&t.status!=='done')) fail('Handover needs an unfinished task and date')
   if(age(h.updated)>7) warn('Check unresolved handover')
 }
+for(const f of notes) if(f.startsWith('docs/10-Findings/')&&!f.endsWith('/README.md')){
+  const m=meta(f)
+  if(!['new','same','different','built','question'].includes(m.status)||!['read','seen','remembered','guessed'].includes(m.sure)||!dateOK(m.found||'')||!m.version||!m.by) fail(f+' invalid finding')
+}
 const version=read('server/Content.cs').match(/const int Version\s*=\s*(\d+)/)?.[1]
 const schema=read('server/Database.cs').match(/\bSteps\s*=\s*\[([^\]]+)\]/)?.[1].split(',').filter(x=>x.trim()).length
 if(!version||!schema) fail('Cannot derive versions')
@@ -154,8 +159,7 @@ function section(title,rows){
   ])]
 }
 const nav='[Play sessions](../06-Testing/Play-Sessions.md) · [Roadmap](../ROADMAP.md) · [Client checks](../CLIENT-TESTS.md) · [By area](Areas.md) · [Archive](Archive.md) · [Task template](../99-Templates/Task.md)'
-const locks=['','[![Active task locks](https://raw.githubusercontent.com/RunZoR/CloudriseReborn/task-locks/locks.svg)](https://github.com/RunZoR/CloudriseReborn/tree/task-locks)','',
-  'The image may be cached. Run `node tools/docs/task-lock.mjs board` for current 🔒 and 🔓 markers. [Claim the task](../01-Project/Workflow.md#task-locks) before starting.']
+const locks=['','Who is on what: `git branch -r`. Push a branch of your own before you begin, see [several people at once](../01-Project/Fork.md#several-people-at-once).']
 generate(board,['# Task board',notice,'',nav,...locks,'',
   'Now holds at most three tasks to build and one [play session](../06-Testing/Play-Sessions.md). Below, each open task appears once by status, phase before priority. Operations run alongside the phases.',
   ...section('Now',queue),
@@ -167,9 +171,9 @@ generate('docs/05-Development/Areas.md',['# Gameplay areas',notice,'','[Task boa
   ...Object.entries(areas).flatMap(([area,title])=>section(title,active.filter(t=>t.area===area)))])
 generate('docs/05-Development/Archive.md',['# Completed tasks',notice,'','[Task board](Task-Board.md) · [By area](Areas.md)',
   ...section('Done',tasks.filter(t=>t.status==='done'))])
-generate(home,['# CloudriseReborn',notice,'','[Current work](../STATUS.md) · [Roadmap](../ROADMAP.md) · [Task board](../05-Development/Task-Board.md) · [Workflow](../01-Project/Workflow.md)',
+generate(home,['# CloudriseReborn',notice,'','[Current work](../STATUS.md) · [Roadmap](../ROADMAP.md) · [Task board](../05-Development/Task-Board.md) · [How this fork works](../01-Project/Fork.md) · [Workflow](../01-Project/Workflow.md)',
   '', 'Content export **'+version+'** · SQLite schema **'+schema+'** · '+(paths.has(handover)?'[Active handover](../09-Handover/ACTIVE.md)':'No active handover'),
-  '', '## Knowledge','', '[Architecture](../02-Architecture/Overview.md) · [Protocol](../PROTOCOL.md) · [Decisions](../08-Decisions/Decisions.md) · [Research](../07-Research/Research.md) · [Tools](../TOOLS.md)',
+  '', '## Knowledge','', '[Architecture](../02-Architecture/Overview.md) · [Modules](../02-Architecture/Modules.md) · [Findings](../10-Findings/README.md) · [Protocol](../PROTOCOL.md) · [Decisions](../08-Decisions/Decisions.md) · [Research](../07-Research/Research.md) · [Tools](../TOOLS.md)',
   '', '[Setup](../SETUP.md) · [Hosting](../HOSTING.md) · [Database](../DATABASE.md) · [Commands](../COMMANDS.md)',
   '', '## Client coverage','', '[Procedures and evidence](../CLIENT-TESTS.md) · [Test strategy](../06-Testing/Strategy.md)','',
   ...['open','partial','failed','client-verified'].map(k=>'- '+k+' ('+(counts[k]?.length||0)+') '+(counts[k]||[]).join(', ')),

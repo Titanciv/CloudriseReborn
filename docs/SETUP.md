@@ -16,10 +16,10 @@ It is the server's ID card: 64 characters that belong to this one server. With i
 
 ## From source
 
-The [releases](https://github.com/RunZoR/CloudriseReborn/releases/latest) bring the finished server. To build it yourself, install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (not just the runtime) and get the source:
+This version has no finished downloads, the [releases](https://github.com/RunZoR/CloudriseReborn/releases/latest) of the original project hold another server. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (not just the runtime) and get the source:
 
 ```powershell
-git clone https://github.com/RunZoR/CloudriseReborn.git
+git clone https://github.com/Titanciv/CloudriseReborn.git
 ```
 
 Then open `launcher.cmd` as usual. It builds the server before the start. Without the SDK it uses the server that is already there. It fetches none by itself, because the releases hold the main line and not this version (`$source` in `get-server.ps1`). Run `git pull` from time to time, so that the scripts fit. Everything below works the same in both.

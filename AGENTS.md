@@ -1,25 +1,33 @@
-# CloudriseReborn contributor instructions
+# CloudriseReborn, fork of Titanciv: instructions for every assistant
 
-Read this file and [current status](docs/STATUS.md) in full before every task, including small changes and after context resets. Claude imports both. Follow the active handover if present, then [workflow](docs/01-Project/Workflow.md), [roadmap](docs/ROADMAP.md), task, linked system, protocol and tests. Use the same records across assistants. Speak German with the owner unless asked otherwise. Write project knowledge, new code comments, file names, tasks, commits and changelog entries in English. Preserve localized user guides and original identifiers.
+Read this file and the [current status](docs/STATUS.md) before every task, also after a context reset. Claude loads both by itself. Then only what the task needs: its page in `docs/03-Systems`, the protocol, the [client tests](docs/CLIENT-TESTS.md) it touches. [How this fork works](docs/01-Project/Fork.md) is for the first time.
 
-Build a complete independent server including housing for Swords of Legends Online 2.1.19.42851. The Western service closed on 2023-06-30. AGPL-3.0. Treat everything committed as public. Only the owner changes repository visibility.
+Speak German with the owner, short and without technical terms, unless asked otherwise. Write code comments, notes, file names, commits and the changelog in English. Leave localized guides and original identifiers as they are.
+
+The goal is a complete independent server for Swords of Legends Online 2.1.19.42851, the western version that closed on 2023-06-30, as it was in the original. AGPL-3.0. Everything committed is public. Only the owner changes the visibility of the repository.
+
+## This fork
+
+- It is a version of its own, and its `main` is the newest state. What was built here has priority. From [upstream](https://github.com/RunZoR/CloudriseReborn) comes only what is missing here or repairs something. Never rebuild our work just to be alike.
+- Every feature is a [module](docs/02-Architecture/Modules.md): files named after it, few lines elsewhere, one commit. So either side can take a single one: `node tools/modules/modules.mjs`.
+- Several people work here, each with an assistant. Run `git fetch` and `git branch -r` first, a branch says that somebody is on it. Push your own at once, still empty.
+- Look for new [findings](docs/10-Findings/README.md) before you build. What you learn from another version, a video or a guide goes there first, in own words.
+- Write nothing to upstream, no comment and no pull request, without a yes of the owner.
 
 ## Before editing
 
-- Run `git status --short --branch`. Stop and ask about foreign changes. Never overwrite or discard them. On main run `git fetch origin main` and fast-forward a clean, strictly behind branch with `git merge --ff-only origin/main`. Investigate divergence.
-- Before building a new game mechanic, first check public sources: changelogs, official and player guides, wikis, Reddit, Steam. Compare them with the client data. Note links and open questions in the system note, mark what stays an estimate.
-- One worker per directory. Up to three concurrent tasks per person, each in a separate branch and worktree. Only one session uses the game. Follow the workflow for isolation, merges and recovery.
-- Match the request to the [task board](docs/05-Development/Task-Board.md) even when no ID was given. Run `node tools/docs/task-lock.mjs board` for current locks. For a listed task run `node tools/docs/task-lock.mjs claim ID Alias` in your task worktree with its ID and a distinct public alias. Start only after a successful claim. On conflict or error stop that task.
-- When resuming a claimed task and before integration, run `node tools/docs/task-lock.mjs check ID`. Stop if it fails. Keep the lock until the main push is verified or you give up the task, then run `node tools/docs/task-lock.mjs release ID` in the claiming worktree. Never take over another worker's lock. See [task locks and recovery](docs/01-Project/Workflow.md#task-locks).
-- Never change the game directory without asking and backing up first. Never bypass client protections. Announce a server restart before disconnecting a client. Stop only processes you started.
-- Never delete data/. Back up before storage changes, retain old saves (Place.From, Quests.State.From, OldSaves), append migrations to Database.Steps only. Keep world data out of players.db. Use IStorage for player state and SafeFile for new server files.
-- Generate content from installed tables in server/Content.cs and increment Version for export changes. No hardcoded machine paths, client content, quest text, private logs, credentials, data/, analyse/skripte/ or analyse/arbeitsdaten/ in Git.
-- Default to 127.0.0.1 without passwords. LAN requires explicit -Lan, private addresses and passwords. Internet requires explicit -Internet, passwords and TLS for game traffic. No disable switches. Configuration alone never opens access. Never change ports or firewall rules on the owner's PC.
-- Validate values, ownership and proximity (CanTalk) on the server. Use Allowed for uncertain rules that might hit a legitimate client. Administrators may proceed with a Rule: log entry.
+- Run `git status --short --branch`. Stop and ask about changes that are not yours. Never overwrite or discard them. Move a clean `main` forward with `git merge --ff-only origin/main`.
+- Before building something of the game, look at public sources and at the data of the client. Note links and what stays a guess. What the original never had is a tool of the game master or a switch that is off.
+- One worker per folder. Several tasks at once need a branch and a worktree each, see the [workflow](docs/01-Project/Workflow.md). Only one session uses the game.
+- Never change the folder of the game without asking and a backup. Never bypass a protection of a client, encrypted files stay closed. Announce a restart of the server before anybody is disconnected. Stop only processes you started.
+- Never delete data/. Back up before changes to the storage, keep the reading of old saves (Place.From, Quests.State.From, OldSaves), append to the end of Database.Steps only. No world data in players.db. Use IStorage for players and SafeFile for new files of the server.
+- Content comes from the installed tables through server/Content.cs. Raise Version when the export changes. Nothing of a client goes into Git: no files, texts, pictures. Nor paths of a computer, private logs, credentials, data/, analyse/skripte/ or analyse/arbeitsdaten/.
+- The default is 127.0.0.1 without passwords. A LAN needs -Lan, private addresses and passwords. The internet needs -Internet, passwords and TLS for the traffic of the game. No switches to turn that off, and a configuration alone never opens anything. Never change ports or firewall rules on the owner's PC.
+- The server checks values, ownership and distance (CanTalk). Use Allowed for uncertain rules that might hit an honest client. Administrators may go on with a line "Rule:" in the log.
 
 ## Finish every change
 
-1. After server edits run `dotnet build server -c Release` and `dotnet run -c Release --project server -- --selftest`. Add test steps for new messages. Never commit failing tests. See [testing](docs/06-Testing/Strategy.md) for locked binaries and launcher checks.
-2. Keep evidence scoped. Only real game observations count as client verification. Reconcile linked notes, tests, assumptions and protocol, remove superseded claims and close temporary handovers. Document remaining failures in docs/STATUS.md and your reply. Update paired guides together. Refresh docs/assets/ launcher images after visual changes.
-3. Include **docs/STATUS.md and CHANGELOG.md in the same commit** as each change. Group entries under the current Berlin date (## YYYY-MM-DD), newest day first. Reuse an existing heading for the same day. The external daily player feed publishes unique first-line titles on main. Never reword older entries. Add one English line starting with `- New:`, `- Improved:` or `- Fixed:`, a short bold title and at most one simple player-facing sentence. Keep paths, checks, identifiers, private information and technical detail out of that line. Indent details below it.
-4. Run `pwsh -File tools/docs/sync-docs.ps1` then `pwsh -File tools/docs/check-docs.ps1`. Inspect staged changes and git status. Commit each finished change separately with a short English subject and push. Never rewrite main. Follow the workflow through integration and remote verification.
+1. Run `dotnet build server -c Release` and `dotnet run -c Release --project server -- --selftest`. New messages get steps in it. Never commit failing tests. Some parts need the installed game, see [testing](docs/06-Testing/Strategy.md).
+2. Only what somebody saw in the real game counts as seen. Everything else is "self-test only". Correct the pages, tests and guesses the change touches, and [status](docs/STATUS.md) where it is no longer right. Say in your answer what still fails.
+3. Put an entry on top of `CHANGELOG.md` in the same commit, under the date in Berlin (## YYYY-MM-DD, newest first). One English line for players, starting with `- New:`, `- Improved:` or `- Fixed:`, then a short bold title and one simple sentence. Details go below, indented: cases, files, export, database step, how far it was tested. Never reword older entries.
+4. Run `pwsh -File tools/docs/sync-docs.ps1`, then `pwsh -File tools/docs/check-docs.ps1` (or `node tools/docs/docs.mjs sync` and `check`). Look at what is staged. One commit for each finished change, a short English subject, then push. `main` only moves forward.

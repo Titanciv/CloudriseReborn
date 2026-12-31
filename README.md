@@ -1,8 +1,9 @@
 # CloudriseReborn
 
-[![Join our Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/7cFpNnJ6Nc)
+> **This is a version of its own.** It grew out of [RunZoR/CloudriseReborn](https://github.com/RunZoR/CloudriseReborn) and is developed separately since 31 December 2026: all ten classes with the original programs of their skills, a fight of its own for every boss, a window for the game master and much more. The downloads and the Discord of the original project do not belong to this version.
+> Want to help, or take a single part for your own server? [How this fork works](docs/01-Project/Fork.md) · [Modules](docs/02-Architecture/Modules.md)
 
-**Join our Discord:** <https://discord.gg/7cFpNnJ6Nc>
+**Discord of the original project:** <https://discord.gg/7cFpNnJ6Nc>
 
 *[Deutsche Fassung](README.de.md)*
 
@@ -30,8 +31,8 @@ Remaining limits
 
 - Flight and gliding have been observed. Boost and the first quest cutscene need further tests.
 - Housing purchases and travel work in tested cases. Furniture placement and production need client checks.
-- Skill leveling and guild land are missing.
-- LAN and internet games have never been tried between two PCs
+- Guild land, arenas and battlefields are missing.
+- Three players on three PCs have played together over a private network. More than that, and an open server on the internet, has not been tried
 
 Many more things are built but only checked by the automated test. Details are in [docs/STATUS.md](docs/STATUS.md).
 
@@ -42,7 +43,7 @@ Many more things are built but only checked by the automated test. Details are i
 
 ## Three steps
 
-**1. Download.** Get `CloudriseReborn-windows-x64.zip` from the [latest release](https://github.com/RunZoR/CloudriseReborn/releases/latest) and unpack the whole folder. A new version appears there every evening if something changed. Prefer to build it yourself? See [from source](docs/SETUP.md#from-source).
+**1. Get it.** This version has no finished download. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), then get the source with `git clone https://github.com/Titanciv/CloudriseReborn.git`, or here with the green button "Code", "Download ZIP", and unpack the whole folder. The first start builds the server by itself. More in [from source](docs/SETUP.md#from-source).
 
 **2. Start the launcher.** Double-click **`launcher.cmd`** in the folder.
 
@@ -97,12 +98,11 @@ After a successful start or login the launcher remembers your entries, for hosti
 | Port 8001 is in use | [Use another port](docs/SETUP.md#command-line) |
 | The game starts but does not connect | Start it with the launcher, not through Steam. Look into `data\server.log` |
 
-Still stuck? Ask on [Discord](https://discord.gg/7cFpNnJ6Nc).
 
 ## Updating
 
-Stop the server, unpack the [latest release](https://github.com/RunZoR/CloudriseReborn/releases/latest) into a new folder and copy your old `data` folder into it. It holds your characters.
-With Git: stop the server, run `git pull` and start `launcher.cmd` again.
+Stop the server, run `git pull` and start `launcher.cmd` again.
+Without Git: unpack the new ZIP into a new folder and copy your old `data` folder into it. It holds your characters.
 
 ## More
 

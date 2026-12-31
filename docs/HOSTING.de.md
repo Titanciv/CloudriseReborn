@@ -68,9 +68,11 @@ Zum Beenden im Serverfenster Strg+C drücken.
 
 Der Server läuft ohne Fenster und ohne das Spiel. Er braucht aber Spieldaten, die aus einem installierten Spiel entstehen. Deshalb bereitest du ihn auf einem Windows-PC vor.
 
-**1. Auf dem Windows-PC** mit dem Windows-Download eines [Releases](https://github.com/RunZoR/CloudriseReborn/releases/latest) einmal `.\start.cmd -NurServer` ausführen, bis „Server ready“ erscheint. Dann gibt es `data\content`. Mit Strg+C beenden.
+Von dieser Fassung gibt es keine Downloads. Erzeuge sie selbst auf dem Windows-PC mit dem [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0): `powershell -ExecutionPolicy Bypass -File tools/release/package.ps1` legt einen für Windows und einen für Linux in `publish/release`.
 
-**2. Auf dem Linux-Server** `CloudriseReborn-linux-x64.tar.gz` **desselben** Releases entpacken:
+**1. Auf dem Windows-PC** im entpackten Windows-Download einmal `.\start.cmd -NurServer` ausführen, bis „Server ready“ erscheint. Dann gibt es `data\content`. Mit Strg+C beenden.
+
+**2. Auf dem Linux-Server** `CloudriseReborn-linux-x64.tar.gz` **desselben** Laufs entpacken:
 
 ```bash
 sudo mkdir -p /opt/cloudrise/data
@@ -132,17 +134,18 @@ sudo ufw allow 8101/tcp
 
 ## Docker
 
-Das Image `ghcr.io/runzor/cloudrisereborn` erscheint zusammen mit jedem [Release](https://github.com/RunZoR/CloudriseReborn/releases/latest). Es enthält keine Spieldaten, die kommen auch hier aus deinem eigenen Spiel.
+Das Image wird aus diesem Ordner gebaut. Bring also den ganzen Ordner auf den Rechner, der es ausführt (`git clone` oder das ZIP). Die fertigen Images von `ghcr.io/runzor` enthalten das ursprüngliche Projekt und nicht diese Fassung. Im Image sind keine Spieldaten, die kommen auch hier aus deinem eigenen Spiel. So gebaut wurde es noch nicht ausprobiert.
 
-**1. Auf einem Windows-PC mit dem Spiel** den Windows-Download entpacken und einmal `.\pack.cmd` ausführen. Nach ein paar Minuten gibt es `game\game.pack` mit etwa 6 GB: alles aus deinem Spiel, was ein Server brauchen kann. Das Spiel selbst ändert sich nicht mehr, deshalb taugt dieses Paket auch für spätere Versionen.
+**1. Auf einem Windows-PC mit dem Spiel** diesen Ordner öffnen und einmal `.\pack.cmd` ausführen. Nach ein paar Minuten gibt es `game\game.pack` mit etwa 6 GB: alles aus deinem Spiel, was ein Server brauchen kann. Das Spiel selbst ändert sich nicht mehr, deshalb taugt dieses Paket auch für spätere Versionen.
 
-**2. Den Rechner für den Container wählen.** Mit Docker Desktop auf demselben PC bleibst du in diesem Ordner. Für einen anderen Rechner kopierst du `compose.yaml` und `game\game.pack` in derselben Anordnung dorthin und führst unter Linux `chmod -R a+rX game` aus.
+**2. Den Rechner für den Container wählen.** Mit Docker Desktop auf demselben PC bleibst du in diesem Ordner. Für einen anderen Rechner holst du diesen Ordner dorthin, kopierst `game\game.pack` in derselben Anordnung hinein und führst unter Linux `chmod -R a+rX game` aus.
 Das Paket enthält Daten des Spiels: nur auf den eigenen Server kopieren, nie weitergeben und nie in ein Image packen, das du veröffentlichst.
 Ob die Kopie vollständig ist, zeigt `docker compose run --rm server --check-pack /cloudrise/game/game.pack`.
 
 **3. Konto anlegen, Fingerabdruck notieren und starten:**
 
 ```shell
+docker compose build
 docker compose run --rm server --create-admin <Name>
 docker compose run --rm server --fingerprint
 docker compose up -d
@@ -158,15 +161,8 @@ docker compose logs -f
 - Die Seite der Shop-Verwaltung ist im Container nicht erreichbar. Bearbeite den Shop unter Windows mit `shop.cmd` und kopiere `data/shop.json` auf dieselbe Weise.
 - Sicherung: `docker compose stop`, `docker compose cp server:/cloudrise/data backup`, `docker compose start`. Nicht weitergeben.
 - Der erste Start, und der erste nach manchen Updates, liest die Spieldaten aus dem Paket. Auf einem Homeserver dauerte das etwa 2 Minuten und brauchte bis zu 5,6 GB Arbeitsspeicher, halte also 6 GB frei. Ein kleiner Rechner braucht länger. So lange kann sich niemand verbinden. `docker compose logs -f` zeigt es.
-- Aktualisieren: `docker compose pull`, dann `docker compose up -d`. Braucht die neue Version andere Spieldaten, erzeugt der Server sie selbst. Fehlt ihr einmal eine Datei im Paket, nennt er sie und startet nicht. Dann Schritt 1 mit dem neuen Download wiederholen.
-- Von selbst aktualisieren, unter Linux jede Nacht um 5 Uhr mit `crontab -e`. Der Server startet nur neu, und trennt nur dann die Spieler, wenn es ein neues Release gibt. Bei jedem Start kopiert er seine Datenbank und behält die letzten zehn Kopien, aber auf derselben Platte:
-
-```
-0 5 * * * cd /pfad/zum/ordner && docker compose pull -q && docker compose up -d
-```
-
-- Testkanal: `latest` ist das Release des Tages, `test` der neueste Stand von main, nach jedem Push gebaut und nur auf das Starten geprüft. Um ihm zu folgen, `CLOUDRISE_TAG=test` in eine Datei `.env` neben `compose.yaml` schreiben und wie oben aktualisieren. Konten und Charaktere bleiben, weil das Volume dasselbe ist. Vorher eine Sicherung machen und woanders aufbewahren. Eine ältere Version öffnet keine Datenbank, die eine neuere geändert hat. Wechsle deshalb erst zu `latest` zurück, wenn das nächste Release erschienen ist. Der verwendete Commit: `docker image inspect ghcr.io/runzor/cloudrisereborn:test --format '{{index .Config.Labels "org.opencontainers.image.revision"}}'`.
-- Ohne Paket, zum Beispiel mit weniger als 8 GB Arbeitsspeicher: Auf dem Windows-PC `.\start.cmd -NurServer` ausführen, bis „Server ready“ erscheint, `data\content` neben `compose.yaml` kopieren und dessen Zeile in dieser Datei einschalten. Das Image muss dann dieselbe Version haben wie der Windows-Download. Trage sie in `.env` ein, zum Beispiel `CLOUDRISE_TAG=2026.12.30`, und wiederhole das bei jedem Update.
+- Aktualisieren: `git pull`, dann `docker compose up -d --build`. Braucht die neue Version andere Spieldaten, erzeugt der Server sie selbst. Fehlt ihr einmal eine Datei im Paket, nennt er sie und startet nicht. Dann Schritt 1 mit der neuen Fassung wiederholen.
+- Ohne Paket, zum Beispiel mit weniger als 8 GB Arbeitsspeicher: Auf dem Windows-PC `.\start.cmd -NurServer` ausführen, bis „Server ready“ erscheint, `data\content` neben `compose.yaml` kopieren und dessen Zeile in dieser Datei einschalten. Beide müssen dann von derselben Fassung sein, wiederhole das also nach jedem Update.
 
 ## So treten Mitspieler bei
 
