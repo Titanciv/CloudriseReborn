@@ -13,8 +13,8 @@ static class Items
         public int[] Save() => [Slots, Storage, Stack, Sell, Vocations, Level, Discard ? 1 : 0, Capacity, Buy];
     }
 
-    /// <summary>What using an item does. Consume is how many are used up. Gear: it holds a random piece of equipment of this item level. Any: one of these items. Exterior: clothes for the wardrobe. Portrait and Title: see <see cref="Honors"/>.</summary>
-    public sealed record Use(int Consume, long Money, int Heal, int[][] Gives, int Mount = 0, int Pet = 0, int Gear = 0, int[]? Pool = null, int[]? Any = null, int Exterior = 0, int Title = 0, int Portrait = 0, int[][]? Elixirs = null);
+    /// <summary>What using an item does. Consume is how many are used up. Gear: it holds a random piece of equipment of this item level. Any: one of these items. Exterior: clothes for the wardrobe. Portrait and Title: see <see cref="Honors"/>. Collects: an entry of the collections.</summary>
+    public sealed record Use(int Consume, long Money, int Heal, int[][] Gives, int Mount = 0, int Pet = 0, int Gear = 0, int[]? Pool = null, int[]? Any = null, int Exterior = 0, int Title = 0, int Portrait = 0, int[][]? Elixirs = null, int Collects = 0);
 
     /// <summary>How long an item cannot be used again, in ms, and the shared cooldowns it starts. Potions of all kinds rest together, for instance.</summary>
     public sealed record Pause(int Time, int[] Together);
@@ -216,6 +216,16 @@ sealed partial class Bag
             && stack.Key.Place == PlaceOf(Items.Of(i.Tid)!) ? (stack.Key.Place, stack.Key.Slot, i.Tid) : null;
 
     public long MasterValue(int kind, int npc) => _claims.GetValueOrDefault((0, kind, npc));
+
+    const int CollectionPlace = -100;
+    /// <summary>Entries of the collections that came from an item, see Game.Collections, and since when in seconds.</summary>
+    public IEnumerable<int> Collected => _claims.Where(c => c.Key is { Map: 0, Mode: CollectionPlace }).Select(c => c.Key.Source);
+    public long CollectedSince(int id) => _claims.GetValueOrDefault((0, CollectionPlace, id));
+    public bool HasCollected(int id) => _claims.ContainsKey((0, CollectionPlace, id));
+    public void Collect(int id, long since) => _claims[(0, CollectionPlace, id)] = since;
+
+    /// <summary>Whether a spirit was never led away before, whatever the week.</summary>
+    public bool NeverLed(int map, int tid) => !_claims.ContainsKey((map, SpiritCore, tid)) && !_claims.ContainsKey((map, SpiritAgain, tid));
 
     const int TitlePlace = -80, TitleWorn = -81;
     public const long ForGood = 1;

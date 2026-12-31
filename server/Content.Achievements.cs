@@ -20,6 +20,8 @@ static partial class Content
         var maps = t["scene"].Where(s => s is { Key: long, Value: Table }).Select(s => (Map: (int)(long)s.Key, Name: Unwrapped(Str((Table)s.Value!, "name")))).Where(s => s.Name.Length > 1).ToLookup(s => s.Name, s => s.Map);
         var areas = (t.GetValueOrDefault("areas")?.Values.OfType<Table>() ?? []).ToLookup(a => (Int(a, "map_id"), Int(a, "area_id")), a => Str(a, "centerPoint").Split('#') is [var x, var y]
             && float.TryParse(x, CultureInfo.InvariantCulture, out float at) && float.TryParse(y, CultureInfo.InvariantCulture, out float to) && (at != 0 || to != 0) ? new[] { at, to } : null);
+        // Some names are shorter here than in the table of the maps: 长安城 is 长安城区 there, 补天岭 the pass to it
+        IEnumerable<int> Called(string name) => maps[name].Any() ? maps[name] : maps.Where(m => m.Key.StartsWith(name, StringComparison.Ordinal) && m.Key.Length <= name.Length + 2 && !m.Key.Contains('·')).SelectMany(m => m);
         var deeds = new SortedDictionary<int, Achievements.Deed>();
         foreach (var a in t["achieve_list"].Values.OfType<Table>())
         {
@@ -30,6 +32,9 @@ static partial class Content
             if (Int(a, "finish_quest_tid") is > 0 and var quest) keys.Add(Achievements.Quest(quest));
             if (Int(a, "kill_monster_tid") is > 0 and var enemy) keys.Add(Achievements.Enemy(enemy));
             if (Int(a, "finish_pub_quest_tid") is > 0 and var list) keys.Add(Achievements.Dungeon(list / 10, list % 10)); // Dungeons.Mode.List
+            if (Int(a, "activate_collection_tid") is > 0 and var collected) keys.Add(Achievements.Collected(collected));
+            if (Int(a, "repute_tid") is > 0 and var faction) keys.Add(Achievements.Renown(faction, Int(a, "repute_lv")));
+            if (Int(a, "kill_player_scene_tid") < 0) keys.Add(Achievements.Victory); // wherever it was
             if (Int(a, "enter_scene_tid") is > 0 and var map)
             {
                 place = Int(a, "enter_area_id") is > 0 and var area ? areas[(map, area)].FirstOrDefault(p => p is not null) : null;
@@ -38,7 +43,9 @@ static partial class Content
             var parts = Ints(Sub(a, "child_achieves"));
             if (Regex.Match(Unwrapped(Str(a, "achieve_desc")), "^完成一次(.+)分类下的制作$") is { Success: true } craft && Array.IndexOf(Kinds, craft.Groups[1].Value) is >= 0 and var kind)
                 keys.AddRange(t["recipe"].Values.OfType<Table>().Where(r => Int(r, "klass") == kind + 1).Select(r => Achievements.Made(Int(r, "ID"))));
-            if (keys.Count == 0 && parts.Length == 0) keys.AddRange(SaidIn(Unwrapped(Str(a, "achieve_desc")), folders[(Int(a, "class1"), Int(a, "class2"))].FirstOrDefault() ?? "", name => maps[name]));
+            if (keys.Count == 0 && parts.Length == 0) keys.AddRange(SaidIn(Unwrapped(Str(a, "achieve_desc")), folders[(Int(a, "class1"), Int(a, "class2"))].FirstOrDefault() ?? "", name => Called(name)));
+            // Hidden counters for each map have no sentence, only a name
+            if (keys.Count == 0 && parts.Length == 0 && Regex.Match(Unwrapped(Str(a, "name")), "^(.+)寻宝次数$") is { Success: true } digs) keys.AddRange(Called(digs.Groups[1].Value).Select(Achievements.Dug));
             if (Achievements.Counters.TryGetValue(id, out string? counter)) keys = [counter];
             var classes = Ints(Sub(a, "limit_vocation"));
             deeds[id] = new([.. keys.Distinct()], Math.Max(1, (int)Math.Min(int.MaxValue, Num(a, "target_total"))), Int(a, "achieve_point"), classes.Length == 0 ? -1 : classes.Aggregate(0, (all, c) => all | 1 << c), parts,

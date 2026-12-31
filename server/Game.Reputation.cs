@@ -29,6 +29,7 @@ sealed partial class Game
         await TellReputation(c, faction, added, stop);
         await Biographies.Refresh(c, s, stop);
         Store(c, QuestKey, s.Save());
+        await Achieve(c, Renowned(s, faction), stop);
         return added;
     }
 

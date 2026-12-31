@@ -50,6 +50,7 @@ sealed partial class Game
                 c.Log("The character fell");
                 _ = Fallen(c, pid, death);
                 if (defeated) _ = WearOut(c);
+                if (defeated && c.Place.Copy is { } inside && Dungeons.All.ContainsKey(inside.Book)) c.Happened.Enqueue(Achievements.DungeonFall);
             },
             pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Stats ?? PartnerOf(pid)?.Outfit.Stats ?? Stats.Bare; },
             pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Resources; },
@@ -118,6 +119,7 @@ sealed partial class Game
         _fight.Taught = Teach;
         (_fight.AreMates, _fight.Beaten, _fight.RestButton, _fight.Hinted) = (AreMates, TellBeaten, RestButton, HintTo);
         _fight.Victor = pid => { lock (_world) _online.GetValueOrDefault(pid)?.Happened.Enqueue(Achievements.DuelWon); };
+        _fight.Loser = pid => { lock (_world) _online.GetValueOrDefault(pid)?.Happened.Enqueue(Achievements.DuelLost); };
         _fight.AimOf = pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Target ?? 0; };
         _fight.SquadOf = pid => { lock (_world) return _online.GetValueOrDefault(PartnerOf(pid)?.Owner ?? pid)?.Squad ?? 1; };
         _fight.TeamOf = pid => { lock (_world) return MatesOf(pid); };

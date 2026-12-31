@@ -3,7 +3,7 @@ id: SYS-WINDOWS
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: 84b57fc7cf4087e43b1539299a96a0760a3d5d304ab84bfc7787fd7902584b8a
+source_digest: 7a1c4f7ffefc66d448f844a1c694a5846ca38e9f9da6ea4c4ed9f621c6ad30ee
 review_interval_days: 30
 sources: [server/Game.Windows.cs, server/Gestures.cs, server/Fight.Gestures.cs, server/GuildRules.cs, server/Cards.cs, server/Visible.cs, server/Daylight.cs, server/Game.Daylight.cs, server/Agenda.cs, server/Game.Agenda.cs, server/SignIn.cs, server/Game.SignIn.cs, server/Game.Gear.cs, server/Shouts.cs, server/Game.Shouts.cs, server/Fight.Shouts.cs, server/Content.Shouts.cs, server/SelfTest.Shouts.cs, server/Achievements.cs, server/Game.Achievements.cs, server/Content.Achievements.cs, server/SelfTest.Achievements.cs, server/Titles.cs, server/Game.Titles.cs, server/Content.Titles.cs]
 tests: [K07, K93, S10, T27, T31, W23, W58, W59, W60, W61, W62, W65, W66, W67, W68]
@@ -65,11 +65,16 @@ What counts is worked out in `Content.Achievements.cs`:
 
 - The table names a quest, an enemy, a named part of a map, a whole dungeon (`finish_pub_quest_tid` is the number of its list of goals) or other achievements. Of those either the counts are added up or the finished ones are counted.
 - A few plain sentences are understood as well: a boss at one difficulty, the first visit of a map, mounts, the level of a home or of a piece of equipment, crafting by kind, gathering by name, the first word on the world channel, the first friend, the lucky day of the calendar.
-- Hidden counters are told apart by their name in the table (`Achievements.Counters`): levels, gathering, crafting, cooking, recipes, charms, duels, bounties. The export needs these names before the file exists, so the list itself is only read with the first question for an achievement.
+- Hidden counters are told apart by their name in the table (`Achievements.Counters`): levels, gathering, crafting, cooking, recipes, charms, duels won and lost, bounties, the chapters of the story, spirits by difficulty, treasure maps by map with what they held, small dungeons, bosses of raids once a week, falls in dungeons, elixirs, the work at home, and a fine or superb piece of equipment at each of the fifteen places.
+- The highest reputation with a faction, players of the other side one has helped to defeat, and an entry of the collections are columns of the table. The export needs these names before the file exists, so the list itself is only read with the first question for an achievement.
 
 Whoever asks for more than that ("without being hit by it") waits for a script of the original server. These stay open, so nobody gets one he has not earned. A named part of a map counts within 30 m of its middle, which is our own rule. What somebody has done before counts at the next login without a word for each: quests, level, mounts, home and recipes. Enemies, bosses and places count from now on.
 
-Things go into the bag, bound, as far as the table says what they are, titles to the others. Still missing: reputation (22 of them ask for the highest level), collections (190), games, travel points and the points for collections (property 440).
+Things go into the bag, bound, as far as the table says what they are, titles to the others. Still missing: most of what a single boss asks for, books that lie in the world, encounters, games, travel points and the points for collections (property 440).
+
+## Collections
+
+Treasures and pictures from treasure maps, books and letters are items that say which entry of the collections they open (`Effect_collection`). Used, the item is gone and the entry is there (277), later it comes with the list of all entries (587), beside mounts, gestures, lantern and compass. The client has the texts, sorts them into its window and works out how many there are. `Game.Collections` only keeps which ones a character has and since when, with the claims of the bag, so there is no database step. What is in the collection already stays in the bag. Not built: entries with levels of their own, what some of them do when they are clicked, sets of treasures, and rewards for how many one has.
 
 ## Shouts
 

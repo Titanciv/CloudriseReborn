@@ -32,6 +32,19 @@ static partial class SelfTest
         foreach (int part in parts[..^1]) s.Reach(all[part].Keys[0], 1);
         Expect(!s.Has(whole) && s.NowOf(whole) == parts.Length - 1 && s.Reach(all[parts[^1]].Keys[0], 1)!.Done.Contains(whole), $"Erfolge: {whole} ist fertig, wenn alle seine Teile es sind");
 
+        // What the server counts by itself: chapters of the story, spirits, reputation, collections and fine equipment
+        Expect(Achievements.Counters.Keys.All(all.ContainsKey) && Achievements.Counters.All(n => all[n.Key].Keys is [var key] && key == n.Value), "Erfolge: alle versteckten Zähler stehen in der Liste");
+        var story = all.First(d => d.Value is { Whole: true, Total: 4 } && d.Value.IsFor(1) && d.Value.Parts.Order().SequenceEqual([2054, 2055, 2056, 2057])).Key;
+        for (int i = 1; i <= 3; i++) s.Reach(Achievements.Chapter(i), 1);
+        Expect(!s.Has(story) && s.Reach(Achievements.Chapter(4), 1)?.Done.Contains(story) == true, "Erfolge: die ersten vier Kapitel der Geschichte");
+        for (int i = 1; i < 5; i++) s.Count(Achievements.Spirit(1));
+        Expect(!s.Has(451) && s.Count(Achievements.Spirit(1))?.Done.Contains(451) == true && !s.Has(461), "Erfolge: fünf Geister, egal wie schwer");
+        Expect(s.Reach(Achievements.Renown(26, 11), 1) is null && s.Reach(Achievements.Renown(26, 12), 1)?.Done.Contains(10001) == true, "Erfolge: das höchste Ansehen bei einer Fraktion");
+        int[] places = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 17, 18, 19, 20, 21];
+        foreach (int place in places[1..]) s.Reach(Achievements.Wears(3, place), 1);
+        Expect(!s.Has(668) && s.Reach(Achievements.Wears(3, 1), 1)?.Done.Contains(668) == true && !s.Has(669), "Erfolge: an allen fünfzehn Stellen ein gutes Stück");
+        Expect(s.Reach(Achievements.Collected(219), 1)?.Done.Contains(775) == true, "Erfolge: ein Schatz in der Sammlung");
+
         // Around a named part of a map, not anywhere on it
         var (corner, spot) = all.Where(d => d.Value is { Spot: not null, Keys.Length: 1 } && d.Value.IsFor(1)).Select(d => (d.Key, d.Value)).First();
         int map = int.Parse(spot.Keys[0].Split(' ')[1]);
@@ -43,6 +56,27 @@ static partial class SelfTest
         Expect(strange is null || s.Reach(strange, 1) is null, "Erfolge: einer anderen Klasse zählen nicht");
         var kept = Achievements.State.From(new LuaTable().Set(Achievements.Key, s.Save()), 1);
         Expect(kept.Points == s.Points && kept.NowOf(2) == 9 && kept.Has(862) && kept.Table().Hash.Count == s.Table().Hash.Count && kept.Table([862])[862L] is LuaTable one && one["now"] is 1L && one["time"] is long, "Erfolge: gespeichert und für das Spiel");
+    }
+
+    static bool HasCounted(Connection? c, string key) => Achievements.For(key) is { Count: > 0 } ids && ids.Any(id => c?.Deeds?.NowOf(id) > 0);
+
+    /// <summary>A treasure goes from the bag into the collections, once. The next list still has it, and a second one stays where it is.</summary>
+    static async Task Collecting(Game game, Peer a, long pidA, Func<Peer, object?[], Task<(List<object?[]> Said, List<byte[]> Frames)>> send)
+    {
+        const int Earring = 16777813; // 宝藏·琉璃珰
+        var c = game.PlayerForTest(pidA)!;
+        if (Items.UseOf(Earring) is not { Collects: > 0 and var entry }) { Program.Log("Collections: no item of this export leads into them"); return; }
+        LuaTable? Mine() => ((LuaTable)c.Items!.Save()["items"]!).Array.OfType<LuaTable>().FirstOrDefault(i => Equals(i.Array[3], (long)Earring));
+        await send(a, [115, 0, $"!item {Earring} 2"]);
+        async Task<List<object?[]>> Use() { var i = Mine()!.Array; return (await send(a, [502, i[2], i[0], i[1]])).Said; }
+        var said = await Use();
+        Expect(said.Any(m => m is [277L, long id, LuaTable one, 0L] && id == entry && one["stamp"] is > 1_700_000_000L) && c.Items!.HasCollected(entry) && c.Items.Count(Earring) == 1, "Sammlung: ein Schatz kommt aus der Tasche hinein (277)");
+        Expect(Achievements.For(Achievements.Collected(entry)).Count == 0 || HasCounted(c, Achievements.Collected(entry)), "Sammlung: ein Erfolg wartet darauf");
+        said = await Use();
+        Expect(!said.Any(m => m is [277L, ..]) && c.Items!.Count(Earring) == 1, "Sammlung: den zweiten braucht sie nicht, er bleibt");
+        var again = Bag.From(c.Items!.Save(), c.Items.Vocation);
+        Expect(again.HasCollected(entry) && again.CollectedSince(entry) == c.Items.CollectedSince(entry), "Sammlung: gespeichert mit der Tasche");
+        await send(a, [140, Mine()!.Array[2], Mine()!.Array[0], Mine()!.Array[1]]);
     }
 
     /// <summary>The first word on the world channel is one, which is easy to do over a connection.</summary>

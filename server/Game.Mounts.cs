@@ -59,6 +59,7 @@ sealed partial class Game
         SaveMounts(c);
         c.Log($"Mount {id} unlocked");
         await Achieve(c, d => d.Reach(Achievements.Mounts, own.Ids.Count()), stop);
+        await Achieve(c, d => d.Reach(Achievements.Collected(id), 1), stop);
         await TellMount(c, id, stop);
         TellSiblings(c, [], [id]);
     }
@@ -73,7 +74,7 @@ sealed partial class Game
     {
         await c.Send(stop, CollectionClear);
         c.LanternTold = HasLantern(c);
-        await c.Send(stop, CollectionAll, new LuaTable([.. c.Mounts!.List().Array, .. Gestures.List(), .. SideButtons(c), SealOf(c.Items!), CompassOf(c.Items!), .. c.LanternTold ? (object?[])[LanternOf(c.Items!)] : []]));
+        await c.Send(stop, CollectionAll, new LuaTable([.. c.Mounts!.List().Array, .. Gestures.List(), .. CollectedBy(c), .. SideButtons(c), SealOf(c.Items!), CompassOf(c.Items!), .. c.LanternTold ? (object?[])[LanternOf(c.Items!)] : []]));
         await c.Send(stop, CollectionReady);
     }
 

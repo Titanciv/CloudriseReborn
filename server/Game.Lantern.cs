@@ -72,7 +72,7 @@ sealed partial class Game
         long week = Loot.Period(3, now);
         int on = CountedOn(s), full = bag.SpiritsOf(on, s.Tid, true, week), again = bag.SpiritsOf(on, s.Tid, false, week), reputation = 0;
         List<Spirits.Gift> finds = [];
-        bool rewarded = false;
+        bool rewarded = false, first = bag.NeverLed(on, s.Tid);
         if (Spirits.RewardOf(s, difficulty, Spirits.LanternLevel(bag.LanternExperience), full, again) is var (reward, core))
         {
             int before = core ? full : again;
@@ -94,6 +94,8 @@ sealed partial class Game
         await c.Send(stop, CustomValues, Pid(c.Selected!), SpiritValues(new(), bag, on, s.Tid, week), false, new LuaTable());
         if (!rewarded) await Tell(c, "This spirit has nothing left for you this week. It resets on Sunday.", stop);
         await CountActivity(c, Activities.Spirit, s.Tid, stop);
+        if (first) await Achieve(c, d => d.Count(s.Kind == 2 ? Achievements.NewRaidSpirit : Achievements.NewSpirit), stop);
+        if (s.Kind != 2) for (int at = 1; at <= difficulty; at++) { string least = Achievements.Spirit(at); await Achieve(c, d => d.Count(least), stop); }
         if (bag.Waiting > 0) await Tell(c, "Your bag is full. The loot waits until there is room.", stop);
         await ItemNews(c, stop);
     }

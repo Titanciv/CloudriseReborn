@@ -111,6 +111,8 @@ sealed partial class Game
             if (Treasures.Skill(bag.CompassExperience) != skill) TellCompass(c);
             if (bag.Waiting > 0) await Tell(c, "Your bag is full. The loot waits until there is room.", CancellationToken.None);
             await ItemNews(c, CancellationToken.None);
+            foreach (string dug in new[] { Achievements.AnyDug, Achievements.Dug(found.Scene) }) await Achieve(c, d => d.Count(dug), CancellationToken.None);
+            foreach (var (item, count) in finds) if (Find(item) is { } kind) await Achieve(c, d => d.Count(kind, count), CancellationToken.None);
             c.Log($"Treasure of map {found.Kind.Item} on {found.Scene}: {string.Join(", ", finds.Select(f => $"{f.Count} x {f.Item}"))}");
             return true;
         }, stop);

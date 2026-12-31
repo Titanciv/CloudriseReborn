@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 141; // raise it when the exported files change, then they are created again
+    public const int Version = 142; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -1225,8 +1225,9 @@ static partial class Content
             int clothes = int.TryParse(Str(effects, "Effect_exterior"), out int e) && wearable.Contains(e) ? e : 0;
             var (portrait, title) = (HonorOf(t, effects, "Effect_portrait", "portraits"), TitleOf(t, i));
             var elixirs = ChargesOf(t, effects);
-            if (money != 0 || heal != 0 || gives.Length > 0 || mount != 0 || pet != 0 || gear != 0 || clothes != 0 || portrait != 0 || title != 0 || elixirs.Length > 0)
-                uses[tid] = new(Int(i, "consume_count"), money, heal, gives, mount, pet, gear, Exterior: clothes, Portrait: portrait, Title: title, Elixirs: elixirs.Length > 0 ? elixirs : null);
+            int collects = int.TryParse(Str(effects, "Effect_collection"), out int entry) && Sub(t["collection"], (long)entry) is not null ? entry : 0;
+            if (money != 0 || heal != 0 || gives.Length > 0 || mount != 0 || pet != 0 || gear != 0 || clothes != 0 || portrait != 0 || title != 0 || elixirs.Length > 0 || collects != 0)
+                uses[tid] = new(Int(i, "consume_count"), money, heal, gives, mount, pet, gear, Exterior: clothes, Portrait: portrait, Title: title, Elixirs: elixirs.Length > 0 ? elixirs : null, Collects: collects);
         }
         var rewards = new SortedDictionary<int, SortedSet<int>>();
         var common = new SortedSet<int>();

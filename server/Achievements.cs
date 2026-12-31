@@ -27,6 +27,21 @@ static class Achievements
     public static string Home(int level) => "home " + level;
     public static string Strengthened(int level) => "strengthened " + level;
     public static string Bounty(int kind) => "bounty " + kind;
+    /// <summary>A level of reputation as the window shows it.</summary>
+    public static string Renown(int faction, int level) => $"renown {faction} {level}";
+    /// <summary>An entry of the collections: a treasure, a book, a mount.</summary>
+    public static string Collected(int id) => "collected " + id;
+    /// <summary>The quests of a chapter of the story, see <see cref="Chapters"/>.</summary>
+    public static string Chapter(int number) => "chapter " + number;
+    /// <summary>Spirits led away with the lantern that were at least this difficult.</summary>
+    public static string Spirit(int difficulty) => "spirit " + difficulty;
+    /// <summary>A place of the equipment with a piece of this quality or a better one.</summary>
+    public static string Wears(int quality, int slot) => $"wears {quality} {slot}";
+    /// <summary>Treasure maps dug up on a map.</summary>
+    public static string Dug(int map) => "dug " + map;
+    public const string AnyDug = "dug", Treasure = "treasure", Picture = "picture", NewTreasure = "new treasure", NewPicture = "new picture", NewSpirit = "new spirit", NewRaidSpirit = "new raid spirit", Victory = "victory", DuelLost = "duel lost", DungeonFall = "dungeon fall",
+        SmallDungeon = "small dungeon", RaidBoss = "raid boss", Elixir = "elixir", ElixirFilled = "elixir filled", Sown = "sown", Nurtured = "nurtured", Essence = "essence", Harvested = "harvested",
+        Watered = "watered", HomeRecipes = "home recipes", Furniture = "furniture";
     public const string Level = "level", Mounts = "mounts", WorldChannel = "world", Friend = "friend", Fortune = "fortune", Gathering = "gathered", Making = "made", Cooked = "cooked", Dishes = "dishes",
         Recipes = "recipes", Enchanted = "enchanted", DuelWon = "duel", Bounties = "bounties";
 
@@ -35,6 +50,16 @@ static class Achievements
     {
         [LevelsGained] = Level, [662] = Gathering, [1080] = Making, [792] = Cooked, [791] = Dishes, [1089] = Recipes, [679] = Enchanted, [10024] = DuelWon,
         [1600] = Bounty(0), [1601] = Bounty(1), [1602] = Bounty(2), [306] = Bounties,
+        [315] = Spirit(1), [406] = Spirit(1), [407] = Spirit(2), [408] = Spirit(3), [409] = Spirit(4), [410] = Spirit(5), [1701] = NewSpirit, [1702] = NewRaidSpirit,
+        [2620] = DungeonFall, [2621] = SmallDungeon, [2622] = RaidBoss, [738] = Elixir, [834] = ElixirFilled, [781] = AnyDug, [1068] = Treasure, [1069] = Picture, [1141] = NewTreasure, [1140] = NewPicture,
+        [1741] = Sown, [1745] = Nurtured, [1749] = Essence, [1754] = Harvested, [1759] = Watered, [1766] = HomeRecipes, [1771] = Furniture, [10025] = DuelLost,
+        // The prologue is the first chapter of the client's table
+        [2054] = Chapter(1), [2055] = Chapter(2), [2056] = Chapter(3), [2057] = Chapter(4), [2058] = Chapter(5), [2059] = Chapter(6), [2060] = Chapter(7), [2061] = Chapter(8), [2062] = Chapter(9), [2063] = Chapter(10),
+        [2064] = Chapter(11), [2065] = Chapter(12), [2092] = Chapter(13), [2091] = Chapter(14),
+        // Fine pieces or better ones, then superb ones: weapon, three tokens, head, chest, wrists, belt, legs, feet, necklace, two pendants, two rings
+        [687] = Wears(3, 11), [688] = Wears(3, 18), [689] = Wears(3, 19), [690] = Wears(3, 20), [691] = Wears(3, 1), [692] = Wears(3, 2), [693] = Wears(3, 3), [694] = Wears(3, 4), [695] = Wears(3, 5), [696] = Wears(3, 6),
+        [697] = Wears(3, 7), [709] = Wears(3, 17), [710] = Wears(3, 21), [711] = Wears(3, 8), [712] = Wears(3, 9), [713] = Wears(5, 11), [714] = Wears(5, 18), [715] = Wears(5, 19), [716] = Wears(5, 20), [717] = Wears(5, 1),
+        [718] = Wears(5, 2), [719] = Wears(5, 3), [720] = Wears(5, 4), [721] = Wears(5, 5), [722] = Wears(5, 6), [723] = Wears(5, 7), [724] = Wears(5, 17), [725] = Wears(5, 21), [726] = Wears(5, 8), [727] = Wears(5, 9),
     };
 
     /// <param name="Keys">What counts for it, any of these. Empty: only its parts, or something nobody measures.</param>

@@ -127,6 +127,8 @@ sealed partial class Fight
 
     /// <summary>Whoever has won a duel.</summary>
     public Action<long>? Victor { get; set; }
+    /// <summary>And whoever has lost it.</summary>
+    public Action<long>? Loser { get; set; }
 
     /// <summary>It is over. Without a winner it does not count, for example if somebody goes before it has begun.</summary>
     void Decide(Duel d, long winner)
@@ -144,6 +146,7 @@ sealed partial class Fight
         }
         Flagged?.Invoke(d.Scene, d.Flag, false);
         if (winner != 0) Victor?.Invoke(winner);
+        if (winner != 0) Loser?.Invoke(d.Other(winner).Pid);
         Program.Log($"Duel of {d.Both[0].Pid} and {d.Both[1].Pid}: {(winner == 0 ? "nobody has won" : $"{winner} has won")}");
     }
 }

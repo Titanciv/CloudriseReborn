@@ -66,6 +66,8 @@ sealed partial class Game
                         {
                             await Achieve(c, d => d.Reach(Achievements.Boss(fought.Map, fought.Difficulty, kind), 1), stop);
                             if (fought.Progress is null && IsCleared(fought)) await Achieve(c, d => d.Reach(Achievements.Dungeon(fought.Map, fought.Difficulty), 1), stop); // raids do not count in percent
+                            if (fought.Progress is null && IsCleared(fought)) await CountRun(c, fought, stop);
+                            await CountRaidBoss(c, fought, kind, stop);
                         }
                         c.Items?.Pay((long)Math.Ceiling(Items.EnemyMoney * share));
                         if (c.Mall?.Rules() is { Enabled: true } shop) c.Mall.Pay((long)Math.Ceiling(shop.EnemyCoins * share));
@@ -76,6 +78,7 @@ sealed partial class Game
                     {
                         await AgendaCleared(c, cleared, stop);
                         await Achieve(c, d => d.Reach(Achievements.Dungeon(cleared.Map, cleared.Difficulty), 1), stop);
+                        await CountRun(c, cleared, stop);
                     }
                     while (c.Achieved.TryDequeue(out var done))
                         if (done.Kind == Activities.Random) await CountRandom(c, stop); else await CountActivity(c, done.Kind, done.What, stop);

@@ -86,6 +86,8 @@ sealed partial class Game
         {
             await SkillNews(c, stop);
             foreach (int id in finished.Done.Where(id => Achievements.For(Achievements.Quest(id)).Count > 0)) await Achieve(c, d => d.Reach(Achievements.Quest(id), 1), stop);
+            await Achieve(c, ChaptersOver(c).Select(Achievements.Chapter), stop);
+            await Achieve(c, Reputations.Factions.Keys.SelectMany(f => Renowned(finished, f)), stop); // chapters and biographies give some
         }
         for (; c.Quests is { JustDone: > 0 }; c.Quests.JustDone--) _guilds.QuestFinished(c);
         if (LearnToFly(c)) await c.SendFrame(World.SyncUpdate, World.MayFly(Pid(c.Selected!), c.Mounts!.MayFly), stop);

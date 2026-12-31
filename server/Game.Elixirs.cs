@@ -18,6 +18,7 @@ sealed partial class Game
         if (!_fight.Drink(pid, e, Elixirs.Strength(e.Id, bag.Level))) { c.Log($"Elixir {e.Id}: not possible now"); return true; }
         await KeepElixirs(c, Elixirs.With(preferences, e, left - cost), stop);
         foreach (var m in _cooldowns.Used(pid, e.Collection, pause)) await c.Send(stop, (int)m[0]!, m[1..]);
+        await Achieve(c, d => d.Count(Achievements.Elixir), stop);
         c.Log($"Used elixir {e.Id}, {left - cost} left");
         return true;
     }
@@ -31,7 +32,10 @@ sealed partial class Game
         var preferences = c.Selected![IStorage.PreferenceKey] as LuaTable;
         foreach (var charge in charges)
             if (Elixirs.All.GetValueOrDefault(charge[0]) is { } e) preferences = Elixirs.With(preferences, e, (int)Math.Min(int.MaxValue, (long)Elixirs.Of(preferences, e).Left + charge[1]));
+        long before = Total(c.Selected![IStorage.PreferenceKey] as LuaTable), after = Total(preferences);
         await KeepElixirs(c, preferences, stop);
+        if (after > before) await Achieve(c, d => d.Count(Achievements.ElixirFilled, after - before), stop);
+        long Total(LuaTable? of) => charges.Select(g => g[0]).Distinct().Sum(id => Elixirs.All.GetValueOrDefault(id) is { } e ? Elixirs.Of(of, e).Left : 0L);
     }
 
     /// <summary>The character has got up at a Dragonstar. That fills those that say so.</summary>

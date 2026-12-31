@@ -3,7 +3,7 @@ id: SYS-ELIXIRS
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: 8a157f6ffd1bdda678acebe3a34d3f4227bc8b3fcca5929695cb4d04dee9a0fe
+source_digest: d92795d96d711c43381349e31b27fd469978096b0fd24b90026f58a45d9ee3f4
 review_interval_days: 30
 sources: [server/Elixirs.cs, server/Game.Elixirs.cs, server/Content.Elixirs.cs]
 tests: [W70]

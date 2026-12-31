@@ -113,7 +113,16 @@ sealed partial class Game
                         await ItemNews(c, stop);
                         break;
                     }
+                    int entry = used is { } found && Items.UseOf(found) is { } what2 ? what2.Collects : 0;
+                    if (entry != 0 && !MayCollect(c, entry)) // nothing is used up
+                    {
+                        await Tell(c, "This is in your collection already.", stop);
+                        bag.Refuse((int)place, (int)slot);
+                        await ItemNews(c, stop);
+                        break;
+                    }
                     int? heal = bag.UseItem((int)place, (int)slot, WayOf(c));
+                    if (heal is not null && entry != 0) await Collect(c, entry, used!.Value, stop); // saved together with the item that is gone
                     if (heal is not null && portrait != 0) await NewPortrait(c, portrait, stop);
                     if (heal is not null && title != 0) await GiveTitle(c, title, stop); // saved together with the item that is gone
                     if (heal is not null && clothes != 0) await UnlockClothes(c, clothes, stop);
@@ -147,7 +156,7 @@ sealed partial class Game
         if (bag.MoneyChanged) c.Post(World.SyncUpdate, World.Purse(pid, bag.Money));
         if (bag.SetsChanged) c.Post(World.SyncUpdate, World.SetNames(pid, bag));
         if (pieces) c.Post(World.SyncUpdate, World.SetPieces(pid, bag));
-        if (bag.WornChanged) { ShowOutfit(c, bag); await TellGear(c, false, stop); }
+        if (bag.WornChanged) { ShowOutfit(c, bag); await TellGear(c, false, stop); await Achieve(c, Finery(bag), stop); }
         if (bag.ExpChanged) c.Post(World.SyncUpdate, World.Experience(pid, bag));
         bool grown = bag.LevelChanged;
         bag.MoneyChanged = bag.WornChanged = bag.SetsChanged = bag.ExpChanged = bag.LevelChanged = false;

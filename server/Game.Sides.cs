@@ -113,6 +113,7 @@ sealed partial class Game
             var next = Sides.WithVictory(c.Selected![IStorage.PreferenceKey] as LuaTable, Loot.Period(1, DateTime.Now), ThisWeek, Sides.IsEvent(DateTime.Now, map));
             c.Selected = PlayerPreferences.With(c.Selected!, IStorage.PreferenceKey, next);
             Store(c, IStorage.PreferenceKey, next);
+            await Achieve(c, d => d.Count(Achievements.Victory), stop);
         }
         if (news) await SendVictories(c, stop);
     }

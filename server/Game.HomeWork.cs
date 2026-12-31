@@ -131,6 +131,9 @@ sealed partial class Game
         if (msg == PlantSeed && essence != 0) TellOwner(after, EssenceLost, essence, 1);
         if (msg == HarvestSoil) TellResources(after);
         Show(after, IslandSoil, soil, SoilView(after, soil));
+        if (msg == PlantSeed) await Achieve(c, d => d.Count(HomeRules.KindOf(soil) == 1 ? Achievements.Sown : Achievements.Nurtured), stop);
+        if (msg == PlantSeed && essence != 0) await Achieve(c, d => d.Count(Achievements.Essence), stop);
+        if (msg == HarvestSoil) await Achieve(c, d => d.Count(Achievements.Harvested), stop);
         if (progress) await HomeIntro(c, stop);
     }
 
@@ -148,6 +151,7 @@ sealed partial class Game
         TellOwner(after, OwnSoilWatered, soil, plant.Watered, plant.WateredAt);
         Show(after, IslandSoil, soil, SoilView(after, (int)soil));
         await c.Send(stop, SoilWatered, soil);
+        await Achieve(c, d => d.Count(Achievements.Watered), stop);
         if (_homes.Of(c.Account) is not { Stands: true } mine) return;
         lock (_waterings)
         {
@@ -180,6 +184,7 @@ sealed partial class Game
         }
         await ItemNews(c, stop);
         foreach (int id in news) TellOwner(after, FurnitureLearned, id);
+        await Achieve(c, d => d.Reach(Achievements.HomeRecipes, after.Recipes.Count), stop);
     }
 
     string? CannotMake(Home h, HomeRules.Recipe? r, Connection c)
@@ -229,6 +234,7 @@ sealed partial class Game
             await Materials(c, recipe.Materials.Select(m => m[0]), CancellationToken.None);
             TellResources(after);
             TellObjects(after, recipe.Object, recipe.Count);
+            await Achieve(c, d => d.Count(Achievements.Furniture, recipe.Count), CancellationToken.None);
             if (progress) await HomeIntro(c, CancellationToken.None);
             return true;
         }, stop, (FurnitureCast, (int)id));
@@ -266,7 +272,11 @@ sealed partial class Game
                 else await Tell(c, "Your home cannot take more of this", stop);
             }
         if (after is null) bag.Refuse(place, slot);
-        else if (lesson is not null) foreach (int id in lesson.Recipes) TellOwner(after, FurnitureLearned, id);
+        else if (lesson is not null)
+        {
+            foreach (int id in lesson.Recipes) TellOwner(after, FurnitureLearned, id);
+            await Achieve(c, d => d.Reach(Achievements.HomeRecipes, after.Recipes.Count), stop);
+        }
         else if (essence != 0) TellOwner(after, EssenceGained, essence, 1);
         else TellObjects(after, thing, 1);
         return true;

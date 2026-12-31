@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2026-12-31
 
+- New: **Collections.** Treasures, pictures and books from your bag open an entry in the collections window when you use them.
+  - `Game.Collections.cs`, `Items.Use.Collects` from `Effect_collection`, messages 277 and 587. Kept with the claims of the bag, no database step. COL-001, W72, export 142, self-test only.
+- Improved: **More achievements count.** Story chapters, spirits, treasure maps, the work at home, fine equipment, lost duels, dungeons and the highest reputation now fill your achievements.
+  - 46 more hidden counters in `Achievements.Counters`, and the columns for reputation, collections and defeated players. About 160 achievements that nothing could ever fill count now. Chapters of the story ask for some of them. ACH-001, W68, self-test only.
 - Fixed: **Rewards of the story chapters.** The big reward of a chapter can now be taken when its reputation and achievements are reached.
   - Every chapter of the client's table asks for one of them, and the server refused all of these since the chapters exist. `Chapters.Chapter` has `Renown` and `Deeds` now, export 141. The levels of reputation in this table count as the window shows them. Self-test only, W64 open.
 - New: **Guilds choose a side.** The leader of a guild can join the red or the blue side with !guild side, and the window of the character counts your victories over the other side.

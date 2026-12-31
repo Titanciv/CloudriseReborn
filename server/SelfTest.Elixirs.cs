@@ -73,6 +73,7 @@ static partial class SelfTest
         var used = await Do(a, 85, basic.Collection);
         int cost = basic.CostAt(c.Items!.Level);
         Expect(Elixirs.Of(Kept(c), basic) == (basic.Most - cost, basic.Most) && Tells(used.Shown, Kept(c)), "Elixirs: a use takes some of the supply");
+        Expect(HasCounted(c, Achievements.Elixir), "Elixirs: achievements count the uses");
         Expect((basic.Cooldown == 0 || used.Said.Any(m => m is [(long)Cooldowns.Collection, var which, var time, long] && Equals(which, (long)basic.Collection) && Equals(time, (long)basic.Cooldown)))
             && (Buffs.KindOf(basic.Buff) is null || used.Said.Any(m => m[0] is (long)Buffs.Begin && m.Contains((long)basic.Buff))), "Elixirs: its buff begins and it rests (454)");
         if (basic.Cooldown > 1000)
@@ -108,6 +109,7 @@ static partial class SelfTest
             var (uid, place, slot) = Flask();
             used = await Do(a, 502, uid, place, slot);
             Expect(c.Items!.Count(flask) == 1 && Elixirs.Of(Kept(c), filled).Left == Math.Min(charge[1], filled.Most) && Tells(used.Shown, Kept(c)), $"Elixirs: item {flask} fills elixir {filled.Id}");
+            Expect(HasCounted(c, Achievements.ElixirFilled), "Elixirs: and what goes into them");
             stored = Kept(c);
             c.Selected = PlayerPreferences.With(c.Selected!, IStorage.PreferenceKey, Items.UseOf(flask)!.Elixirs!.Aggregate(Kept(c), (p, g) => Elixirs.With(p, Elixirs.All[g[0]], int.MaxValue)));
             await Task.Delay((Items.PauseOf(flask)?.Time ?? 0) is < 5000 and var rest ? rest + 200 : 200, all);

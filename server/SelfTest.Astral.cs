@@ -205,6 +205,7 @@ static partial class SelfTest
         await Inspected(dir, a, pidA, b, Do);
         DeedRules();
         await Achieved(a, pidA, Do);
+        await Collecting(game, a, pidA, Do);
         a.WithCalendar = true;
         await Everyday(a, pidA, b, Do);
         await Sided(game, a, pidA, b, pidB, Do);
