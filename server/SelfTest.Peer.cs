@@ -16,6 +16,7 @@ static partial class SelfTest
         public int Pings, LastType;
         public bool WithMall; // the other tests go through the messages one by one and do not want to meet the shop and the mounts everywhere
         public bool WithBounties; // the same for the bounties on the map
+        public bool WithCharm; // and what the wardrobe is worth
 
         public bool WithFriends; // the same for the lists of friends and ignored players
         public bool WithTalents; // the list of passives at each entry
@@ -90,6 +91,7 @@ static partial class SelfTest
                         if (LastType == World.SyncLeave) for (int i = 0; i + 8 <= p.Length; i += 8) Around.Remove(BinaryPrimitives.ReadInt64LittleEndian(p.AsSpan(i)));
                         // What is told of an enemy as soon as it stands there: the number over it, whether it can be pushed, and its level and health once more
                         if (!WithPlates && LastType == World.SyncUpdate && p.Length >= 10 && BinaryPrimitives.ReadInt64LittleEndian(p) > 100_000 && (BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(8)) & 0xFFF) is 86 or World.PushProof or 9) continue;
+                        if (!WithCharm && LastType == World.SyncUpdate && p.Length >= 10 && (BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(8)) & 0xFFF) == Charm.Sum) continue;
                         if (!WithElixirs && LastType == World.SyncUpdate && p.Length >= 10 && (BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(8)) & 0xFFF) == Elixirs.Supply) continue;
                         if (LastType == 0 && p is [_, 3 or 4, ..] && Id(p) == World.Reputations) { Reputations++; continue; }
                         if (LastType == 0 && p is [_, 3 or 4, ..] && Id(p) == CloudriseReborn.Chapters.Taken) { Chapters++; if (!WithCalendar) continue; }

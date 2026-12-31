@@ -206,6 +206,7 @@ static partial class SelfTest
         DeedRules();
         await Achieved(a, pidA, Do);
         await Collecting(game, a, pidA, Do);
+        await Charming(game, a, pidA, Do);
         a.WithCalendar = true;
         await Everyday(a, pidA, b, Do);
         await Sided(game, a, pidA, b, pidB, Do);

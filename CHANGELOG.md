@@ -4,6 +4,8 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2026-12-31
 
+- New: **Rewards of the wardrobe.** The wardrobe shows what your clothes and mounts are worth together, and gives you a thing at certain sums.
+  - `Charm.cs`, `Game.Charm.cs`, `charm.json` from `charming_awards`, `charming_group` and the worth of each piece. Properties 14, 390 and 392, message 41. Kept with the claims of the bag, no database step. W73, export 143, self-test only.
 - New: **Collections.** Treasures, pictures and books from your bag open an entry in the collections window when you use them.
   - `Game.Collections.cs`, `Items.Use.Collects` from `Effect_collection`, messages 277 and 587. Kept with the claims of the bag, no database step. COL-001, W72, export 142, self-test only.
 - Improved: **More achievements count.** Story chapters, spirits, treasure maps, the work at home, fine equipment, lost duels, dungeons and the highest reputation now fill your achievements.

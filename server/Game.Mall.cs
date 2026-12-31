@@ -124,6 +124,7 @@ sealed partial class Game
     void TellSiblings(Connection c, int[] clothes, int[] mounts)
     {
         if (c.Mall is not { Wallet: var wallet }) return;
+        if (clothes.Length + mounts.Length > 0) TellCharm(c);
         foreach (var o in SignedIn())
         {
             if (o == c || !o.InWorld || o.Mall is not { } s || s.Wallet != wallet || o.Mounts is not { } own || o.Selected is not { } actor) continue;
@@ -134,7 +135,7 @@ sealed partial class Game
                 Say(ExteriorReady, id, Mall.State.Record());
             }
             foreach (int id in mounts.Where(own.Fits)) Say(CollectionNew, id, own.Record(id), 0);
-            if (clothes.Length + mounts.Length > 0) Say(MallCounts, s.Counts());
+            if (clothes.Length + mounts.Length > 0) { Say(MallCounts, s.Counts()); TellCharm(o); }
             Say(MallBalance, 0, wallet.Coins, null, null, 0, 0);
         }
     }

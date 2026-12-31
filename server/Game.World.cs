@@ -200,6 +200,7 @@ sealed partial class Game
                 UnpackEffects(c);
                 await ArriveAtCalendar(c, stop);
                 await TellGear(c, true, stop);
+                TellCharm(c);
                 await ShowDeeds(c, stop);
                 await SendPracticeList(c, stop);
                 if (_cooldowns.Of(Pid(c.Selected!)) is { Hash.Count: > 0 } resting) await c.Send(stop, Cooldowns.All, resting);

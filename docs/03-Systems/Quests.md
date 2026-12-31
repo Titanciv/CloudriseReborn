@@ -3,7 +3,7 @@ id: SYS-QUESTS
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: baafbd50e3d7444c21a9b01548f937dd53ba1200e9980eb4d19f3c8b6496bb90
+source_digest: 4abd61d1cd7415c188512a5e046fd30021f68a1c0be8acbb26350f0b16e025c3
 review_interval_days: 30
 sources: [server/Content.cs, server/OnlineTime.cs, server/Quests.cs, server/Quests.Doubles.cs, server/Quests.Talks.cs, server/Crowd.cs, server/Game.Quests.cs, server/Game.Mausoleum.cs, server/Content.Scenes.cs, server/Story.cs, server/Game.Story.cs, server/Levels.cs, server/Travel.cs, server/SelfTest.Quests.cs, server/Biographies.cs, server/Game.Biographies.cs, server/Chapters.cs, server/Game.Chapters.cs, server/Content.Biographies.cs, server/SelfTest.Biographies.cs, server/SelfTest.Stories.cs, server/SelfTest.Walker.cs, server/SelfTest.MainStory.cs, server/SelfTest.Spots.cs, server/Game.Signs.cs, server/Secluded.cs, server/Game.Secluded.cs, server/Content.Friendship.cs, server/Friendship.cs, server/Game.Friendship.cs, server/SelfTest.Friendship.cs, server/Items.cs]
 tests: [W01, W02, W10, W11, W12, W13, W14, W16, W17, W18, W19, W52, W53, W64, W20, W21, W22]

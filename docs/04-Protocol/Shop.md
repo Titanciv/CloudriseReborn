@@ -12,6 +12,7 @@
 | 745 | Server | Purchase counter |
 | 102 | Server | Wardrobe by ID |
 | 371, 437 | Server | Unlock and wardrobe updates |
+| 41 | Client | Take the reward of the wardrobe for this sum. Property 14 is the worth, 390 the rewards that were taken as `{[sum] = item}`, 392 the pieces of each set as `{[set] = count}` |
 | 429 → 263 | Client | Equip by slot and ID |
 | 322 → 355 | Client | Unequip slot |
 | 140 | Server | Banner descriptors |

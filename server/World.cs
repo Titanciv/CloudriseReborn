@@ -593,6 +593,16 @@ static class World
     /// <summary>What a boost in the air uses up: prop_num_result_sp_max and prop_num_cur_sp.</summary>
     /// <summary>A portrait or the titles somebody wears, see <see cref="Honors"/>.</summary>
     const int Collections = 1014;
+    /// <summary>What the wardrobe is worth, which of its rewards were taken, and how many pieces of each set there are.</summary>
+    public static byte[] Charmed(long id, long sum, IEnumerable<(int Sum, int Item)> taken, IEnumerable<KeyValuePair<int, int>> pieces)
+    {
+        LuaTable awards = new(), sets = new();
+        foreach (var (at, item) in taken) awards.Set((long)at, (long)item);
+        foreach (var (set, count) in pieces) sets.Set((long)set, (long)count);
+        var p = new Props();
+        p.Add(Charm.Sum, sum); p.Add(Charm.Taken, awards); p.Add(Charm.Pieces, sets);
+        return Update(id, p);
+    }
     /// <summary>The points of all achievements somebody has.</summary>
     public static byte[] Renown(long id, long points) { var p = new Props(); p.Add(Achievements.Points, points); return Update(id, p); }
     public static byte[] Portrait(long id, long value) { var p = new Props(); p.Add(Honors.Portrait, value); return Update(id, p); }

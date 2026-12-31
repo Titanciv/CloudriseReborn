@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 142; // raise it when the exported files change, then they are created again
+    public const int Version = 143; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -111,6 +111,7 @@ static partial class Content
         ["galaxy"] = 8, ["lesson"] = 10, ["pets"] = 5, ["equip_breakinfo"] = 1, ["ai_data"] = 2,
         ["home_objects"] = 3, ["home_recipe_templates"] = 5, ["home_recipe_learn_templates"] = 5, ["model_binds_home"] = 2, ["quest_templates"] = 5,
         ["model_avatar_configs"] = 2,
+        ["charming_awards"] = 3, ["charming_group"] = 5,
     };
 
     /// <summary>What the files are made from. Each file has its own method below, a new one also gets a line in <see cref="Export"/>.</summary>
@@ -154,7 +155,7 @@ static partial class Content
     {
         using var archive = new ClientArchive(client);
         var raw = new ClientTables(archive.Read("data/caches/all_tables.new_cache"));
-        var t = raw.Load(Depths, "skill_group_set", "galaxy", "pets", "ai_data", "npc_function", "model_avatar_configs");
+        var t = raw.Load(Depths, "skill_group_set", "galaxy", "pets", "ai_data", "npc_function", "model_avatar_configs", "charming_awards", "charming_group");
         _boxes = t.GetValueOrDefault("model_avatar_configs") ?? [];
         // Some maps are only left in the table (map "test" or a folder that is gone). The client shows nothing but sky there.
         var present = archive.Maps();
@@ -173,6 +174,7 @@ static partial class Content
         WriteHints(from);
         WriteRecruitment(from);
         WriteExteriors(from);
+        WriteCharm(from);
         WriteHonors(from);
         WriteAchievements(from);
         WriteShops(from); // after the quests, which place the merchants

@@ -224,6 +224,12 @@ sealed partial class Bag
     public bool HasCollected(int id) => _claims.ContainsKey((0, CollectionPlace, id));
     public void Collect(int id, long since) => _claims[(0, CollectionPlace, id)] = since;
 
+    const int CharmPlace = -101;
+    /// <summary>The rewards of the wardrobe that were taken: the sum and the thing.</summary>
+    public IEnumerable<(int Sum, int Item)> CharmTaken => _claims.Where(c => c.Key is { Map: 0, Mode: CharmPlace }).Select(c => (c.Key.Source, (int)c.Value));
+    public bool HasCharm(int sum) => _claims.ContainsKey((0, CharmPlace, sum));
+    public void TakeCharm(int sum, int item) => _claims[(0, CharmPlace, sum)] = item;
+
     /// <summary>Whether a spirit was never led away before, whatever the week.</summary>
     public bool NeverLed(int map, int tid) => !_claims.ContainsKey((map, SpiritCore, tid)) && !_claims.ContainsKey((map, SpiritAgain, tid));
 
