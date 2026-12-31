@@ -40,16 +40,16 @@ One person can do several of these. Whoever only looks needs no .NET and no serv
 
 ## Upstream
 
-**Looked at until b76931c (2026-12-31).** Change this line whenever you have looked further.
+**Looked at until 8be2c46 (2026-12-31).** Change this line whenever you have looked further.
 
 ```powershell
 git fetch upstream
-git log --oneline b76931c..upstream/main
+git log --oneline 8be2c46..upstream/main
 node tools/modules/modules.mjs compare upstream/main
 node tools/modules/modules.mjs take NAME upstream/main
 ```
 
-Read each new commit and decide: missing here and good, take it. A repair of something both have, write it into our version. Something we have built ourselves, leave it. Name the commit of upstream in the changelog.
+Read each new commit and decide. Missing here and good, or a repair: take it, alone, with `git cherry-pick -n COMMIT` or as a module. Our status, boards and instructions stay as they are, and our `Content.Version` goes up by one. Something we have built ourselves: leave it. Name the commit of upstream in the changelog. A `git merge upstream/main` would bring everything, so it is not used.
 
 Left out so far, because this fork has its own:
 
@@ -60,7 +60,7 @@ Left out so far, because this fork has its own:
 | `Fight.BossPrograms.cs`, `Fight.Projectiles.cs` | The [programs](../03-Systems/Programs.md) of the client, for everybody |
 | Boss files without programs | `bosses/plain`, for a server with `enemies.programs` off |
 
-In the other direction upstream may take whatever it likes, the licence is the same. [Pull request 7](https://github.com/RunZoR/CloudriseReborn/pull/7) stays open for that and shows this `main` (its branch `classes-and-dungeons` is moved along with every push). Nobody writes there without a yes of the owner.
+In the other direction upstream may take whatever it likes, the licence is the same. [Pull request 7](https://github.com/RunZoR/CloudriseReborn/pull/7) stays open with the state of 31 December (branch `classes-and-dungeons`), without what belongs to this fork alone. Everything newer can be taken from `main`, module by module. Nobody writes there without a yes of the owner.
 
 ## What never goes in
 
