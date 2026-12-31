@@ -34,7 +34,7 @@ static partial class Quests
     {
         4 => 4,
         Asked => 3,
-        var sign => s.Active.Any(a => a.Value == Accepted && All[a.Key].Goals.Index().Any(g => g.Item.Kind != "TargetMonster" && g.Item.Map == map && g.Item.Tids.Contains(tid) && !s.Has(a.Key, g.Index))) ? 2 : sign == 3 ? 1 : 0,
+        var sign => s.Active.Any(a => a.Value == Accepted && All[a.Key].Goals.Index().Any(g => !g.Item.Hunt && g.Item.Map == map && g.Item.Tids.Contains(tid) && !s.Has(a.Key, g.Index))) ? 2 : sign == 3 ? 1 : 0,
     };
 
     /// <summary>Who has more than one number on this map, and whether the player should see them now.</summary>

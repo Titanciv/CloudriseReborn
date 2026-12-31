@@ -9,7 +9,7 @@ static partial class SelfTest
     static async Task Hidden(string dir, Accounts accounts, CancellationToken all)
     {
         Expect(Travel.Stations.Values.All(s => Secluded.Is(s.Map) == Travel.IsPlayground(s.Map)) && Dungeons.All.Keys.All(d => !Secluded.Is(d)) && !Secluded.Is(HomeRules.Map) && !Secluded.Is(-1), "Verborgene Karten: wohin ein Reisepunkt oder ein Eingang führt, ist keine");
-        var steps = Quests.All.SelectMany(q => q.Value.Goals.Select(g => new Secluded.Step(g.Map, g.Tids, g.Place, g.Kind == "TargetMonster")).Append(new(q.Value.SubmitMap, [q.Value.SubmitNpc], null, false)))
+        var steps = Quests.All.SelectMany(q => q.Value.Goals.Select(g => new Secluded.Step(g.Map, g.Tids, g.Place, g.Hunt)).Append(new(q.Value.SubmitMap, [q.Value.SubmitNpc], null, false)))
             .Where(s => Secluded.Is(s.Map) && (s.Place is not null || Quests.On(s.Map).Any(n => s.Tids.Contains(n.Tid)))).ToArray();
         double Off(Secluded.Step s, Place at) => Quests.On(s.Map).FirstOrDefault(n => s.Tids.Contains(n.Tid)) is { } n ? Math.Sqrt(Math.Pow(n.X - at.X, 2) + Math.Pow(n.Y - at.Y, 2)) : 0;
         Expect(steps.Length > 100 && steps.All(s => Secluded.Arrival(s) is var at && at.Map == s.Map && (s.Fight || Off(s, at) is 0 or > 60 and < 900)), $"Verborgene Karten: bei allen {steps.Length} Schritten kommt man neben dem an, der gemeint ist");

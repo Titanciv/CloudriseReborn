@@ -18,7 +18,7 @@ static class Secluded
     {
         if (!Quests.All.TryGetValue(id, out var q) || !s.Active.TryGetValue(id, out int status)) return [];
         if (status == Quests.Ready) return q.SubmitNpc == 0 ? [] : [new(q.SubmitMap, [q.SubmitNpc], null, false)];
-        return q.Goals.Index().Where(g => !s.Has(id, g.Index)).Select(g => new Step(g.Item.Map, g.Item.Tids, g.Item.Place, g.Item.Kind == "TargetMonster"));
+        return q.Goals.Index().Where(g => !s.Has(id, g.Index)).Select(g => new Step(g.Item.Map, g.Item.Tids, g.Item.Place, g.Item.Hunt));
     }
 
     /// <summary>Whom the quests of a player want to fight on this map right now.</summary>
