@@ -48,11 +48,11 @@ One person can do several of these. Whoever only looks needs no .NET and no serv
 
 ## Upstream
 
-**Looked at until 7826410 (2026-12-31).** Change this line whenever you have looked further.
+**Looked at until fd43818 (2026-12-31).** Change this line whenever you have looked further.
 
 ```powershell
 git fetch upstream
-git log --no-merges --oneline 7826410..upstream/main
+git log --no-merges --oneline fd43818..upstream/main
 node tools/modules/modules.mjs compare upstream/main
 node tools/modules/modules.mjs take NAME upstream/main    # a whole function
 node tools/modules/modules.mjs pick COMMIT                # a single repair
@@ -60,7 +60,7 @@ node tools/modules/modules.mjs pick COMMIT                # a single repair
 
 Read each new commit and decide. Missing here, or a repair: take it alone, as a module or as a single commit. Our status, boards and instructions stay as they are, `pick` sees to that, and our `Content.Version` goes up by one if the export changes. Something both have built: leave it, but look whether theirs knows something ours does not. Name the commit of upstream in the changelog. A `git merge upstream/main` would bring everything at once with all conflicts, so it is not used.
 
-On the evening of 31 December upstream joined [pull request 7](https://github.com/RunZoR/CloudriseReborn/pull/7), and this version joined upstream once as a whole. Since then both are nearly the same, and `git diff upstream/main -- server` shows at a glance what is only here. What stays different on purpose:
+On the evening of 31 December upstream joined all of [pull request 7](https://github.com/RunZoR/CloudriseReborn/pull/7), and this version joined upstream once as a whole. Since then both are nearly the same, and `git diff upstream/main -- server` shows at a glance what is only here. What stays different on purpose:
 
 | Upstream | Here |
 |---|---|
