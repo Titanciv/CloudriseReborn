@@ -51,6 +51,7 @@ sealed partial class Game
                         await HoldAtGate(c, stop);
                         await WatchScenes(c, stop);
                         await WatchBiography(c, stop);
+                        await Quests.WatchTalks(c, stop);
                         if (!c.InWorld) break; // it can lead to another map
                     }
                     while (c.Quests is { } mine && c.Defeated.TryDequeue(out var won))

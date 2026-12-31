@@ -223,12 +223,13 @@ static class World
 
     /// <summary>An NPC: same frame as for the player, with actor type 2 and the template id as last number.</summary>
     /// <param name="comes">It has just been called and still rises from the ground. The client lets it do nothing else until it hears that this is over.</param>
-    public static byte[] EnterNpc(Quests.Npc n, double? enemyHealth = null, double? most = null, bool comes = false)
+    public static byte[] EnterNpc(Quests.Npc n, double? enemyHealth = null, double? most = null, bool comes = false, string nick = "")
     {
         var p = new Props();
         p.Add(1098, 2);                                    // prop_base_type: NPC
         if (n.Text("prop_base_model_id") is var model && model != "nil") p.Add(2, model);
         AddSize(p, n);
+        if (nick != "") p.Add(3, nick);                    // prop_base_uuid, the scripts of the client find somebody by it, see Quests.Talks
         p.AddVector(16, n.X, n.Y, n.Z, n.Face);
         p.Add(38, n.Int("prop_npc_race"));
         bool enemy = enemyHealth is not null;
