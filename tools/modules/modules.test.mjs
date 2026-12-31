@@ -27,7 +27,7 @@ test('against itself nothing is missing', () => {
 })
 
 test('unknown names and versions are told, and nothing is copied', () => {
-  for (const args of [['show', 'Nothing'], ['take', 'Cards'], ['take', 'Cards', 'no-such-version'], ['what']]) {
+  for (const args of [['show', 'Nothing'], ['take', 'Cards'], ['take', 'Cards', 'no-such-version'], ['pick', 'no-such-commit'], ['pick'], ['what']]) {
     const answer = spawnSync(process.execPath, [tool, ...args], {encoding: 'utf8'})
     assert.equal(answer.status, 1)
     assert.ok(answer.stderr.length > 10)

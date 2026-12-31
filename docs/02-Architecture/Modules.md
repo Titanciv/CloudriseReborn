@@ -26,9 +26,12 @@ git checkout other/main -- tools/modules                # only if your version h
 node tools/modules/modules.mjs compare other/main       # what only they have, what only you have, and what each needs
 node tools/modules/modules.mjs show Cards other/main    # files, needs, callers, notes, commits of one module
 node tools/modules/modules.mjs take Cards other/main    # copies its files and lists the lines to add elsewhere
+node tools/modules/modules.mjs pick 1a2b3c4             # brings one commit of theirs, for a repair that is no module
 ```
 
 `take` copies only the files of the module. What other files need for it, whole functions and single lines, it prints with the place where they belong. Put them in by hand or let the assistant do it, because the same place often looks different in the other version. Then the compiler and the self-test tell what is missing.
+
+`pick` leaves out what each version says about itself (status, boards, instructions, front page) and puts the entry of the commit on top of your changelog. What both have changed it names, and you solve that by hand.
 
 Tried on 31 December 2026 with the card of a player (`Cards`): taken from here into upstream at b76931c it was one new file and six places in three others, and all its checks passed there.
 

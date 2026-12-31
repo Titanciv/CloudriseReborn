@@ -3,6 +3,7 @@
 //   node tools/modules/modules.mjs compare REF      what only REF has, what only this folder has, what differs
 //   node tools/modules/modules.mjs show NAME [REF]  files, what it needs, where other files call it, notes, commits
 //   node tools/modules/modules.mjs take NAME REF    copies the files from REF and says what is left to do by hand
+//   node tools/modules/modules.mjs pick COMMIT      brings a single commit of the other version, for repairs that are no module
 // REF is whatever Git knows after a fetch, for example upstream/main. Nothing is committed and nothing of yours is overwritten.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -196,9 +197,35 @@ function compare(ref) {
   console.log('  ' + [...a].filter(([m, files]) => b.has(m) && (files.length !== b.get(m).length || files.some(f => !here.has(f) || !same(here.get(f), there.get(f))))).map(([m]) => m).join(', '))
 }
 
+/** One commit of the other version, without what each version says about itself. Its entry goes on top of our changelog. */
+function pick(commit) {
+  if (git(['status', '--porcelain', '--untracked-files=no']).toString().trim()) stop('Commit your own changes first')
+  let id
+  try { id = git(['rev-parse', '--short', '--verify', commit + '^{commit}']).toString().trim() } catch { stop(`Git does not know ${commit}. Fetch the other version first`) }
+  try { git(['cherry-pick', '-n', id]) } catch { /* conflicts, told below */ }
+  const at = (ref, f) => { try { return git(['show', `${ref}:${f}`]).toString() } catch { return null } }
+  const own = /^(?:AGENTS|CLAUDE|README(?:\.de)?)\.md$|^docs\/(?:STATUS(?:-LOG)?\.md|00-Home\/|01-Project\/|09-Handover\/|05-Development\/(?:Areas|Task-Board|Archive)\.md)/
+  for (const f of git(['diff-tree', '--no-commit-id', '--name-only', '-r', id]).toString().trim().split('\n').filter(f => own.test(f)))
+    if (at('HEAD', f) === null) git(['rm', '-q', '-f', '--ignore-unmatch', '--', f])
+    else git(['checkout', 'HEAD', '--', f])
+  const log = at('HEAD', 'CHANGELOG.md'), entry = lines(git(['show', '-U0', '--format=', id, '--', 'CHANGELOG.md']).toString()).filter(l => /^\+(?!\+\+ )/.test(l) && !/^\+## /.test(l)).map(l => l.slice(1)).join('\n').trim()
+  if (log && entry) {
+    const end = log.includes('\r\n') ? '\r\n' : '\n', text = lines(log).join('\n'), day = text.search(/^## .*$/m), first = text.indexOf('\n\n', day) + 2
+    fs.writeFileSync('CHANGELOG.md', (text.slice(0, first) + `${entry}\n  - From the other version (${id}).\n` + text.slice(first)).replaceAll('\n', end))
+    git(['add', 'CHANGELOG.md'])
+  }
+  const open = git(['diff', '--name-only', '--diff-filter=U']).toString().trim()
+  console.log(`${id}: ${git(['log', '-1', '--format=%s', id]).toString().trim()}\n`)
+  console.log(open ? `Both versions changed these, solve them by hand:\n  ${open.replaceAll('\n', '\n  ')}` : 'Everything fitted.')
+  console.log(`
+Then: one more than ours in Content.Version if it changed there, build, run the self-test, write the boards with sync-docs, commit.
+Is the date on top of the changelog today's? To give it up: git reset --hard`)
+}
+
 const [what, ...rest] = process.argv.slice(2)
 if (what === 'list') { const v = read(rest[0]); for (const [m, files] of modules(v)) console.log(`${m} (${files.length}): ${about(files, v)}`) }
 else if (what === 'compare') compare(rest[0])
 else if (what === 'show' && rest[0]) show(rest[0], rest[1])
 else if (what === 'take' && rest[0]) take(rest[0], rest[1])
-else stop('Use: list [REF] | compare REF | show NAME [REF] | take NAME REF')
+else if (what === 'pick' && rest[0]) pick(rest[0])
+else stop('Use: list [REF] | compare REF | show NAME [REF] | take NAME REF | pick COMMIT')

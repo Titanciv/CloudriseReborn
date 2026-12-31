@@ -40,16 +40,17 @@ One person can do several of these. Whoever only looks needs no .NET and no serv
 
 ## Upstream
 
-**Looked at until 8be2c46 (2026-12-31).** Change this line whenever you have looked further.
+**Looked at until e6bd7b1 (2026-12-31).** Change this line whenever you have looked further.
 
 ```powershell
 git fetch upstream
-git log --oneline 8be2c46..upstream/main
+git log --no-merges --oneline e6bd7b1..upstream/main
 node tools/modules/modules.mjs compare upstream/main
-node tools/modules/modules.mjs take NAME upstream/main
+node tools/modules/modules.mjs take NAME upstream/main    # a whole function
+node tools/modules/modules.mjs pick COMMIT                # a single repair
 ```
 
-Read each new commit and decide. Missing here and good, or a repair: take it, alone, with `git cherry-pick -n COMMIT` or as a module. Our status, boards and instructions stay as they are, and our `Content.Version` goes up by one. Something we have built ourselves: leave it. Name the commit of upstream in the changelog. A `git merge upstream/main` would bring everything, so it is not used.
+Read each new commit and decide. Missing here and good, or a repair: take it alone, as a module or as a single commit. Our status, boards and instructions stay as they are, `pick` sees to that, and our `Content.Version` goes up by one if the export changes. Something we have built ourselves: leave it. Name the commit of upstream in the changelog. A `git merge upstream/main` would bring everything, so it is not used.
 
 Left out so far, because this fork has its own:
 
@@ -58,7 +59,8 @@ Left out so far, because this fork has its own:
 | `Portraits.cs`, kept for the account | `Honors.cs`, for each character |
 | `Game.StoryWays.cs` | `Secluded.cs`, for all quests |
 | `Fight.BossPrograms.cs`, `Fight.Projectiles.cs` | The [programs](../03-Systems/Programs.md) of the client, for everybody |
-| Boss files without programs | `bosses/plain`, for a server with `enemies.programs` off |
+| Boss files without programs, up to 804b82d | `bosses/plain`, for a server with `enemies.programs` off |
+| The four bosses of 1022 (c52529a) | Our files for them, with recorded times and the programs of the client |
 
 In the other direction upstream may take whatever it likes, the licence is the same. [Pull request 7](https://github.com/RunZoR/CloudriseReborn/pull/7) stays open with the state of 31 December (branch `classes-and-dungeons`), without what belongs to this fork alone. Everything newer can be taken from `main`, module by module. Nobody writes there without a yes of the owner.
 

@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2026-12-31
 
+- Improved: **Repairs travel too.** A single repair can now be taken from another version of this server without anything else coming along.
+  - `tools/modules/modules.mjs pick COMMIT`: a cherry-pick that keeps our own status, boards, instructions and front page and puts the entry on top of our changelog. Five commits of upstream came in this way on the same day. Looked at until e6bd7b1.
+  - The four bosses of 1022 of upstream (c52529a) are left out, this version has its own. No change of the server.
 - Fixed: **Way through the mausoleum** The enemies of the vision can be targeted, the phantom is a fight, and the hall now leads on to the swords.
   - QST-003, export 136, self-test only, W11 open. Property 23 is sent as false for enemies, `Goal.Hunt` for the phantom 5637, the vision lasts until 2955, `Game.Hall` is the way by the height map, and after 2955 the server takes the player to NPC 5615.
   - From upstream (46ba414).
