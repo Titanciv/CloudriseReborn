@@ -86,6 +86,11 @@ static partial class Quests
     static readonly Dictionary<int, Npc[]> Npcs;
     public static readonly Dictionary<int, Npc[]> Enemies; // by map, for the quests that ask to defeat them
     public static Npc[] On(int map) => Npcs.GetValueOrDefault(map, []);
+
+    /// <summary>The height of the lowest person, enemy or quest place of a map, the largest number if none is known.</summary>
+    public static double LowestOn(int map) => On(map).Concat(Enemies.GetValueOrDefault(map, [])).Select(n => (double)n.Z)
+        .Concat(All.Values.SelectMany(q => q.Goals).Where(g => g.Map == map && g.Place is { Length: > 2 }).Select(g => (double)g.Place![2]))
+        .DefaultIfEmpty(double.MaxValue).Min();
     /// <summary>One of our own things stands somewhere else from now on, or is new there.</summary>
     internal static void Put(int map, Npc npc) => Npcs[map] = [.. On(map).Where(n => n.Uid != npc.Uid), npc];
     internal static void Take(int map, long uid) => Npcs[map] = [.. On(map).Where(n => n.Uid != uid)];

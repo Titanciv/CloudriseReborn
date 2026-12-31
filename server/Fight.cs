@@ -17,6 +17,7 @@ sealed class Enemy(Quests.Npc npc, int map, int scene)
     public readonly int Map = map, Scene = scene; // see Place.Scene
     /// <summary>Half as wide as its body and as tall, for what hits it.</summary>
     public readonly double Body = npc.BodyOf(0) ?? Fight.Body, Tall = npc.BodyOf(1) ?? Fight.Tall;
+    public (Choreography.Parry How, long Life, long Until)? Awaits; // a blow, see Choreography.Parry
     public Choreography.Run? Run; // the course of the fight, if there is a file for this boss
     public long CalledBy; // the boss it helps
     public Choreography.Plan? Role; // of a helper: what its own file says about it, if it has one
@@ -31,6 +32,8 @@ sealed class Enemy(Quests.Npc npc, int map, int scene)
     public readonly SortedDictionary<int, object> Seen = []; // properties the programs of its skills have changed and everybody sees, see Fight.Scripted.cs
     public long SingsUntil; // until then a breakable skill can be stopped
     public int Sings; // which one
+    public int Needed; // how many it takes to stop it
+    public readonly HashSet<long> Stoppers = []; // who has tried
     public bool Returns => Scene == Map && CalledBy == 0; // on a copy the defeated stay away until it is reset
     public DateTime Back; // when it returns after its defeat
     public double Hp = Stats.EnemyHealth(npc.Level) * npc.Size * (npc.Boss ? BossHealth.Of(npc.Tid) : 1);

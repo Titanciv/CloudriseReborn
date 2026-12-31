@@ -48,7 +48,7 @@ sealed partial class Fight
             double way = at.Face * Math.PI / 180;
             Slide(e, Along(at, at.X + Math.Cos(way) * 120, at.Y + Math.Sin(way) * 120) with { Face = (at.Face + 180) % 360 }, 1);
         }
-        else Carried(who, LandsWithin);
+        else Carried(who, LandsWithin, 2000);
     }
 
     void UntieAll(long carrier) { foreach (long who in _bonds.Where(b => b.Value.Carrier == carrier).Select(b => b.Key).ToArray()) Untie(who); }

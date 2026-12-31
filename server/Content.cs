@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 139; // raise it when the exported files change, then they are created again
+    public const int Version = 140; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -583,6 +583,9 @@ static partial class Content
     /// <summary>More places of theirs, so that the server knows the ground there.</summary>
     static readonly Dictionary<int, float[][]> Lairs = new() { [13647] = [[-4462, 50157, -1390, 275], [4770, 46761, 370, 195], [380, 52449, 2020, 267]] };
 
+    /// <summary>Where one arrives at a secret enemy and the way out, for those whose place nobody can walk away from: the web of the spider of map 1022 hangs far below the last arena. Our own choice.</summary>
+    static readonly Dictionary<int, float[][]> SecretWays = new() { [12608] = [[9960, -16697, 53795, 90], [10360, -16697, 53780, 135]] };
+
     // Practice and extreme have no entrance gear level. Their numeric difficulty varies by map.
     static Dungeons.Mode DungeonMode(Table? row, int level, int min, int max, Dungeons.Search? search)
     {
@@ -710,8 +713,9 @@ static partial class Content
                 var spot = Hidden.GetValueOrDefault(who[0]) ?? Beside(arena.Bosses[0].Place, 900, 180);
                 hidden = new(arena.Arrive, arena.Gate, [.. who.Select((n, i) => new Dungeons.Boss(n, i == 0 ? spot : Beside(spot, 300, i * 90), when, Template(n)))]);
                 if (Dungeons.IsApart(hidden, arena)) hidden = Beside(spot, 1500) is var arrive ? new(arrive, Beside(arrive, 400, 90), hidden.Bosses) : hidden;
+                if (SecretWays.GetValueOrDefault(who[0]) is { } way) hidden = new(way[0], way[1], hidden.Bosses);
                 hidden = WithChests(hidden, spot);
-                foreach (var b in hidden.Bosses) { from.Lives(id, b.Place); foreach (var at in Lairs.GetValueOrDefault(b.Tid, [])) from.Lives(id, at); }
+                foreach (var b in hidden.Bosses) { from.Lives(id, b.Place); foreach (var at in Lairs.GetValueOrDefault(b.Tid, []).Concat(SecretWays.GetValueOrDefault(b.Tid, []))) from.Lives(id, at); }
                 stops.Add(hidden);
                 break;
             }

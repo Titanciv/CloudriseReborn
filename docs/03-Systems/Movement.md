@@ -3,7 +3,7 @@ id: SYS-MOVEMENT
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: edb58c1b15c1c693df132966152b81fb1ab730c1186e50c09d249cc818f33866
+source_digest: baae80915444e5bbb63953a0f859e02c3c9cf54ae2dc11ce37ac6a9fed73fc31
 review_interval_days: 30
 sources: [server/World.cs, server/Game.World.cs, server/Game.Sight.cs, server/Fight.Sprint.cs, server/Game.Rules.cs, server/Travel.cs, server/Areas.cs, server/Game.Fight.cs, server/Game.Traffic.cs, server/Mounts.cs]
 tests: [K01, K08, K17, W02, W63]
@@ -41,6 +41,6 @@ Travel points on other maps are reached at once. Which one leads to which map st
 
 ## On the ground and below it
 
-Others see a player with ground under the feet through a frame 14 with the flag for the ground and a height inside the highest layer (`Floor.Under`), otherwise the figure plays the moves for flying. The lowest height of a map is `zlimit` in the client's scene table. Whoever reports a height below it dies, and lies at the last place where the same height was reported twice with ground under it (`OutOfTheWorld`). The lowest 15 m above that limit do not count as such a place: far below an island the client lets one walk on the sky. What the client still reports of a fall during the next three seconds belongs to it, and a second fall within ten seconds leads to the travel point.
+Others see a player with ground under the feet through a frame 14 with the flag for the ground and a height inside the highest layer (`Floor.Under`), otherwise the figure plays the moves for flying. The lowest height of a map is `zlimit` in the client's scene table. Some maps have people or quest places far below it, such as map 25, so the limit is never higher than 30 m below the lowest of them. What the client does there with its own `zlimit` has not been seen. Whoever reports a height below it dies, and lies at the last place where the same height was reported twice with ground under it (`OutOfTheWorld`). The lowest 15 m above that limit do not count as such a place: far below an island the client lets one walk on the sky. What the client still reports of a fall during the next three seconds belongs to it, and a second fall within ten seconds leads to the travel point.
 
 [Client checks](../CLIENT-TESTS.md) · [Protocol index](../PROTOCOL.md)

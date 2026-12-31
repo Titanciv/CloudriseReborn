@@ -98,7 +98,7 @@
         "wearOnDeath": 5,
         "bindOnUpgrade": true,
         "bindBossLoot": true,
-        "sellSupplies": false
+        "sellSupplies": true
     },
 
     // The merchants on map 14 who take Dew coins and the currencies of the world bosses. Goods and places come from the game, the prices are estimates.
@@ -146,7 +146,7 @@
     "walkToTravelPoints": true,
     // true: the skills of a class come one after the other, with the level of the character and with some quests, as in the original. false: all of them are there from the start.
     "skillsByLevel": false,
-    // true: what the rules against cheating find wrong with a player is only written into the log and allowed all the same. For a test evening with people you know.
+    // true: what the rules against cheating find wrong with a player is only written into the log and allowed all the same. For a test evening with people you know. Ignored in internet mode.
     "trustPlayers": false,
     // Skills, buffs and passives follow the programs the game carries inside its exe, as on the original server. false: only what is in its tables.
     //   !scripts off and !scripts quiet do the same until the server stops, !scripts on also writes down what they do.

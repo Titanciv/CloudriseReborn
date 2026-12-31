@@ -39,12 +39,13 @@ static class Travel
     public static bool IsPlayground(int map) => Maps.GetValueOrDefault(map) is { } m && (m.Type == 6 || m.Type == 1 && m.Station != 0 && !Dungeons.All.ContainsKey(map));
 
     /// <summary>
-    /// Below this height nobody lives on: what the table says, and in a dungeon also far below everything that is known of it. There the sky under it can be something to stand on.
+    /// Below this height nobody lives on: what the table says, but never above somebody who stands on the map or a place a quest leads to (map 25 has such places far below the table).
+    /// In a dungeon also far below everything that is known of it. There the sky under it can be something to stand on.
     /// </summary>
     public static double BottomOf(int map) => Bottoms.GetOrAdd(map, id =>
     {
         double said = Maps.GetValueOrDefault(id)?.Bottom ?? double.MinValue;
-        if (!Dungeons.All.TryGetValue(id, out var dungeon)) return said;
+        if (!Dungeons.All.TryGetValue(id, out var dungeon)) return Math.Min(said, Quests.LowestOn(id) - 3000);
         double known = dungeon.Stops.SelectMany(s => s.Bosses.Select(b => (double)b.Place[2]).Append(s.Arrive[2])).DefaultIfEmpty(double.MaxValue).Min();
         double? ground = Floor.Lowest(id);
         return known == double.MaxValue ? said : Math.Max(said, Math.Min(known, ground ?? known) - (ground is null ? 6000 : 3000));

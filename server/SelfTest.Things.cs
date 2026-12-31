@@ -203,7 +203,7 @@ static partial class SelfTest
         Expect(await Until(() => boss.ShellBroken && Shows(World.Shell(boss.Npc.Uid, 0, boss.MostShell, false))), "Goldkörper: er zerbricht");
         Expect(await Until(() => Lies(5)) && Told(m => m is [694L, long who, 3L] && who == boss.Npc.Uid) && boss.Life > life && boss.NextAct > Environment.TickCount64 + 1200, "Goldkörper: der Boss bricht ab, was er tut, und fällt um");
         Expect(await Until(() => boss.Shell > boss.MostShell * 0.4) && boss.ShellBroken, "Goldkörper: im Liegen füllt er sich wieder");
-        Expect(await Until(() => !boss.ShellBroken) && boss.Shell == boss.MostShell && Lies(6) && await Until(() => Lies(0)), "Goldkörper: ist er voll, steht der Boss wieder auf");
+        Expect(await Until(() => !boss.ShellBroken && Lies(6)) && boss.Shell == boss.MostShell && await Until(() => Lies(0)), "Goldkörper: ist er voll, steht der Boss wieder auf");
         bool Told(Func<object?[], bool> what) { lock (sent) return sent.Any(what); }
 
         // As long as it is broken the great skill of whoever fights the boss has a mark on the bar, a Bard's is Yin and Yang

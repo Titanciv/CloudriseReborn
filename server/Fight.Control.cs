@@ -119,7 +119,7 @@ sealed partial class Fight
         {
             var next = Along(at, at.X + dx / way * 100, at.Y + dy / way * 100);
             if (_enemies.TryGetValue(who, out var e)) Walk(e, next.X, next.Y, next.Z, 100, Environment.TickCount64);
-            else { Carried(who, 1000); frameToPlayer(who, World.MoveToPosition, World.Shove(who, at, next, 100, 0, true)); }
+            else { Carried(who, 1000, 100); frameToPlayer(who, World.MoveToPosition, World.Shove(who, at, next, 100, 0, true)); }
         }
         _ = Later(1000, () => { lock (_lock) Lure(who); });
     }
@@ -228,7 +228,7 @@ sealed partial class Fight
         Reel(who, Pushed, 600);
         int ms = (int)(time * 1000);
         if (_enemies.TryGetValue(who, out var e)) Slide(e, to, ms, frame: World.Shove(who, Feet(e), OnFeet(to), speed, pull, true));
-        else { Halt(who); Carried(who, ms); frameToPlayer(who, World.MoveToPosition, World.Shove(who, at, to, speed, pull, true)); }
+        else { Halt(who); Carried(who, ms, length); frameToPlayer(who, World.MoveToPosition, World.Shove(who, at, to, speed, pull, true)); }
     }
 
     /// <summary>A program moves a player to a place, whatever he does himself.</summary>
@@ -237,20 +237,38 @@ sealed partial class Fight
         if (where(pid) is not { } at || _fallen.ContainsKey(pid) || Math.Abs(x - at.X) > 10_000 || Math.Abs(y - at.Y) > 10_000) return;
         var to = at with { X = x, Y = y, Z = Floor.At(at.Map, x, y, z), Face = face ?? at.Face };
         Halt(pid);
-        Carried(pid, (int)(Math.Sqrt((x - at.X) * (x - at.X) + (y - at.Y) * (y - at.Y)) / Math.Max(1, speed) * 1000));
+        double far = Math.Sqrt((x - at.X) * (x - at.X) + (y - at.Y) * (y - at.Y));
+        Carried(pid, (int)(far / Math.Max(1, speed) * 1000), far + Math.Max(0, to.Z - at.Z));
         frameToPlayer(pid, World.MoveToPosition, World.Shove(pid, at, to, Math.Clamp(speed, 1, short.MaxValue), 0, true));
     }
 
-    readonly Dictionary<long, long> _carried = [];
-    /// <summary>Until then a player is moved by something else and may be faster than he can run.</summary>
-    void Carried(long pid, int ms) => _carried[pid] = Math.Max(_carried.GetValueOrDefault(pid), Environment.TickCount64 + ms + 1000);
-    public bool IsCarried(long pid) { lock (_lock) return _carried.TryGetValue(pid, out long until) && (Environment.TickCount64 < until || !_carried.Remove(pid)); }
+    readonly Dictionary<long, (long Until, double Reach)> _carried = [];
+    const double CarriedLeeway = 500;
+    /// <summary>Until then a player is moved by something else and may be faster than he can run, but only about as far as it takes him.</summary>
+    void Carried(long pid, int ms, double reach)
+    {
+        long now = Environment.TickCount64;
+        var left = _carried.GetValueOrDefault(pid);
+        _carried[pid] = (Math.Max(left.Until, now + ms + 1000), (left.Until > now ? left.Reach : 0) + reach + CarriedLeeway);
+    }
+    public bool IsCarried(long pid) { lock (_lock) return _carried.TryGetValue(pid, out var c) && (Environment.TickCount64 < c.Until || !_carried.Remove(pid)); }
+
+    /// <summary>Whether a step of this length is part of being moved. It is taken from what is left of the way.</summary>
+    public bool CarriedBy(long pid, double way)
+    {
+        lock (_lock)
+        {
+            if (!IsCarried(pid) || _carried[pid] is var c && way > c.Reach) return false;
+            _carried[pid] = (c.Until, c.Reach - way);
+            return true;
+        }
+    }
 
     /// <summary>Additions 17 and 18: something draws or drives a player, who can still walk against it. Speed is in percent of 500 units a second.</summary>
     void Draw(long pid, long toward, double yaw, double speed, double up, int ms)
     {
         if (where(pid) is not { } at || _fallen.ContainsKey(pid)) return;
-        if (ms > 0) Carried(pid, ms);
+        if (ms > 0) Carried(pid, ms, speed * 5 * ms / 1000); // percent of 500 units a second
         frameToPlayer(pid, World.MovePassive, World.Drift(pid, at, yaw, toward, speed, up, ms));
     }
 
@@ -299,7 +317,7 @@ sealed partial class Fight
     void Goes(long who, Tumble t, int how, Place at, int ms, Action<long, Tumble> then)
     {
         (t.How, t.Ends) = (how, Environment.TickCount64 + ms);
-        if (_enemies.TryGetValue(who, out var e)) e.NextAct = Math.Max(e.NextAct, t.Ends + 300); else Carried(who, ms);
+        if (_enemies.TryGetValue(who, out var e)) e.NextAct = Math.Max(e.NextAct, t.Ends + 300); else Carried(who, ms, 1000);
         if (SceneOf(who) is { } scene) messageToViewers(scene, who, [726L, who, (long)how, new Float4(at.X, at.Y, at.Z, at.Face)]);
         After(who, t, ms, then);
     }

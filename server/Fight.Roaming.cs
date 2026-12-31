@@ -12,8 +12,8 @@ sealed partial class Fight
         long uid = Interlocked.Increment(ref _nextThing), ends = Environment.TickCount64 + (long)(z.Lasts * 1000), caught = 0;
         Choreography.Run? run;
         Choreography.Phase? phase;
-        var cloud = new Choreography.Run.Cloud(z.Thing, z.Radius);
-        bool turns = false;
+        var cloud = new Choreography.Run.Cloud(z.Thing, z.Radius, z.Bursts);
+        bool turns = false, ripe = false;
         if (z.Shoots != 0 && z.Ahead > 0) at = Before(at, z.Ahead);
         double turned = at.Face * Math.PI / 180;
         lock (_lock)
@@ -23,6 +23,14 @@ sealed partial class Fight
             run?.Clouds.Add(cloud);
             frameToViewers(e.Scene, e.Npc.Uid, World.SyncEnter, World.EnterDummy(uid, z.Thing, at, e.Npc.Uid, 0, z.Radius, true, ""));
             frameToViewers(e.Scene, e.Npc.Uid, World.SyncEnterFinish, World.EnterFinish(uid));
+            // 9 and 16: it belongs to the thing and goes along with it
+            if (z.Carries != "") messageToViewers(e.Scene, e.Npc.Uid, [(long)ShowEffect, uid, z.Carries, 6L, (long)(z.Lasts * 1000), 9L, "*self", 16L, "*self", 17L, z.Size]);
+        }
+        if (z.First > 0)
+        {
+            var landed = new List<(long Pid, long Death)>();
+            lock (_lock) if (!e.Dead && e.Run == run) Strike(e, target, step, z with { Ratio = z.First }, next, at, Environment.TickCount64, landed);
+            foreach (var (pid, death) in landed) playerDied(pid, death, true);
         }
         double far = Way(e.Ground, at.X, at.Y), angle = Math.Atan2(at.Y - e.Ground.Y, at.X - e.Ground.X);
         for (long last = Environment.TickCount64; caught == 0 && !turns;)
@@ -32,7 +40,10 @@ sealed partial class Fight
             lock (_lock)
             {
                 long now = Environment.TickCount64;
-                if (now >= ends || e.Dead || e.Run != run || e.Attackers.Count == 0 || z.Bound && run?.Phase != phase || cloud.Gone) break;
+                ripe = now >= ends;
+                if (ripe || e.Dead || e.Run != run || e.Attackers.Count == 0 || z.Bound && run?.Phase != phase || cloud.Gone) break;
+                if (cloud.SetOff) { turns = true; break; }
+                if (z.Feeds > 0 && Way(e.Npc, at.X, at.Y) <= z.Radius) Buffs.Give(e.Npc.Uid, z.Feeds, 1, 0, e.Npc.Uid);
                 double passed = (now - last) / 1000.0, speed = Math.Abs(z.Circles + z.Shoots);
                 last = now;
                 var to = at;
@@ -67,14 +78,19 @@ sealed partial class Fight
                         : left with { X = left.X + (to.X - left.X) * part, Y = left.Y + (to.Y - left.Y) * part };
                     if (i < parts) at = at with { Z = Floor.At(e.Map, at.X, at.Y, left.Z) };
                     cloud.At = at;
-                    if (z.Reacts.Length > 0 && run?.Clouds.Find(c => !c.Gone && z.Reacts.Contains(c.Thing) && c.At is { } there && Way(there, at) < (c.Radius + z.Radius) * 0.7) is { } other) { other.Gone = turns = true; break; }
+                    if (z.Reacts.Length > 0 && run?.Clouds.Find(c => c != cloud && !c.Gone && !c.SetOff && z.Reacts.Contains(c.Thing) && c.At is { } there && Way(there, at) < (z.Meets > 0 ? z.Meets : (c.Radius + z.Radius) * 0.7)) is { } other) { turns = true; if (z.Bursts && other.Bursts) other.SetOff = true; else other.Gone = true; break; }
                     int hit = Strike(e, target, step, z, next, at, now, fell);
-                    if (z.Chases > 0) caught = hit;
+                    if (z.Chases > 0 || z.Hatches.Length > 0) caught = hit;
                 }
             }
             foreach (var (pid, death) in fell) playerDied(pid, death, true);
         }
-        lock (_lock) { cloud.Gone = true; run?.Clouds.Remove(cloud); }
+        lock (_lock)
+        {
+            cloud.Gone = true;
+            run?.Clouds.Remove(cloud);
+            if (ripe && caught == 0 && z.Hatches.Length > 0 && !e.Dead && e.Run == run && e.Attackers.Count > 0) Appear(e, z.Hatches[Random.Shared.Next(z.Hatches.Length)], at, false);
+        }
         frameToViewers(e.Scene, e.Npc.Uid, World.SyncLeave, World.Leave([uid]));
         if (turns && e.Run == run) foreach (var into in z.Into) _ = Later((int)(into.After * 1000), () => Burst(e, e.Life, target, step, into, [], 0, at, null));
     }

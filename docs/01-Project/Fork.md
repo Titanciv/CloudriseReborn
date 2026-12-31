@@ -2,7 +2,7 @@
 
 [Status](../STATUS.md) · [Modules](../02-Architecture/Modules.md) · [Findings](../10-Findings/README.md) · [Workflow](Workflow.md)
 
-[Titanciv/CloudriseReborn](https://github.com/Titanciv/CloudriseReborn) rests on [RunZoR/CloudriseReborn](https://github.com/RunZoR/CloudriseReborn), called upstream here, and would not exist without it. Since 31 December 2026 both are built side by side. The reason is simple: many people and assistants work on everything at the same time, the same things were built twice, and every join brought conflicts. Now each version has its own `main`, always its newest state, and single parts travel between them.
+[Titanciv/CloudriseReborn](https://github.com/Titanciv/CloudriseReborn) rests on [RunZoR/CloudriseReborn](https://github.com/RunZoR/CloudriseReborn), called upstream here, and would not exist without it. Since 31 December 2026 both are built side by side. The reason is simple: many people and assistants work on everything at the same time, the same things were built twice, and every join brought conflicts. Now each version has its own `main`, always its newest state, and single parts travel between them. That works best while both stay close to each other, so look over there often.
 
 ## What counts
 
@@ -48,11 +48,11 @@ One person can do several of these. Whoever only looks needs no .NET and no serv
 
 ## Upstream
 
-**Looked at until e6bd7b1 (2026-12-31).** Change this line whenever you have looked further.
+**Looked at until 7826410 (2026-12-31).** Change this line whenever you have looked further.
 
 ```powershell
 git fetch upstream
-git log --no-merges --oneline e6bd7b1..upstream/main
+git log --no-merges --oneline 7826410..upstream/main
 node tools/modules/modules.mjs compare upstream/main
 node tools/modules/modules.mjs take NAME upstream/main    # a whole function
 node tools/modules/modules.mjs pick COMMIT                # a single repair
@@ -60,17 +60,15 @@ node tools/modules/modules.mjs pick COMMIT                # a single repair
 
 Read each new commit and decide. Missing here, or a repair: take it alone, as a module or as a single commit. Our status, boards and instructions stay as they are, `pick` sees to that, and our `Content.Version` goes up by one if the export changes. Something both have built: leave it, but look whether theirs knows something ours does not. Name the commit of upstream in the changelog. A `git merge upstream/main` would bring everything at once with all conflicts, so it is not used.
 
-Not taken so far, because both had built it at the same time and this version keeps its own:
+On the evening of 31 December upstream joined [pull request 7](https://github.com/RunZoR/CloudriseReborn/pull/7), and this version joined upstream once as a whole. Since then both are nearly the same, and `git diff upstream/main -- server` shows at a glance what is only here. What stays different on purpose:
 
 | Upstream | Here |
 |---|---|
 | `Portraits.cs`, kept for the account | `Honors.cs`, for each character |
-| `Game.StoryWays.cs` | `Secluded.cs`, for all quests |
-| `Fight.BossPrograms.cs`, `Fight.Projectiles.cs` | The [programs](../03-Systems/Programs.md) of the client, for everybody |
-| Boss files without programs, up to 804b82d | `bosses/plain`, for a server with `enemies.programs` off |
-| The four bosses of 1022 (c52529a) | Our files for them, with recorded times and the programs of the client |
+| Grocers sell first gems and stones by default | `gear.sellSupplies` is off, no merchant of the original did |
+| `bosses/plain` for 1012, 1022, 1040, 1041, 1042, 1049 and 2525 | The same files, for servers with `enemies.programs` off. All others use those in `bosses` |
 
-In the other direction everybody is welcome to take whatever is useful, the licence is the same. [Pull request 7](https://github.com/RunZoR/CloudriseReborn/pull/7) stays open with the state of 31 December (branch `classes-and-dungeons`), without what belongs to this fork alone. Everything newer can be taken from `main`, module by module. Nobody writes there without a yes of the owner.
+In the other direction everybody is welcome to take whatever is useful, the licence is the same. Everything newer than the pull request can be taken from `main`, module by module. Nobody writes there without a yes of the owner.
 
 ## What never goes in
 

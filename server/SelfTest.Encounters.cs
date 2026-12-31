@@ -117,7 +117,7 @@ static partial class SelfTest
                     $"der geheime Boss {string.Join(' ', secret)} steht nicht von Anfang an da ({map}, {difficulty})");
             }
         Expect(Dungeons.All[1003] is { Stops: [_, { Bosses: [{ Tid: 199 }] } before], Hidden: { Bosses: [{ Tid: 205 }] } after } && !Dungeons.IsApart(after, before), "Chou Prison: Tongpi kommt erst nach Li Xiaotang, und am selben Ort");
-        Expect(Dungeons.All.Where(d => d.Value.Hidden is { } hidden && Dungeons.IsApart(hidden, d.Value.Stops[^1])).All(d => d.Key is 1022 or 1049), "geheime Bosse: nur zwei haben einen eigenen Ort, dorthin führt ein Portal");
+        Expect(Dungeons.All.Where(d => d.Value.Hidden is { } hidden && Dungeons.IsApart(hidden, d.Value.Stops[^1])).All(d => d.Key is 1022 or 1041 or 1049), "geheime Bosse: nur drei haben einen eigenen Ort, dorthin führt ein Portal");
 
         // Three who take turns
         foreach (int difficulty in Dungeons.All[1028].Modes.Keys)

@@ -23,8 +23,8 @@ sealed partial class Game
         public int Refused; // how often a rule has stopped this player, for the window of the game master
     }
 
-    /// <summary>Administrators and, with trustPlayers in server.json, everybody. A rule is only written into the log for them.</summary>
-    static bool Trusted(Connection c) => c.Admin || Config.Now.TrustPlayers;
+    /// <summary>Administrators and, with trustPlayers in server.json outside of internet mode, everybody. A rule is only written into the log for them.</summary>
+    static bool Trusted(Connection c) => c.Admin || Config.Now.TrustPlayers && !Config.Now.Internet; // strangers are never trusted
 
     static bool Allowed(Connection c, bool ok, string what)
     {
@@ -42,9 +42,9 @@ sealed partial class Game
     /// <summary>Whether the player can have come there since its last position. Falling is free.</summary>
     bool CanStep(Connection c, double x, double y, double z)
     {
-        // Something else moves him, faster than he can run.
-        if (_fight.IsCarried(Pid(c.Selected!))) { c.Watch.Steps.Fill(); return true; }
         double dx = x - c.Place.X, dy = y - c.Place.Y, up = Math.Max(0, z - c.Place.Z), way = Math.Sqrt(dx * dx + dy * dy + up * up);
+        // Something else moves him, faster than he can run.
+        if (_fight.CarriedBy(Pid(c.Selected!), way)) { c.Watch.Steps.Fill(); return true; }
         bool ok = c.Watch.Steps.Take(way, Hurry(c, Pid(c.Selected!)));
         if (!ok && Trusted(c)) c.Watch.Steps.Fill();
         return Allowed(c, ok, "movement too fast or too far");

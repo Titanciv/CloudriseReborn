@@ -15,6 +15,8 @@ static partial class SelfTest
             await Task.WhenAll(HeartDemon(1047, [14811, 14812, 14813, 14814], stop.Token), HeartDemon(1064, [14619, 14815, 14816, 14620], stop.Token), Zones(stop.Token),
                 PlainFights(1042, [13759, 13760, 13761, 13762], [2, 3, 7], stop.Token), PlainFights(1049, [13644, 13645, 13646, 13647], [2, 3, 7], stop.Token), PlainFights(1040, [11137, 11455, 11456, 11141], [2, 3, 7], stop.Token),
                 PlainFights(1041, [11563, 11560, 11559, 10646, 10647, 10648], [2, 3, 7], stop.Token), PlainFights(1012, [11479, 11477, 11478, 11480], [2, 3, 7], stop.Token),
+                PlainFights(1022, [12605, 12606, 12607, 12608], [2, 3, 7], stop.Token), Elements(stop.Token),
+                PlainFights(2525, [1472, 1473, 1474, 1475], [2, 3, 7], stop.Token), Firestone(stop.Token),
                 Turned(stop.Token), Senses(stop.Token), Rifts(stop.Token), Roams(stop.Token), Jails(stop.Token), Stops(stop.Token));
             return true;
         }
@@ -128,9 +130,9 @@ static partial class SelfTest
         // 1 is the tank and stands still, 2 far from him.
         var still = Play("{" + Only + "\"at\":0.2,\"after\":1.2,\"shows\":100024,\"thing\":100039,\"radius\":300,\"ratio\":10}]}", new() { [1] = P(300), [2] = P(1500) }, 5000);
         var leaves = new Dictionary<long, Place> { [1] = P(300), [2] = P(1500) };
-        var walked = Play("{" + Only + "\"at\":0.2,\"after\":4,\"radius\":300,\"ratio\":10}]}", leaves, 8000, _ => leaves[1] = P(-900));
+        var walked = Play("{" + Only + "\"at\":0.2,\"after\":6,\"radius\":300,\"ratio\":10}]}", leaves, 9000, _ => leaves[1] = P(-900));
         var hunted = new Dictionary<long, Place> { [1] = P(300), [2] = P(1500) };
-        var follows = Play("{" + Only + "\"at\":0.2,\"after\":4,\"follow\":true,\"radius\":300,\"ratio\":10}]}", hunted, 8000, _ => hunted[1] = P(1400));
+        var follows = Play("{" + Only + "\"at\":0.2,\"after\":6,\"follow\":true,\"radius\":300,\"ratio\":10}]}", hunted, 9000, _ => hunted[1] = P(1400));
         var alone = Play("{" + Only + "\"at\":0.2,\"radius\":300,\"ratio\":10,\"share\":true}]}", new() { [1] = P(300), [2] = P(1500) }, 4400);
         var shared = Play("{" + Only + "\"at\":0.2,\"radius\":300,\"ratio\":10,\"share\":true}]}", Enumerable.Range(1, 5).ToDictionary(i => (long)i, i => P(300 + i)), 4400);
         var sword = "{" + Only + "\"on\":\"around\",\"within\":[500,500],\"at\":0.1,\"after\":2.5,\"stands\":14621,\"radius\":2000,\"ratio\":10}]}";

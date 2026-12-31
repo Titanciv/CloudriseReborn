@@ -22,6 +22,7 @@
 | 305 → 596 | Client | The same for a list, after every change of a quest. Answer `{[uid]=sign}`. The server also sends 596 alone while the player walks: the client has room for 36 signs, so only the 16 nearest NPCs get one |
 | 643 | Server | A text of `quest_dialog` as LString, played line by line without a window. No answer. Sent for all quests, seen in the client for quest 3605 on 2026-12-31, above the skill bar and in the chat |
 | 656 → 24 | Server | A window that asks "Enter ...?" (addons/MsgBox). List of `{msg_id, tag="scene", timeout, func=true, pinfo={player, map}}`. The answer 24 has the number and 0 for yes, nothing after it for no. 569 with the number takes the window away |
+| 643 | Server | A text of `quest_dialog` as LString, played line by line without a window. No answer. Sent for all quests, seen in the client for quest 3605 on 2026-12-31, above the skill bar and in the chat |
 | 73, 625 | Server | Templates that are only there for quests (property 1253). They glow while needed |
 | 87 | Server | Biographies on entry and on a new day: running one, `{[id]=state}`, `{[id]=conditions met}`, quest and list of the day |
 | 490 → 226, 636 | Client | Start a biography. 228 → 372, 419 gives it up |

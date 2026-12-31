@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2026-12-31
 
+- Improved: **Both versions know each other again.** The other version of this server now holds our work, and this one its newest repairs: sets of equipment stay as they are during a fight, and being pushed takes nobody further than the push.
+  - Upstream has joined pull request 7 (c074d4a). This is its `main` up to 7826410, joined once as a whole because both lines had become nearly the same. From it: `CarriedBy` (whoever is moved can only go about that far), `trustPlayers` counts for nobody in internet mode, the reason of a kick, gliding is not walking, no fall above the lowest quest place of a map (`Quests.LowestOn`), the rules for sets of equipment (EQP-005, T59), what the owner over there saw of the list of rewards (WIN-002, W23), and plans for 1022 and 2525 for servers without the programs (`bosses/plain`).
+  - A secret enemy with a place of its own now has a portal that leads out again beside where one arrives, on 1022, 1041 and 1049. Upstream built it for 1022 (`SecretWays`), here it counts for all three.
+  - Ours stay: portraits for each character (`Honors`), and merchants that do not sell gems and stones (`gear.sellSupplies` off). Export 140, no database step. Self-test only.
 - New: **Red against blue.** Choose one of two sides with !side, switch faction mode on in the skill window, and fight players of the other side in the open world.
   - Module `Sides`, CMP-001, S54. The window (`addons/CampChange`), the rule who is whose enemy (`game/actor_proxy.c`) and the program of faction mode (skill 1000152) are those of the client. Nobody can be hit who has not switched it on, nor in Cloudrise, a dungeon or a group. The strength is that of a duel.
   - `Foes` and `FoesOf` know more than one opponent now, `Apart` whoever has nothing to do with them. Export 139 for one more skill, `sides` in server.json, no database step. Guilds with a side, rewards and the battles of the weekend are open.

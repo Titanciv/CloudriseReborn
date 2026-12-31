@@ -67,6 +67,7 @@ sealed partial class Fight
     const double TakesOff = 60, NearGround = 150; // how far up it is no hill any more, and how much higher than the start it lands at once
     const int Lands = 300, LandsHigh = 3000; // milliseconds without moving after coming down
 
+    public bool IsGliding(long pid) { lock (_lock) return Buffs.Has(pid, Combat.GlideBuff); }
     public bool IsSoaring(long pid) { lock (_lock) return _soaring.GetValueOrDefault(pid) is { Up: true }; }
 
     void Hover(long pid, Place at)

@@ -276,7 +276,7 @@ sealed partial class Game
                 Config.Now = Config.Now with { Dungeons = Config.Now.Dungeons with { FitEquipment = o.On } };
                 await ForEach([.. SignedIn().Where(c => c is { InWorld: true, Items: { } bag } && bag.Most != MostGear(c))], stop, c => { c.Items!.Most = MostGear(c); ShowOutfit(c, c.Items); return Task.CompletedTask; });
                 break;
-            case "kick": foreach (var c in who.Where(c => c != me)) c.Kick("by the game master"); break;
+            case "kick": foreach (var c in who.Where(c => c != me)) c.Dismiss("by the game master", Connection.TakenOut); break;
             case "say" when o.Text.Trim().Length > 0: await Line("!announce " + o.Text.Trim()); break;
             case "line" when o.Text.TrimStart().StartsWith('!'): await Line(o.Text.Trim()); break;
             case "dummy": await Line(o.On ? "!dummy" : "!dummy off"); break;

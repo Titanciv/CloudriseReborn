@@ -392,7 +392,7 @@ sealed partial class Game
         bool steady = walking && way <= MostSpeed * Hurry(c, pid) * MoveInterval / 1000;
         // The client names whole layers of height as long as there is ground under the feet, in the air any height. What is much faster than running is the leap of a skill.
         bool leaps = m.Jumped && dz != 0 && now - m.JumpedAt < 1200;
-        bool ground = !leaps && Floor.Holds(c.Place.Z) && !_fight.IsSoaring(pid) && (!walking || speed <= Math.Max(usual, RunSpeed) * 1.4);
+        bool ground = !leaps && Floor.Holds(c.Place.Z) && !_fight.IsSoaring(pid) && !_fight.IsGliding(pid) && (!walking || speed <= Math.Max(usual, RunSpeed) * 1.4);
         Place Low(Place at) => ground ? at with { Z = Floor.Under(at.Z) } : at;
         double flat = Math.Sqrt(dx * dx + dy * dy);
         byte[]? frame = null, legs = null;

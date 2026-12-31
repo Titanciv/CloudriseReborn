@@ -31,7 +31,7 @@ static partial class SelfTest
     /// <summary>With the programs of the client: whoever has told his skill to speak does so when he uses it, and not with another one.</summary>
     static async Task ShoutsSpoken(CancellationToken stop)
     {
-        const int Vanish = 1063003, Other = 1063001, Speaker = 450224;
+        const int Vanish = 1063001, Other = 1063003, Speaker = 450224; // the first one is on the list the window offers this class
         if (Library.Open() is not { } library || library.Row("skill", Vanish) is null || library.Row("buff", Speaker) is null || library.Program($"combat/buff/{Speaker}") is null) return;
         const long pid = 91;
         Place at = new(5, 0, 0, 0, 0);

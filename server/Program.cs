@@ -155,6 +155,7 @@ static class Program
         if (config.Internet)
         {
             Log("INTERNET MODE: anyone may connect. The game only runs over TLS, and a password is always required.");
+            if (config.TrustPlayers) Log("trustPlayers is ignored in internet mode: the rules against cheating stay on.");
             if (!accounts!.List().Any(a => a.Admin)) Log("There is no admin account yet: --create-admin <name>");
             Log(config.Registration ? "Anyone may create an account (registration in server.json)." : "Only the host creates new accounts.");
         }

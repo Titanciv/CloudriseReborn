@@ -3,14 +3,18 @@ id: SYS-WINDOWS
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: 07427df8124e7664bf21298e20497ec88a82beeac54248afd5bbf57c85bc4bfe
+source_digest: 5bda4d9cc491032927bb5a138aa3b64aa5c06d329f00ee441125762e30e3b50e
 review_interval_days: 30
 sources: [server/Game.Windows.cs, server/Gestures.cs, server/Fight.Gestures.cs, server/GuildRules.cs, server/Cards.cs, server/Visible.cs, server/Daylight.cs, server/Game.Daylight.cs, server/Agenda.cs, server/Game.Agenda.cs, server/SignIn.cs, server/Game.SignIn.cs, server/Game.Gear.cs, server/Shouts.cs, server/Game.Shouts.cs, server/Fight.Shouts.cs, server/Content.Shouts.cs, server/SelfTest.Shouts.cs, server/Achievements.cs, server/Game.Achievements.cs, server/Content.Achievements.cs, server/SelfTest.Achievements.cs, server/Titles.cs, server/Game.Titles.cs, server/Content.Titles.cs]
-tests: [K07, K93, S10, T27, W58, W59, W60, W61, W62, W65, W66, W67, W68, T31]
+tests: [K07, K93, S10, T27, T31, W23, W58, W59, W60, W61, W62, W65, W66, W67, W68]
 ---
 # Windows
 
 Allow only registered script/function pairs for 467. Unstuck enters death and opens the revive selector. Type 1 revives at full health on the spot with a 180-second cooldown (90 with guild skill 105). Type 3 or a 60-second timeout returns the player to the instance entrance inside a dungeon, or to the map travel point with a class starting location as fallback elsewhere. Type 5 leaves the dungeon. After every way back the server sends the revival again once the map is entered, because the client keeps its own figure and with it the state "dead". With a party in a dungeon the window waits five minutes. Administrators raise a fallen player, themselves or their group on the spot with `!revive`, at full health, without checking or restarting the cooldown. Respawn points (NPC 88, maps 2 and 14) are shown only to the fallen and to players whose quest asks them to use one, because the client puts its green marker on every one that appears. Raising by a healer is described under [Combat](Combat.md). Paid and camp options are incomplete. Hints for beginners and looking at other players are described under [Practice](Practice.md). Check 29 gestures plus rock-paper-scissors with two players within 10 m. Invitation expires in 20 s. Once both have chosen, everybody who sees one of the two reads the choices and the winner or a draw in the chat. The wording is our own, the original let both characters speak a phrase.
+
+## List of rewards
+
+The list of received items, reputation and collections at the left edge belongs to the client (`addons/Acquirement`). By default it fades to half visibility after ten seconds and stays, with up to eight entries. The square below it closes the list with a left click and opens its settings with a right click. The owner saw the closing in the client on 2026-12-31, the rest is read from the script. See [WIN-002](../05-Development/Tasks/WIN-002.md).
 
 ## The card of a player
 
