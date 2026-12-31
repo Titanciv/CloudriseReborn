@@ -8,11 +8,12 @@ The goal is a complete independent server for Swords of Legends Online 2.1.19.42
 
 ## This fork
 
-- It is a version of its own, and its `main` is the newest state. What was built here has priority. From [upstream](https://github.com/RunZoR/CloudriseReborn) comes only what is missing here or repairs something. Never rebuild our work just to be alike.
+- It is built side by side with [upstream](https://github.com/RunZoR/CloudriseReborn), on whose work it rests. Many people work on everything at once, and joining both all the time only brought conflicts. So each version has its own `main`, and single parts travel between them.
+- If both have built the same thing, each keeps its own and learns from the other. Do not redo finished work only to make both look alike.
 - Every feature is a [module](docs/02-Architecture/Modules.md): files named after it, few lines elsewhere, one commit. So either side can take a single one: `node tools/modules/modules.mjs`.
 - Several people work here, each with an assistant. Run `git fetch` and `git branch -r` first, a branch says that somebody is on it. Push your own at once, still empty.
 - Look for new [findings](docs/10-Findings/README.md) before you build. What you learn from another version, a video or a guide goes there first, in own words.
-- Write nothing to upstream, no comment and no pull request, without a yes of the owner.
+- Stay friendly towards upstream and its people in everything public: notes, commits, changelog. Write to them, a comment or a pull request, only with a yes of the owner.
 
 ## Before editing
 

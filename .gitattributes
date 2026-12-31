@@ -3,3 +3,5 @@
 *.ps1 text eol=crlf
 *.cmd text eol=crlf
 tools/docs/pre-commit text eol=lf
+# Everybody writes at the top of it. Git keeps both entries instead of asking.
+CHANGELOG.md merge=union

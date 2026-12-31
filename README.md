@@ -1,6 +1,6 @@
 # CloudriseReborn
 
-> **This is a version of its own.** It grew out of [RunZoR/CloudriseReborn](https://github.com/RunZoR/CloudriseReborn) and is developed separately since 31 December 2026: all ten classes with the original programs of their skills, a fight of its own for every boss, a window for the game master and much more. The downloads and the Discord of the original project do not belong to this version.
+> **This version is built side by side with the original.** It rests on [RunZoR/CloudriseReborn](https://github.com/RunZoR/CloudriseReborn), without which it would not exist. Many people work on everything at the same time, so since 31 December 2026 this fork goes on separately, and nobody gets in anybody's way. Both can take single parts from each other. Here you find all ten classes with the original programs of their skills, a fight of its own for every boss, a window for the game master and more. The downloads and the Discord belong to the original project.
 > Want to help, or take a single part for your own server? [How this fork works](docs/01-Project/Fork.md) · [Modules](docs/02-Architecture/Modules.md)
 
 **Discord of the original project:** <https://discord.gg/7cFpNnJ6Nc>

@@ -22,8 +22,8 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 - Fixed: **Blossoming Flowers** The Eternal Army Phantom and two enemies of the vision no longer stand in the water, so the main story goes on.
   - Places in `Content.InMausoleum` moved to the dry corridor, goals of 2946 and 2947 moved to their enemies. The height data counts water surfaces as floors. QST-003, self-test only, export 135, W11 open. The owner saw the acted talk of quest 3605 in the client (W20).
   - From upstream (fa8c450).
-- New: **A version of its own.** This server goes its own way from today on, and anybody can take single parts of it for theirs.
-  - `main` of Titanciv/CloudriseReborn is the newest state. Our work stays, from upstream comes what is missing here or repairs something ([how this fork works](docs/01-Project/Fork.md)). `AGENTS.md` says so to every assistant.
+- New: **Two versions side by side.** This server is now built beside the original one, so that nobody gets in the way of others, and both can take single parts from each other.
+  - `main` of Titanciv/CloudriseReborn is the newest state of this version. New and repaired things of upstream come in one at a time ([how this fork works](docs/01-Project/Fork.md)). `AGENTS.md` says so to every assistant.
   - Every function is a [module](docs/02-Architecture/Modules.md). `tools/modules/modules.mjs` lists them, compares two versions and carries one over, in both directions. Tried with the card of a player in upstream at b76931c: one new file, six places in three others, all checks passed there.
   - What somebody learns from another version, a video or a guide has a place of its own, [findings](docs/10-Findings/README.md), with rules and a list of what helps most.
   - `docs/STATUS.md` is short now, the old one is `docs/STATUS-LOG.md`. The handover for the join went into the page about modules. Locks for tasks are gone, a branch says who is on what. A commit with findings or notes alone needs no entry here.
