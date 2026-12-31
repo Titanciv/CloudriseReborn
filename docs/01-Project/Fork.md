@@ -19,7 +19,7 @@ cd CloudriseReborn
 git remote add upstream https://github.com/RunZoR/CloudriseReborn.git
 ```
 
-Start the assistant in this folder. It reads `AGENTS.md` and the [status](../STATUS.md) by itself. How to build and start the server is in [setup](../SETUP.md#from-source). The game itself is needed for that, in version 2.1.19.42851.
+Start the assistant in this folder. It reads `AGENTS.md` and the [status](../STATUS.md) by itself. How to build and start the server is in [setup](../SETUP.md#from-source). That needs the .NET 10 SDK and the game itself, in version 2.1.19.42851. The tool for modules and the check of the documentation need Node.js 22.
 
 ## Who does what
 
