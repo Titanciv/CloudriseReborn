@@ -3,7 +3,7 @@ id: SYS-LOOT
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: effef7573d735896ea19677ebe368c5903259f6615ade1458fd156459c922006
+source_digest: 8f8bac72e49f54298d8a9ef918b060c34d3e6988152eeadf8904b66ceb85cf36
 review_interval_days: 30
 sources: [server/Loot.cs, server/Drops.cs, server/Game.Loot.cs, server/Game.Chests.cs, server/Content.Chests.cs, server/Teams.cs, server/Items.cs, server/Equips.cs, server/Content.cs, server/Content.Bosses.cs, server/WorldBosses.cs, server/Game.WorldBosses.cs, server/Game.Bounties.cs, server/Database.cs, server/SelfTest.FieldLoot.cs, server/Content.Loot.cs]
 tests: [D06, D11, D13, D14, D55, K20, T16, T17]

@@ -116,6 +116,7 @@ sealed partial class Game
         _fight.Asks = Question;
         _fight.Caught = (pid, tid) => _ = Task.Run(() => KeepSpirit(pid, tid));
         _fight.Taught = Teach;
+        (_fight.AreMates, _fight.Beaten, _fight.RestButton, _fight.Hinted) = (AreMates, TellBeaten, RestButton, HintTo);
         _fight.Victor = pid => { lock (_world) _online.GetValueOrDefault(pid)?.Happened.Enqueue(Achievements.DuelWon); };
         _fight.AimOf = pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Target ?? 0; };
         _fight.SquadOf = pid => { lock (_world) return _online.GetValueOrDefault(PartnerOf(pid)?.Owner ?? pid)?.Squad ?? 1; };

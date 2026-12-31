@@ -13,3 +13,13 @@
 | 347 | Server | Ends: ID of the other, 1 won or 0 lost. The client makes that one friendly again |
 
 Property 188 (`prop_sys_target_duel`) with one's own ID makes the other hostile before every other rule, also in one party. With a third ID it makes him neutral. `pvpratio1` and `pvpratio2` replace the usual share of an effect if above 0. Which banner the original used is unknown, here it is NPC 13120. Duels between groups (532, 60, 589, 195, 429, 553, property 187) are not built.
+
+## The two sides
+
+| ID | Starts at | Meaning |
+|---|---|---|
+| 467 `scripts/camp/campchange.lua` | Client | `RecommendedCamp` asks for the window, `GetCampMemberStatus` `{nTargetCamp}` before the question, `OnPlayerClickCamp` `{nCamp}` joins, `QuitCampConfirm` and `QuitCamp` leave. 1 is red, 2 is blue |
+| 714 `CampChange` | Server | `OpenRecommendedCamp` with true for red, `OnJoinCampCallback` with the side and two texts, how many play for it and whether one can join |
+| 85 | Client | Collection 921 or 1064: the button for faction mode |
+
+Property 35 (`prop_base_camp_choice`) is the side, 180 (`prop_sys_pvp_switch`, a truth value) the mode, 328 (`prop_switch_pvp_limit`) above 0 that somebody may fight at all. The scene of 772 needs `is_pvp`. With these four the client works out friends, enemies and the colours of the names by itself. Not seen in the client yet.

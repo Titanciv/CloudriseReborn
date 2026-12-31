@@ -207,6 +207,8 @@ static partial class SelfTest
         await Achieved(a, pidA, Do);
         a.WithCalendar = true;
         await Everyday(a, pidA, b, Do);
+        await Sided(a, pidA, b, pidB, Do);
+        await SideRules();
         a.WithCalendar = false;
         await Followed(a, pidA, b, pidB, Do);
         await Guided(a, b, dir, Do);

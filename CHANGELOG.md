@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2026-12-31
 
+- New: **Red against blue.** Choose one of two sides with !side, switch faction mode on in the skill window, and fight players of the other side in the open world.
+  - Module `Sides`, CMP-001, S54. The window (`addons/CampChange`), the rule who is whose enemy (`game/actor_proxy.c`) and the program of faction mode (skill 1000152) are those of the client. Nobody can be hit who has not switched it on, nor in Cloudrise, a dungeon or a group. The strength is that of a duel.
+  - `Foes` and `FoesOf` know more than one opponent now, `Apart` whoever has nothing to do with them. Export 139 for one more skill, `sides` in server.json, no database step. Guilds with a side, rewards and the battles of the weekend are open.
+  - The double line for `!story` in `!help` is gone. Self-test only.
 - Improved: **Repairs travel too.** A single repair can now be taken from another version of this server without anything else coming along.
   - `tools/modules/modules.mjs pick COMMIT`: a cherry-pick that keeps our own status, boards, instructions and front page and puts the entry on top of our changelog. Five commits of upstream came in this way on the same day. Looked at until e6bd7b1.
   - The four bosses of 1022 of upstream (c52529a) are left out, this version has its own. No change of the server.

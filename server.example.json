@@ -171,5 +171,13 @@
     "housing": {
         "firstPrice": 200000,
         "nextPrice": 50000
+    },
+    // Fights between the two sides in the open world. Nobody can be attacked who has not joined one and switched faction mode on.
+    // "level": from which one on, "peaceful": maps without fights (14 is Cloudrise), "stayTheWeek": joining and leaving once a week as in the original.
+    "sides": {
+        "enabled": true,
+        "level": 37,
+        "peaceful": [14],
+        "stayTheWeek": true
     }
 }

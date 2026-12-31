@@ -354,6 +354,7 @@ sealed partial class Fight
                 if (_set.TryGetValue(n, out var set)) return set;
                 if (RowKinds.TryGetValue(n, out var kind)) return new Lua.Table { Meta = new Lua.Table().With("__index", (Lua.Native)(a => [S.Row(Real.Uid, kind, (int)N(a, 1))])) };
                 if (Dummy is null && S.F.HoldOf(Uid, n) is { } held) return held;
+                if (IsPlayer && Dummy is null && n is Sides.Choice or Sides.Fights) return n == Sides.Choice ? (long)S.F.SideOf(Uid).Side : S.F.SideOf(Uid).Fights;
                 if (Enemy is { } e)
                     return n switch { 16 => Spot, 282 => e.MostShell > 0 && !e.ShellBroken, 283 => e.MostShell > 0, 284 => Math.Round(e.Shell), 285 => Math.Round(e.MostShell), 1379 => e.ShellBroken ? 5L : 0L, 304 => Math.Round(e.MaxHp), 1458 => Math.Round(e.Hp), 300 => e.Hp / e.MaxHp, 88 => (long)e.Npc.Mode, 1099 => (long)e.Npc.Tid, 322 => Math.Max(1L, S.F.PlayersOn(e.Scene).Count()), 9 => (long)e.Npc.Level, 63 => e.Npc.Boss ? 3L : 0L, 15 => e.Dead ? 1L : 0L, 253 => Fights, 185 => e.Aim, 308 or 309 or 1463 => S.F.Worth(e, 303) * S.F.Buffs.AttackOf(Uid), 1461 or 1462 => S.F.Worth(e, Tanks) * S.F.Buffs.AttackOf(Uid), 2148 or 2150 => S.F.Worth(e, 4000), 2149 or 2151 => S.F.Worth(e, 4001), 218 => Girth, 216 => 1.0, 1098 => 2L, _ => Other(n) };
                 var me = Real;
@@ -431,6 +432,7 @@ sealed partial class Fight
                 double v = Lua.Number(value) is { } number ? Lua.Real(number) : 0;
                 if (n is 282 or 284 && Enemy is { } shell) { S.F.Shells(shell, n == 284 ? v : value is true ? shell.MostShell : 0, whole: n == 282); return; }
                 if (Dummy is { Stands: true } creature && n == 2171 && v > 0) { creature.Live(v); return; }
+                if (IsPlayer && n == Sides.Fights) { S.F.SetFights(Uid, value is true); return; }
                 if (n == CloudriseReborn.World.Rescues) { S.F.LeaveHearts(Scene, (int)v); return; }
                 value = Looks(n, value);
                 if (IsPlayer && n is Resources.OfQi or Resources.OfPoints or Resources.OfPoints2 or Resources.OfPoints3 && S.F.PurseOf(Uid) is { } r)
@@ -460,6 +462,12 @@ sealed partial class Fight
                 ["IsDummy"] = (f, _) => f.Dummy is { Beast: null }, ["IsLocal"] = (_, _) => false, ["IsClientActor"] = (_, _) => false, ["IsDead"] = (f, _) => f.IsGone, ["IsFighting"] = (f, _) => f.Fights, ["GetTID"] = (f, _) => f.Enemy?.Npc.Tid ?? f.Dummy?.Tid ?? 0,
                 ["GetMaster"] = (f, _) => f.Dummy is null ? null : f.Real, ["GetMasterActor"] = (f, _) => f.Real, ["GetDummyMaster"] = (f, _) => f.Dummy is null ? null : f.Real, ["GetMasterPlayer"] = (f, _) => f.Real is { IsPlayer: true } p ? p : null, ["GetMasterUID"] = (f, _) => f.Dummy is null ? f.Enemy?.CalledBy ?? 0L : f.Real.Uid,
                 ["SetMasterUID"] = (_, _) => null, ["GetCombatPetUID"] = (f, _) => f._set.GetValueOrDefault(30) ?? 0L, ["SetCombatPetUID"] = (f, a) => { f.Set(30, N(a, 1)); return null; }, ["GetBelongerUID"] = (f, _) => f.Real.Uid, ["GetProcess"] = (f, _) => f.Dummy,
+                ["GetCampChoice"] = (f, _) => (long)f.S.F.SideOf(f.Real.Uid).Side,
+                // The buttons on the General page: whether somebody has one, and that it rests for so many milliseconds
+                ["GetCollectionByTID"] = (f, a) => Sides.Buttons.Contains((int)N(a, 1)) && f.S.F.SideOf(f.Real.Uid).Side != Sides.None ? true : null,
+                ["SetCollectionCD"] = (f, a) => { f.S.F.RestButton?.Invoke(f.Real.Uid, (int)N(a, 1), (int)Math.Clamp(D(a, 2), 0, 86_400_000)); return null; },
+                ["ShowActivityHint"] = (f, a) => { if (V(a, 1) is string text) f.S.F.Hinted?.Invoke(f.Real.Uid, text); return null; },
+                ["SwitchMapByTID"] = (_, _) => null, // only on a map this server does not have
                 ["GetPropertyValue"] = (f, a) => f.Property((int)N(a, 1)), ["SetPropertyValue"] = (f, a) => { f.Set((int)N(a, 1), V(a, 2)); return null; },
                 ["GetSimplePlayerLink"] = (f, _) => f.Real.Person?.Name ?? "", ["IsInTeam"] = (f, _) => f.S.F.TeamOf(f.Real.Uid).Length > 1,
                 ["TeamShout"] = (f, a) => { if (f.IsPlayer) f.S.F.Shouted?.Invoke(f.Uid, (int)N(a, 1), T(a, 2)); return null; }, // then for how long, and how long until the next one
@@ -593,8 +601,8 @@ sealed partial class Fight
             int scene = by.Scene;
             var all = new List<Figure>();
             if ((kinds & 2) != 0) all.AddRange(F._enemies.Values.Where(e => e.Scene == scene && !e.Dead && (!by.Real.IsPlayer || F.Meets(by.Real.Uid, e))).Select(e => Of(e.Npc.Uid)!));
-            var foe = F.FoeOf(by.Real.Uid);
-            all.AddRange(F.PlayersOn(scene).Where(p => !F._fallen.ContainsKey(p) && (kinds & (p == foe ? 2 : 1)) != 0).Select(Of).OfType<Figure>());
+            var foes = F.FoesOf(by.Real.Uid);
+            all.AddRange(F.PlayersOn(scene).Where(p => !F._fallen.ContainsKey(p) && (kinds & (foes.Contains(p) ? 2 : 1)) != 0).Select(Of).OfType<Figure>());
             if ((kinds & 4) != 0) all.AddRange(_figures.Values.Where(f => f.Dummy is { Over: false } && f != by && f.Scene == scene));
             else if ((kinds & Creations) != 0) all.AddRange(by.Real.Things.Where(d => !d.Over && d.Body != by).Select(d => d.Body));
             var place = at.At(by.Map);
@@ -648,7 +656,7 @@ sealed partial class Fight
             var center = new Spot(at.X + x * Math.Cos(turn) - y * Math.Sin(turn), at.Y + x * Math.Sin(turn) + y * Math.Cos(turn), at.Z + D("range_offset_z"), (at.W + D("range_offset_w") + 360) % 360).At(by.Map);
             var near = new List<Figure>();
             if (!help && !e.OfPlace) near.AddRange(F._enemies.Values.Where(o => o.Scene == by.Scene && !o.Dead && !o.Airy && (!by.Real.IsPlayer || F.Meets(by.Real.Uid, o))).Select(o => Of(o.Npc.Uid)!));
-            if (whom != 1) near.AddRange(F.PlayersOn(by.Scene).Select(Of).OfType<Figure>()); else if (F.FoeOf(by.Real.Uid) is { } foe && Of(foe) is { } other) near.Add(other);
+            if (whom != 1) near.AddRange(F.PlayersOn(by.Scene).Select(Of).OfType<Figure>()); else near.AddRange(F.FoesOf(by.Real.Uid).Select(Of).OfType<Figure>());
             // Whoever is aimed at counts a little further away: the client lets a skill begin from 4 metres whose area is 3 metres deep and takes the player there, and what it tells of his way comes later.
             var prey = e.Root is SkillAct skill ? Of(skill.Target) : target;
             return [.. near.Where(o => Touches(center, o, range, D, a + (o == prey ? Generous : 0), b) && Works(o)).OrderByDescending(o => o == target).ThenBy(o => o.Spot.Way(at)).Take(Math.Clamp((int)D("max_effected"), 1, 100))];
@@ -986,6 +994,7 @@ sealed partial class Fight
             Add("GetSkillOriginalTempl", _ => new Lua.Table { Meta = new Lua.Table().With("__index", (Lua.Native)(a => [Library.Row("skill", (int)N(a, 1))])) }); // the rows without what changes them
             Add("GetTimeNow", _ => Now);
             Add("GetCurrentTimeMS", _ => Now);
+            Add("GetNextDaySixClockTimeMS", _ => { var now = DateTime.Now; var six = now.Date.AddHours(6); return Now + (long)((now < six ? six : six.AddDays(1)) - now).TotalMilliseconds; });
             Add("GetEffectTempl", a => Library.Row("effect", (int)N(a, 0)));
             Add("GetBuffTempl", a => Library.Row("buff", (int)N(a, 0)));
             Add("GetSkillTempl", a => Library.Row("skill", (int)N(a, 0)));

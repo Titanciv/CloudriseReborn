@@ -459,15 +459,16 @@ sealed partial class Fight
         // Less than half a point is nothing. The sum of shares misses 0 by a hair now and then, and somebody would stand there without any health.
         p.Part = p.Part * stats.Health - damage < 0.5 ? 0 : p.Part - damage / stats.Health;
         if (p.Part <= 0 && _stage?.Saves(pid, from == pid ? 3 : _enemies.ContainsKey(from) ? 1 : 2, from, damage) is > 0 and var left) p.Part = Math.Min(1, left / stats.Health);
-        var lost = p.Part <= 0 && Foes(pid, from) ? _duels[pid] : null;
+        var lost = p.Part <= 0 && FoeOf(pid) == from ? _duels[pid] : null;
+        if (lost is null && from != pid && !_enemies.ContainsKey(from) && Foes(pid, from)) Brawl(pid, from);
         if (lost is not null) p.Part = 1 / stats.Health; // nobody falls in a duel
         if (p.Part <= 0 && _kept.TryGetValue(pid, out int times)) (p.Part, _kept[pid]) = (1, times + 1);
         messageToViewers(at.Scene, pid, World.HitMessage(from, pid, damage, source, effect, critical, buff, absorbed, kind: kind, jolt: jolt, focused: focused, broken: broken));
-        if (p.Part <= 0) { _stage?.Fell(pid, from); fell.Add((pid, MarkFallen(pid, at.Scene, true))); return; }
+        if (p.Part <= 0) { if (_brawls.ContainsKey(from)) Beaten?.Invoke(pid, from); _stage?.Fell(pid, from); fell.Add((pid, MarkFallen(pid, at.Scene, true))); return; }
         frameToViewers(at.Scene, pid, World.SyncUpdate, World.Health(pid, p.Part, true));
         if (absorbed.Length > 0) Pace(pid);
         _stage?.Changes(pid, 1458, Math.Round(was * stats.Health), Math.Round(p.Part * stats.Health));
-        if (lost is not null && Foes(pid, from)) Decide(lost, from);
+        if (lost is not null && FoeOf(pid) == from) Decide(lost, from);
     }
 
     /// <summary>A few skills cost health. Never the last of it, the client does not begin them then. Outside of a fight it is back at once.</summary>

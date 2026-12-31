@@ -37,22 +37,23 @@ sealed partial class Fight
     public event Action<long, int>? Strays;
 
     long? FoeOf(long pid) => _duels.TryGetValue(pid, out var d) && d.Runs ? d.Other(pid).Pid : null;
-    bool Foes(long a, long b) => FoeOf(a) == b;
+    bool Foes(long a, long b) => FoeOf(a) == b || SideBetween(a, b) < 0 && FoeOf(a) is null && FoeOf(b) is null;
     /// <summary>Whether somebody fights against players at the moment (property 24). Many skills and passives have other numbers then.</summary>
-    bool IsRival(long pid) => FoeOf(pid) is not null;
+    bool IsRival(long pid) => FoeOf(pid) is not null || _brawls.ContainsKey(pid);
     public bool IsFoe(long a, long b) { lock (_lock) return Foes(a, b); }
-    double StrengthOn(long pid) => FoeOf(pid) is null ? 1 : DuelStrength;
-    /// <summary>Whether a player has nothing to do with another one, because that one duels: neither helps it nor hits it.</summary>
-    bool Apart(long pid, long other) => pid != other && FoeOf(other) is not null;
+    double StrengthOn(long pid) => IsRival(pid) ? DuelStrength : 1;
+    /// <summary>Whether a player has nothing to do with another one, because that one duels or fights for a side: neither helps it nor hits it.</summary>
+    bool Apart(long pid, long other) => pid != other && (FoeOf(other) is not null || SideBetween(pid, other) <= 0);
 
-    /// <summary>The other one in a duel, if a skill reaches it.</summary>
-    long? ReachedFoe(long pid, Place at, World.Cast cast, double range, Combat.Hit hit)
+    /// <summary>The players a skill reaches who may be hit: the other one in a duel, or those of the other side.</summary>
+    long[] ReachedFoes(long pid, Place at, World.Cast cast, double range, Combat.Hit hit)
     {
-        if (FoeOf(pid) is not { } foe || where(foe) is not { } p || !Buffs.Allows(foe, hit.Unless)) return null;
-        if (Aimed(at, cast, range, hit) is not { } aimed) return null;
+        var foes = FoesOf(pid).Where(foe => Buffs.Allows(foe, hit.Unless)).ToArray();
+        if (foes.Length == 0 || Aimed(at, cast, range, hit) is not { } aimed) return [];
         (at, hit) = aimed;
-        return (IsArea(hit.Shape) ? Covers(at, p.X, p.Y, p.Z, hit.Shape, hit.A, hit.B, body: PlayerBody) : cast.Target != 0 ? cast.Target == foe && Covers(at, p.X, p.Y, p.Z, 2, range, 0) : Covers(at, p.X, p.Y, p.Z, 3, range, 60)) ? foe : null;
+        return [.. foes.Where(foe => where(foe) is { } p && (IsArea(hit.Shape) ? Covers(at, p.X, p.Y, p.Z, hit.Shape, hit.A, hit.B, body: PlayerBody) : cast.Target != 0 ? cast.Target == foe && Covers(at, p.X, p.Y, p.Z, 2, range, 0) : Covers(at, p.X, p.Y, p.Z, 3, range, 60))).Take(MostFoes)];
     }
+    const int MostFoes = 10; // of one blow, an estimate
 
     public Quests.Npc[] FlagsOn(int scene) { lock (_lock) return [.. _duels.Values.Where(d => d.Scene == scene).Distinct().Select(d => d.Flag)]; }
 
@@ -94,6 +95,7 @@ sealed partial class Fight
     /// <summary>Begins the duels whose time has come and ends those somebody has run away from.</summary>
     void Judge(long now)
     {
+        EndBrawls(now);
         foreach (var d in _duels.Values.Distinct().ToArray())
         {
             var gone = d.Both.Where(o => _fallen.ContainsKey(o.Pid) || where(o.Pid)?.Scene != d.Scene).ToArray();

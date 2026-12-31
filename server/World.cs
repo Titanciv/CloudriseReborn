@@ -33,7 +33,7 @@ static class World
     [
         pid,
         new LuaTable().Set("scene_uid", at.Scene).Set("scene_tid", at.Map).Set("scene_lv", at.Copy?.Difficulty ?? 1).Set("scene_type", at.Map == HomeRules.Map ? 4 : at.Copy is null ? 0 : 1)
-            .Set("is_pvp", false).Set("is_switch", false).Set("is_load", true),
+            .Set("is_pvp", Sides.IsOpen(at)).Set("is_switch", false).Set("is_load", true),
         new LuaTable(at.X, at.Y, at.Z, at.Face),
         PropertiesVersion,
     ];
@@ -99,6 +99,7 @@ static class World
             p.Add(401, Bag.OpenSets); p.Add(416, bag.SetNames()); p.Add(417, bag.Pieces()); // prop_sys_container_lock_mask, prop_sys_equip_solutions, and what belongs to each set
         }
         p.Add(36, Combat.WeaponType(vocation));            // prop_player_weapon_type
+        p.Add(Sides.Choice, Sides.Of(actor[IStorage.PreferenceKey] as LuaTable).Side); p.Add(Sides.MayFight, 1);
         var preferences = actor[IStorage.PreferenceKey] as LuaTable;
         Visible.AddHead(p, preferences, outfit.Head);
         Visible.AddFirst(p, preferences);                  // chest, wrist, boot, weapon
@@ -521,6 +522,9 @@ static class World
     public static byte[] Aim(long id, long target) { var p = new Props(); p.Add(185, target); return Update(id, p); }
     /// <summary>prop_sys_target_duel: with whom somebody duels, 0 for nobody.</summary>
     public static byte[] Duels(long id, long with) { var p = new Props(); p.Add(188, with); return Update(id, p); }
+    /// <summary>The side somebody has chosen, and whether he fights for it at the moment, see <see cref="Sides"/>.</summary>
+    public static byte[] TakesSide(long id, int side) { var p = new Props(); p.Add(Sides.Choice, (long)side); return Update(id, p); }
+    public static byte[] FightsForSide(long id, bool on) { var p = new Props(); p.Add(Sides.Fights, on); return Update(id, p); }
 
     /// <summary>The group of a player, 0 for none.</summary>
     public static byte[] Team(long id, long team) { var p = new Props(); p.Add(102, team); return Update(id, p); }

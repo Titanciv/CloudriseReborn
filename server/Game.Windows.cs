@@ -24,6 +24,9 @@ sealed partial class Game
         [("scripts/common/dance_beili.lua", "OnPlayerDanceEnd")] = DanceButton,
         [("scripts/common/dance_beili.lua", "OnBeatSuccess")] = (_, _, _) => Task.FromResult(true), // one on the spot, the client counts them
         [("scripts/combat/zf_ride.lua", "OnInviteRide")] = RideButton,
+        [(Sides.Script, "RecommendedCamp")] = (c, v, s) => SideButton(c, "RecommendedCamp", v, s), [(Sides.Script, "GetCampMemberStatus")] = (c, v, s) => SideButton(c, "GetCampMemberStatus", v, s),
+        [(Sides.Script, "OnPlayerClickCamp")] = (c, v, s) => SideButton(c, "OnPlayerClickCamp", v, s), [(Sides.Script, "QuitCampConfirm")] = (c, v, s) => SideButton(c, "QuitCampConfirm", v, s),
+        [(Sides.Script, "QuitCamp")] = (c, v, s) => SideButton(c, "QuitCamp", v, s),
         [(Shouts.Script, "SetShoutType")] = (c, v, s) => ShoutButton(c, "SetShoutType", v, s), [(Shouts.Script, "SelectPlan")] = (c, v, s) => ShoutButton(c, "SelectPlan", v, s),
         [(Shouts.Script, "SelectSkill")] = (c, v, s) => ShoutButton(c, "SelectSkill", v, s), [(Shouts.Script, "SavePlan")] = (c, v, s) => ShoutButton(c, "SavePlan", v, s),
         [(Shouts.Script, "OnEnablePlan")] = (c, v, s) => ShoutButton(c, "OnEnablePlan", v, s), [(Shouts.Script, "TransformCVValue")] = (c, v, s) => ShoutButton(c, "TransformCVValue", v, s),

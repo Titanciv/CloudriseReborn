@@ -12,6 +12,7 @@ sealed partial class Game
             case 85 when c.InWorld && c.Mounts is { } own && At(a, 0) is { } id: // use a collection, by the window or the mount key
             {
                 if (await UseElixir(c, a[0], stop)) break;
+                if (Sides.Buttons.Contains((int)Math.Clamp(id, 0, int.MaxValue))) { await PressSide(c, (int)id, stop); break; }
                 long pid = Pid(c.Selected!);
                 if (id == Spirits.Lantern) { await UseLantern(c, stop); break; }
                 if (id == Treasures.Compass) { await UseCompass(c, stop); break; }
@@ -72,7 +73,7 @@ sealed partial class Game
     {
         await c.Send(stop, CollectionClear);
         c.LanternTold = HasLantern(c);
-        await c.Send(stop, CollectionAll, new LuaTable([.. c.Mounts!.List().Array, .. Gestures.List(), SealOf(c.Items!), CompassOf(c.Items!), .. c.LanternTold ? (object?[])[LanternOf(c.Items!)] : []]));
+        await c.Send(stop, CollectionAll, new LuaTable([.. c.Mounts!.List().Array, .. Gestures.List(), .. SideButtons(c), SealOf(c.Items!), CompassOf(c.Items!), .. c.LanternTold ? (object?[])[LanternOf(c.Items!)] : []]));
         await c.Send(stop, CollectionReady);
     }
 

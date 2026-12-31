@@ -179,6 +179,7 @@ sealed partial class Game
                 await SendMounts(c, stop);
                 await TellElixirs(c, stop);
                 await ShowShouts(c, stop);
+                _fight.TakeSide(Pid(c.Selected!), Sides.Rules.Enabled ? SideOf(c) : Sides.None);
                 await SendBounties(c, stop);
                 await SendSpirits(c, stop);
                 await SendTreasures(c, stop);

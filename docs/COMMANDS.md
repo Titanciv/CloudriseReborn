@@ -42,6 +42,8 @@ Players who register themselves are never administrators.
 
 `!compass` uses the treasure compass. At a Dragonstar it surveys your treasure maps of that place, elsewhere it switches its pointing on and off.
 
+`!side` opens the window for the red and the blue side, or tells the one you have chosen. `!side leave` takes you out of it, from the week after joining on. Faction mode, which lets players of the other side attack you and you them, is a button in the skill window (K) on the page General. Administrators also have `!side red`, `!side blue`, `!side on` and `!side off` at any time.
+
 `!hints off` ends the hints for beginners, `!hints on` shows all of them again.
 
 ## Commands
