@@ -20,7 +20,7 @@
 | 345 | Client | Close dialog |
 | 323 → 42 | Client | Sign above one NPC that appears |
 | 305 → 596 | Client | The same for a list, after every change of a quest. Answer `{[uid]=sign}`. The server also sends 596 alone while the player walks: the client has room for 36 signs, so only the 16 nearest NPCs get one |
-| 643 | Server | A text of `quest_dialog` as LString, played line by line without a window. No answer. Sent only for quest 3605 so far, never seen in the client |
+| 643 | Server | A text of `quest_dialog` as LString, played line by line without a window. No answer. Sent only for quest 3605 so far, both of its lines seen in the client on 2026-12-31 |
 | 656 → 24 | Server | A window that asks "Enter ...?" (addons/MsgBox). List of `{msg_id, tag="scene", timeout, func=true, pinfo={player, map}}`. The answer 24 has the number and 0 for yes, nothing after it for no. 569 with the number takes the window away |
 | 73, 625 | Server | Templates that are only there for quests (property 1253). They glow while needed |
 | 87 | Server | Biographies on entry and on a new day: running one, `{[id]=state}`, `{[id]=conditions met}`, quest and list of the day |

@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2026-12-31
 
+- Fixed: **Blossoming Flowers** The Eternal Army Phantom and two enemies of the vision no longer stand in the water, so the main story goes on.
+  - Places in `Content.InMausoleum` moved to the dry corridor, goals of 2946 and 2947 moved to their enemies. The height data counts water surfaces as floors. QST-003, self-test only, export 135, W11 open. The owner saw the acted talk of quest 3605 in the client (W20).
+  - From upstream (fa8c450).
 - New: **A version of its own.** This server goes its own way from today on, and anybody can take single parts of it for theirs.
   - `main` of Titanciv/CloudriseReborn is the newest state. Our work stays, from upstream comes what is missing here or repairs something ([how this fork works](docs/01-Project/Fork.md)). `AGENTS.md` says so to every assistant.
   - Every function is a [module](docs/02-Architecture/Modules.md). `tools/modules/modules.mjs` lists them, compares two versions and carries one over, in both directions. Tried with the card of a player in upstream at b76931c: one new file, six places in three others, all checks passed there.

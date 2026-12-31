@@ -3,7 +3,7 @@ id: SYS-QUESTS
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: 55ae06582e86f9f659946678c0f6252ae1bc6bdb6167d9cfed28197034eb8ecb
+source_digest: e043aa13437c8e10d12ae5490e1b9e3146ebf517a193b9f5b3d9812f4041c346
 review_interval_days: 30
 sources: [server/Content.cs, server/OnlineTime.cs, server/Quests.cs, server/Quests.Doubles.cs, server/Crowd.cs, server/Game.Quests.cs, server/Game.Mausoleum.cs, server/Content.Scenes.cs, server/Story.cs, server/Game.Story.cs, server/Levels.cs, server/Travel.cs, server/SelfTest.Quests.cs, server/Biographies.cs, server/Game.Biographies.cs, server/Chapters.cs, server/Game.Chapters.cs, server/Content.Biographies.cs, server/SelfTest.Biographies.cs, server/SelfTest.Stories.cs, server/SelfTest.Walker.cs, server/SelfTest.MainStory.cs, server/SelfTest.Spots.cs, server/Game.Signs.cs, server/Secluded.cs, server/Game.Secluded.cs, server/Content.Friendship.cs, server/Friendship.cs, server/Game.Friendship.cs, server/SelfTest.Friendship.cs, server/Items.cs]
 tests: [W01, W02, W10, W11, W12, W13, W14, W16, W17, W18, W19, W52, W53, W64, W21]
@@ -14,7 +14,7 @@ See [quest inventory](../QUESTS.md). A1 approximates missing scripts by reaching
 
 Internal level 37 displays as 1. Experience approximates three same-level quests or 25 kills per level. Test class 6/7/9 starts on 3006 with 4331/4298/6548 and class 8 fallback on map 5. Confirmed examples include dialogue 921, object 1137, location 1120, monster 1117, custom 3583 and 2573, rewards 3588 and chain 2932–2936 into 2955.
 
-On map 5 the scene zones `huangling` and `gear_260` (the mausoleum) occupy the place of the sword terrace. The cutscene script of the client switches between the two. The server hides the mausoleum on entry. While one of the quests 2941, 2942, 2943, 2944, 2946, 2947 or 2948 is active it shows the mausoleum, hides the terrace and sets the player down at the door. This begins within 15 m of the door or of a figure of the hall. The six enemies and the phantom 5637 are sent only during the vision, and outside of it they neither notice a player nor can be hit. The phantom is there only while 2944 is active: nobody takes that quest, so its disappearance shows that the touch counted. When the original showed it is not known. A fall leads back to the door and leaves the terrace visible as well. After the chain the terrace returns. Places of the enemies and of the goal in this hall are set by hand from the height map (source `hand` in the export). It is assumed that zones are visible by default and that collision follows visibility. The lighting of the hall is not switched.
+On map 5 the scene zones `huangling` and `gear_260` (the mausoleum) occupy the place of the sword terrace. The cutscene script of the client switches between the two. The server hides the mausoleum on entry. While one of the quests 2941, 2942, 2943, 2944, 2946, 2947 or 2948 is active it shows the mausoleum, hides the terrace and sets the player down at the door. This begins within 15 m of the door or of a figure of the hall. The six enemies and the phantom 5637 are sent only during the vision, and outside of it they neither notice a player nor can be hit. The phantom is there only while 2944 is active: nobody takes that quest, so its disappearance shows that the touch counted. When the original showed it is not known. A fall leads back to the door and leaves the terrace visible as well. After the chain the terrace returns. Places of the enemies and of the phantom in this hall are set by hand from the height map (source `hand` in the export), since export 135 along the dry corridor from the door to 5652. The places to reach in 2946 and 2947 are those of their enemies, because the texts say to go on. Beside the corridor are ponds. The height map has a floor at their surface too, told apart only by its mask: bit 1 is ground, bit 2 without it is filled space such as water, but also the inside of houses on map 3. The server does not use the mask yet, so ways of enemies can lead over water. It is assumed that zones are visible by default and that collision follows visibility. The lighting of the hall is not switched.
 
 Only the 16 nearest NPCs show their sign, and the server exchanges them while the player walks. The client has room for 36 at once and would leave out some close by on the busiest map, see [QST-002](../05-Development/Tasks/QST-002.md).
 
@@ -73,11 +73,11 @@ The test starts at the highest level, puts the player next to each goal and ends
 
 ### Acted talks
 
-The client table `quest_dialog` has short talks that play without a window, 2026 in all: 782 after accepting, 786 after the last goal and 458 after handing in. The export has them for the loaded quests (`Quest.Acts`), except texts with a line the client cannot read. The server sends them with [message 643](../04-Protocol/Quests.md), for now only those of quest 3605 (`Quests.Acted`), because nobody has seen the message in the client.
+The client table `quest_dialog` has short talks that play without a window, 2026 in all: 782 after accepting, 786 after the last goal and 458 after handing in. The export has them for the loaded quests (`Quest.Acts`), except texts with a line the client cannot read. The server sends them with [message 643](../04-Protocol/Quests.md), for now only those of quest 3605 (`Quests.Acted`). The owner saw both of its lines in the client on 2026-12-31.
 
 Quest 3605 is a side quest on map 6, from level 37 on (the client counts it as 73), without anything before it. It has a line after accepting and one at its goal, both spoken by the player, without a voice. The self-test checks both and that another quest stays silent.
 
-About 670 lines belong to figures that are looked up by a nickname, which needs property 3. Two texts right after each other, such as the end of one quest and the start of the next, would play at the same time. A quest without a goal does not play its second text yet. All three are open until the first try.
+About 670 lines belong to figures that are looked up by a nickname, which needs property 3. Two texts right after each other, such as the end of one quest and the start of the next, would play at the same time. A quest without a goal does not play its second text yet. All three are open and come before the other quests.
 
 ### Places without a travel point
 
