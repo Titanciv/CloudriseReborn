@@ -473,7 +473,7 @@ sealed partial class Fight
         if (lost is not null) p.Part = 1 / stats.Health; // nobody falls in a duel
         if (p.Part <= 0 && _kept.TryGetValue(pid, out int times)) (p.Part, _kept[pid]) = (1, times + 1);
         messageToViewers(at.Scene, pid, World.HitMessage(from, pid, damage, source, effect, critical, buff, absorbed, kind: kind, jolt: jolt, focused: focused, broken: broken));
-        if (p.Part <= 0) { if (_brawls.ContainsKey(from)) Beaten?.Invoke(pid, from); _stage?.Fell(pid, from); fell.Add((pid, MarkFallen(pid, at.Scene, true))); return; }
+        if (p.Part <= 0) { if (_brawls.ContainsKey(from)) Beaten?.Invoke(pid, from, [.. _strikers.GetValueOrDefault(pid, []).Append(from).Distinct()]); _stage?.Fell(pid, from); fell.Add((pid, MarkFallen(pid, at.Scene, true))); return; }
         frameToViewers(at.Scene, pid, World.SyncUpdate, World.Health(pid, p.Part, true));
         if (absorbed.Length > 0) Pace(pid);
         _stage?.Changes(pid, 1458, Math.Round(was * stats.Health), Math.Round(p.Part * stats.Health));

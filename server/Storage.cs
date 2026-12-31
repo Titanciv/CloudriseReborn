@@ -157,7 +157,7 @@ sealed record Guild(long Id, string Name, long Hobby, string Recruitment, string
 sealed record GuildEntry(long Id, string Name, long Hobby, string Recruitment, string Leader, long Members, long Level = 1, IReadOnlyList<int>? Abilities = null);
 
 /// <summary>What others may know about a character that is not in the game. Level as the client counts it.</summary>
-sealed record Person(long Pid, string Name, long Vocation, long Level, long Portrait, DateTime Seen);
+sealed record Person(long Pid, string Name, long Vocation, long Level, long Portrait, DateTime Seen, int Side = 0);
 
 /// <summary>
 /// Items offered in the auction house. Start and Buyout (0: none) are for the whole lot. Bidder is 0 while nobody has bid; else Bid is the money of that character, which the lot holds.

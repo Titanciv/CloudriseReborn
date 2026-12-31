@@ -4,6 +4,11 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2026-12-31
 
+- Fixed: **Rewards of the story chapters.** The big reward of a chapter can now be taken when its reputation and achievements are reached.
+  - Every chapter of the client's table asks for one of them, and the server refused all of these since the chapters exist. `Chapters.Chapter` has `Renown` and `Deeds` now, export 141. The levels of reputation in this table count as the window shows them. Self-test only, W64 open.
+- New: **Guilds choose a side.** The leader of a guild can join the red or the blue side with !guild side, and the window of the character counts your victories over the other side.
+  - `Guilds.Sides.cs`, `GuildSides.cs`, messages 443 and 135. The question, the 60 days and that nobody of the other side may be in the guild are from the client. Kept in `data/guild-sides.json`, no database step, so that players.db still fits both versions.
+  - Everybody who has hit the loser counts a victory (`Fight.Beaten` names all of them). Titles and chapters of a side are open to those who belong to it. The rules of the original event with its rewards are written down in [PvP](docs/03-Systems/PvP.md#the-event-of-the-original), not built. CMP-001, S54, self-test only.
 - Improved: **Both versions know each other again.** The other version of this server now holds our work, and this one its newest repairs: sets of equipment stay as they are during a fight, and being pushed takes nobody further than the push.
   - Upstream has joined pull request 7 (c074d4a). This is its `main` up to 7826410, joined once as a whole because both lines had become nearly the same. From it: `CarriedBy` (whoever is moved can only go about that far), `trustPlayers` counts for nobody in internet mode, the reason of a kick, gliding is not walking, no fall above the lowest quest place of a map (`Quests.LowestOn`), the rules for sets of equipment (EQP-005, T59), what the owner over there saw of the list of rewards (WIN-002, W23), and plans for 1022 and 2525 for servers without the programs (`bosses/plain`).
   - A secret enemy with a place of its own now has a portal that leads out again beside where one arrives, on 1022, 1041 and 1049. Upstream built it for 1022 (`SecretWays`), here it counts for all three.

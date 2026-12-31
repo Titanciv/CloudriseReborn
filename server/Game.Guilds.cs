@@ -7,7 +7,7 @@ sealed partial class Game
 
     async Task<bool> GuildMessage(Connection c, int msg, object?[] a, CancellationToken stop)
     {
-        if (msg is not (554 or 37 or 450 or 534 or 56 or 433 or 470 or 20 or 539 or 55 or 340 or 119 or 36 or 60 or 133 or 288 or 75 or 155 or 351 or 383 or 107 or 33 or 12 or 148 or 398 or 176)) return false;
+        if (msg is not (554 or Guilds.WishSide or 37 or 450 or 534 or 56 or 433 or 470 or 20 or 539 or 55 or 340 or 119 or 36 or 60 or 133 or 288 or 75 or 155 or 351 or 383 or 107 or 33 or 12 or 148 or 398 or 176)) return false;
         if (!c.InWorld || c.Items is null) return true;
         // An answer to an invitation (433) is not counted, it must never get lost. There are only as many as there are open invitations.
         if (msg != 433 && !Allowed(c, c.Watch.Guild.Take(), "too many requests about guilds")) { _guilds.TooFast(c); return true; }
@@ -15,12 +15,13 @@ sealed partial class Game
         if (text.Length > 1000 || second.Length > 1000) return true;
         switch (msg)
         {
-            case 554 when text != "": // name, camp, hobby. The window sends camp 0, there are no camps here
+            case 554 when text != "": // name, camp, hobby. The window always sends camp 0, a side is chosen later
                 if (!Allowed(c, Shops.AtGuildOffice(c.Place), "founding a guild without a guild administrator")) { await c.Send(stop, Guilds.Error, Guilds.TooFarAway); break; }
                 _guilds.Create(c, text, At(a, 2) ?? 0);
                 await ItemNews(c, stop);
                 break;
-            case 37 when At(a, 0) is { } guild: _guilds.Apply(c, guild); break;
+            case 37 when At(a, 0) is { } guild: if (_guilds.IsOfOtherSide(c, guild)) await Tell(c, "This guild fights for the other side.", stop); else _guilds.Apply(c, guild); break;
+            case Guilds.WishSide when At(a, 0) is { } side: if (_guilds.ChooseSide(c, (int)Math.Clamp(side, -1, 9)) is { } wait) await Tell(c, wait, stop); break;
             case 450 when At(a, 0) is { } who && At(a, 1) is { } answer and (Yes or No): _guilds.AnswerApplicant(c, who, answer == Yes); break;
             case 534 when At(a, 0) is { } who: _guilds.Ask(c, who); break;
             case 56 when text != "": _guilds.Ask(c, text); break;
@@ -83,7 +84,15 @@ sealed partial class Game
             else if (!_guilds.Give(c, w[1].Equals("exp", StringComparison.OrdinalIgnoreCase) ? n : 0, w[1].Equals("tokens", StringComparison.OrdinalIgnoreCase) ? n : 0)) await Tell(c, "You are not in a guild.", stop);
             return true;
         }
-        string? answer = w.Length > 1 && w[1].Equals("disband", StringComparison.OrdinalIgnoreCase) ? _guilds.Dissolve(c, w.ElementAtOrDefault(2) ?? "") : "Use: !guild disband NAME, only for the leader. It cannot be undone.";
+        if (w.Length > 1 && w[1].Equals("side", StringComparison.OrdinalIgnoreCase))
+        {
+            // The window of the client asks the leader once more. An administrator needs no window and does not wait.
+            if (w.ElementAtOrDefault(2)?.ToLowerInvariant() switch { "red" => Sides.Red, "blue" => Sides.Blue, "none" => Sides.None, _ => -1 } is not (>= 0 and var side)) await Tell(c, "Use: !guild side red, blue or none, only for the leader.", stop);
+            else if (c.Admin) { if (_guilds.ChooseSide(c, side, atOnce: true) is { } why) await Tell(c, why, stop); }
+            else await c.Send(stop, World.InvokeClient, "Guild", "GuildCampChangeOpen", side);
+            return true;
+        }
+        string? answer = w.Length > 1 && w[1].Equals("disband", StringComparison.OrdinalIgnoreCase) ? _guilds.Dissolve(c, w.ElementAtOrDefault(2) ?? "") : "Use: !guild side red, blue or none, or !guild disband NAME, which cannot be undone. Both are only for the leader.";
         if (answer is not null) await Tell(c, answer, stop);
         return true;
     }

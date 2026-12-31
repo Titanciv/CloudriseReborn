@@ -3,7 +3,7 @@ id: SYS-PVP
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: a911606ebfafa273caec2988e30ef6a83d80275347df2451b81818fe2ac3b5b8
+source_digest: 69f87dd9bcb1a46fd058c0b0549749b69ade9f2ae9696a2d70fbfb1e4063f5e7
 review_interval_days: 30
 sources: [server/Game.Duel.cs, server/Fight.Duel.cs, server/Sides.cs, server/Game.Sides.cs, server/Fight.Sides.cs, server/Fight.cs, server/Combat.cs]
 tests: [K08, S08, S54, T56]
@@ -23,6 +23,18 @@ Red (天玄教) and blue (神一道天) fight in the open world. Everybody choos
 - **Where.** The whole open world except Cloudrise, never inside a dungeon or at home (`Sides.IsOpen`, told to the client as `is_pvp` of the map). Which maps the original left out is not known, `sides.peaceful` in server.json names them.
 - **How hard.** As in a duel, 40 percent of the strength and at most 12 percent of the health at once. Whoever loses falls and gets up as after any defeat. Five seconds after arriving or getting up nobody can be hit and nobody can hit.
 - **Guesses.** From level 37 on (`sides.level`), that everybody can always join (the original held the larger side back), which of the two buttons shows. The client counts the players of a side, here only those who are online.
-- **Not built.** The side of a guild, rewards for defeats, the daily list of them, the artifacts of the sides, maps that switch the mode on by themselves (the Valley of the Echoing Blades), the blood feud between two players (`animus`).
+- **Guilds.** A guild can fight for a side as well (`Guilds.Sides.cs`, `!guild side`). From the client: the window that asks the leader once more, that only the leader chooses, that no member may belong to the other side, and 60 days before a guild can do the same again (`sides.guildDays`). The side shows in the lists of guilds, members and applicants. Our conclusion from that: whoever belongs to the other side cannot come in, and a member cannot choose it. What opened the window in the original is unknown, no button of this version does. It is kept in `data/guild-sides.json`, not in the database, so that one players.db still fits every version of this server.
+- **Titles and chapters** of a side are open to whoever belongs to it. The titles come off when he leaves it.
+- **Victories.** Everybody who has hit the loser during the fight counts one. The page for fights between players in the window of the character shows them for the week and for today, for today only during the event below.
+- **Not built.** Rewards for victories, the artifacts of the sides, maps that switch the mode on by themselves (the Valley of the Echoing Blades), the blood feud between two players (`animus`).
+
+### The event of the original
+
+`modules/pvpweekaward` still has all of it, so it can be built when rewards are due:
+
+- Tuesday and Friday from 19:30 to 21:30, Saturday and Sunday from 13:00 to 23:00, on the maps 21, 33, 2508 and 2534.
+- Four steps for the victories of a day. How many each step needs follows from how many the own side has: as many as those on the places 1000, 500, 200 and 100 of it have, at least 40, 100, 200 and 300.
+- They give 10, 15, 15 and 10 pieces of 晖晶泥, taken the next day in the window for fights between players (467 `pvp_camp_killcount.lua`, `SendDailyKillAward`). The same material could drop from the loser on these maps, the less likely the more one had that week.
+- Some 斗心 and 十洲令 for each victory of the week, everywhere outside.
 
 [Client checks](../CLIENT-TESTS.md) · [Wire reference](../04-Protocol/Duels.md)

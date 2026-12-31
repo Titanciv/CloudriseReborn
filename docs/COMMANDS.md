@@ -22,6 +22,8 @@ Players who register themselves are never administrators.
 
 ## For every player
 
+`!guild side red`, `blue` or `none` lets the leader choose which of the two sides the guild fights for. The window of the client asks once more. Nobody in the guild may belong to the other side, and the guild has to wait 60 days before it can do the same again. An administrator changes his own guild at once.
+
 `!guild disband NAME` ends your own guild for good. Only its leader can do that, and the name has to be typed in full. The client has no button for it.
 
 `!story` asks whether to go to the next part of a quest no road leads to, such as a vision or a hidden cave. Type it again for the next place if there are several. The server asks by itself when a quest gets there.

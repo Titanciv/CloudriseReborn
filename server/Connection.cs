@@ -101,6 +101,7 @@ sealed class Connection(TcpClient tcp, Stream net, System.Net.IPAddress from, in
     public readonly System.Collections.Concurrent.ConcurrentQueue<string> Happened = []; // what achievements may wait for, from wherever it was done
     public readonly System.Collections.Concurrent.ConcurrentQueue<(int Tid, int Count, bool Bound)> Looted = []; // loot that is not in the bag yet
     public readonly System.Collections.Concurrent.ConcurrentQueue<(string Kind, int What)> Achieved = []; // what the activities do not know yet
+    public readonly System.Collections.Concurrent.ConcurrentQueue<int> Victories = []; // the maps where a player of the other side was defeated with his help
     public readonly Dictionary<int, (int Quest, int Bits)> ActivitiesTold = []; // the activities as the client knows them
     public string? PracticeTold;   // and what the list of its window was filled with
     public bool Walking;

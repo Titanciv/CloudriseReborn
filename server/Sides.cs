@@ -15,6 +15,8 @@ static class Sides
     /// <summary>What the windows call on the server.</summary>
     public const string Script = "scripts/camp/campchange.lua", Window = "CampChange";
     const string Key = "side";
+    /// <summary>The name of property 35. Under it the side is saved a second time, for the lists that show somebody who is away.</summary>
+    public const string Actor = "prop_base_camp_choice";
 
     /// <summary>What the host may change. Level: from which on somebody can choose, a guess. Peaceful: maps of the open world where nobody can be hit, Cloudrise is our own choice.</summary>
     public sealed record Settings
@@ -25,6 +27,8 @@ static class Sides
         static readonly int[] Usual = [14]; // the same one each time, two settings with the default are equal
         /// <summary>The client says that one can only leave in the next week.</summary>
         public bool StayTheWeek { get; init; } = true;
+        /// <summary>How many days a guild waits before it can choose a side again, or give one up again. The client says 60.</summary>
+        public int GuildDays { get; init; } = 60;
     }
     internal static Settings? ForTest;
     public static Settings Rules => ForTest ?? Config.Now.Sides;
@@ -32,6 +36,33 @@ static class Sides
     /// <summary>Saved with the settings of a character: the side, and in which week it was chosen or left.</summary>
     public static (int Side, long Week) Of(LuaTable? preferences) => preferences?[Key] is LuaTable t && t["side"] is long and >= None and <= Blue and var side ? ((int)side, t["week"] as long? ?? 0) : (None, 0);
     public static LuaTable With(LuaTable? preferences, int side, long week) => PlayerPreferences.With(preferences, Key, new LuaTable().Set("side", (long)side).Set("week", week));
+
+    /// <summary>Whether two sides are the two that fight each other.</summary>
+    public static bool Apart(int one, int other) => one != None && other != None && one != other;
+
+    /// <summary>
+    /// How many of the other side somebody has helped to defeat, kept with the side. Weekly counts wherever that is possible, Daily only in the hours and on the maps of the event, as the page for
+    /// fights between players in the window of the character says. What it gave for that in the original is described there too, but not built.
+    /// </summary>
+    public static (long Daily, long Weekly) Victories(LuaTable? preferences, long day, long week) => preferences?[Key] is not LuaTable t ? (0, 0)
+        : (t["day"] as long? == day ? Math.Max(0, t["daily"] as long? ?? 0) : 0, t["fought"] as long? == week ? Math.Max(0, t["weekly"] as long? ?? 0) : 0);
+    public static LuaTable WithVictory(LuaTable? preferences, long day, long week, bool ofEvent)
+    {
+        var ((side, chosen), (daily, weekly)) = (Of(preferences), Victories(preferences, day, week));
+        return PlayerPreferences.With(preferences, Key, new LuaTable().Set("side", (long)side).Set("week", chosen).Set("day", day).Set("daily", daily + (ofEvent ? 1 : 0)).Set("fought", week).Set("weekly", weekly + 1));
+    }
+
+    /// <summary>The hours in which the event of the two sides took place, and its maps, from modules/pvpweekaward: Tuesday and Friday evening, the weekend from one o'clock on.</summary>
+    static readonly int[] EventMaps = [21, 33, 2508, 2534];
+    public static bool IsEvent(DateTime now, int map) => EventMaps.Contains(map) && (now.DayOfWeek switch
+    {
+        DayOfWeek.Tuesday or DayOfWeek.Friday => (new TimeSpan(19, 30, 0), new TimeSpan(21, 30, 0)),
+        DayOfWeek.Saturday or DayOfWeek.Sunday => (new(13, 0, 0), new(23, 0, 0)),
+        _ => (TimeSpan.MaxValue, TimeSpan.MinValue),
+    }) is var (from, to) && now.TimeOfDay >= from && now.TimeOfDay <= to;
+
+    /// <summary>The values of that page, named after the side that lost: week and day.</summary>
+    public static (string Weekly, string Daily) Counters(int side) => side == Red ? ("\0\0PVPSelf.SYDTWeekKill", "\0\0PVPSelf.SYDTDailyKillJMG") : ("\0\0PVPSelf.TXJWeekKill", "\0\0PVPSelf.TXJDailyKillJMG");
 
     /// <summary>Whether players may fight on this map at all: the open world without the maps the host has taken out, never inside a copy or at home.</summary>
     public static bool IsOpen(Place at) => Rules.Enabled && at.Copy is null && at.Map != HomeRules.Map && !Dungeons.All.ContainsKey(at.Map) && !Rules.Peaceful.Contains(at.Map);

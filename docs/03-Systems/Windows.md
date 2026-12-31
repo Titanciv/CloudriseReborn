@@ -3,7 +3,7 @@ id: SYS-WINDOWS
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: 5bda4d9cc491032927bb5a138aa3b64aa5c06d329f00ee441125762e30e3b50e
+source_digest: 84b57fc7cf4087e43b1539299a96a0760a3d5d304ab84bfc7787fd7902584b8a
 review_interval_days: 30
 sources: [server/Game.Windows.cs, server/Gestures.cs, server/Fight.Gestures.cs, server/GuildRules.cs, server/Cards.cs, server/Visible.cs, server/Daylight.cs, server/Game.Daylight.cs, server/Agenda.cs, server/Game.Agenda.cs, server/SignIn.cs, server/Game.SignIn.cs, server/Game.Gear.cs, server/Shouts.cs, server/Game.Shouts.cs, server/Fight.Shouts.cs, server/Content.Shouts.cs, server/SelfTest.Shouts.cs, server/Achievements.cs, server/Game.Achievements.cs, server/Content.Achievements.cs, server/SelfTest.Achievements.cs, server/Titles.cs, server/Game.Titles.cs, server/Content.Titles.cs]
 tests: [K07, K93, S10, T27, T31, W23, W58, W59, W60, W61, W62, W65, W66, W67, W68]
@@ -55,7 +55,7 @@ The window ActivityRun with its page DailySign. The server decides, the window r
 
 The client keeps values of a player that only the server can set (message 744). Among the most used ones are the best average item levels somebody has ever worn, against enemies and against players: `Equip.PVEHistoryMaxEval` and `Equip.PVPHistoryMaxEval`. The card, the window of the dungeon queue and the list of groups read them, and `addons/EquipChange` tells the player when one has risen. The original worked them out in `share/item_logic/equipment_evaluate`, `Bag.GearLevels` follows it without the values of strengthening. `Game.TellGear` keeps the highest and looks again whenever something else is worn. What was worn before this existed is unknown, the first login counts what is on.
 
-Still missing among these values: `RandomDungeonInfo.Count` (how many of the four random dungeons of the day are done) and those of the fights between players (`PVPSelf`, `PVPAll`).
+Still missing among these values: `RandomDungeonInfo.Count` (how many of the four random dungeons of the day are done) and most of those of the fights between players (`PVPSelf`, `PVPAll`), only the victories of the two sides are there.
 
 ## Achievements
 
@@ -109,7 +109,7 @@ One title over the head and one beside the name can be worn at the same time, ch
 - Whoever has a title for good, or has another body, keeps the item. A second item makes a title that ends last longer, that is an estimate.
 - Six titles (201, 202, 303 to 306) say seven days in the name of their item, but the client's table gives them no end. The table counts.
 - A title that is over is taken off within a second of playing, for everybody who sees the player.
-- Titles for one side of the war of the factions cannot be worn, because nobody joins a side here. Titles with a text of one's own, as for friends, are not built.
+- Titles for one side of the war of the factions can only be worn by whoever [belongs to it](PvP.md#the-two-sides). Titles with a text of one's own, as for friends, are not built.
 - Kept with the claims of the bag, no database step.
 
 [Client checks](../CLIENT-TESTS.md) · [Wire reference](../04-Protocol/Windows.md)

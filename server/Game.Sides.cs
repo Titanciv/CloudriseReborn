@@ -46,7 +46,8 @@ sealed partial class Game
     {
         if (await MayNotChoose(c, stop)) return;
         var (red, blue) = OnSides();
-        await c.Send(stop, World.InvokeClient, Sides.Window, "OpenRecommendedCamp", Sides.Smaller(red, blue) == Sides.Red);
+        int own = _guilds.SideFor(Pid(c.Selected!)); // whoever is in a guild with a side can only choose that one
+        await c.Send(stop, World.InvokeClient, Sides.Window, "OpenRecommendedCamp", (own != Sides.None ? own : Sides.Smaller(red, blue)) == Sides.Red);
     }
 
     /// <summary>Tells why somebody cannot choose a side now. False if he can.</summary>
@@ -63,6 +64,7 @@ sealed partial class Game
 
     async Task ChooseSide(Connection c, int side, CancellationToken stop)
     {
+        if (_guilds.SideFor(Pid(c.Selected!)) is var ours && Sides.Apart(ours, side)) { await Tell(c, $"Your guild fights for {Sides.Plain(ours)}. Choose that side too, or leave the guild first.", stop); return; }
         KeepSide(c, side);
         foreach (int button in Sides.Buttons) await c.Send(stop, CollectionNew, button, Owned(), 0);
         await Tell(c, $"You belong to {Sides.Plain(side)} now. Nobody can attack you until you switch faction mode on: skill window (K), page General.", stop);
@@ -89,6 +91,30 @@ sealed partial class Game
         _fight.TakeSide(pid, side);
         var frame = World.TakesSide(pid, side);
         lock (_world) foreach (var o in Viewers(pid)) o.Post(World.SyncUpdate, frame);
+        DropSideTitles(c);
+        _guilds.SideOfMember(c);
+    }
+
+    /// <summary>The page for fights between players in the window of the character counts whom one has helped to defeat, see <see cref="Sides.Victories"/>.</summary>
+    async Task SendVictories(Connection c, CancellationToken stop)
+    {
+        if (SideOf(c) is var side && side == Sides.None) return;
+        var (daily, weekly) = Sides.Victories(c.Selected![IStorage.PreferenceKey] as LuaTable, Loot.Period(1, DateTime.Now), ThisWeek);
+        var (week, day) = Sides.Counters(side);
+        await c.Send(stop, CustomValues, Pid(c.Selected!), new LuaTable().Set(week, weekly).Set(day, daily), false, new LuaTable());
+    }
+
+    async Task CountVictories(Connection c, CancellationToken stop)
+    {
+        bool news = false;
+        for (; c.Victories.TryDequeue(out int map); news = true)
+        {
+            if (SideOf(c) == Sides.None) continue;
+            var next = Sides.WithVictory(c.Selected![IStorage.PreferenceKey] as LuaTable, Loot.Period(1, DateTime.Now), ThisWeek, Sides.IsEvent(DateTime.Now, map));
+            c.Selected = PlayerPreferences.With(c.Selected!, IStorage.PreferenceKey, next);
+            Store(c, IStorage.PreferenceKey, next);
+        }
+        if (news) await SendVictories(c, stop);
     }
 
     /// <summary>An entry of the collections: the button for faction mode on the General page.</summary>
@@ -133,11 +159,15 @@ sealed partial class Game
     }
 
     /// <summary>Somebody has fallen to a player of the other side. Both hear by whom.</summary>
-    void TellBeaten(long who, long by)
+    void TellBeaten(long who, long by, long[] helped)
     {
         Connection? loser, winner;
-        lock (_world) (loser, winner) = (_online.GetValueOrDefault(who), _online.GetValueOrDefault(by));
-        if (loser is null || winner is null) return;
+        lock (_world)
+        {
+            (loser, winner) = (_online.GetValueOrDefault(who), _online.GetValueOrDefault(by));
+            if (loser is null || winner is null) return;
+            foreach (long pid in helped) _online.GetValueOrDefault(pid)?.Victories.Enqueue(loser.Place.Map); // everybody who has hit him counts it
+        }
         Say(loser, $"{NameOf(winner)} of {Sides.Plain(SideOf(winner))} has defeated you.");
         Say(winner, $"You have defeated {NameOf(loser)} of {Sides.Plain(SideOf(loser))}.");
         Program.Log($"Sides: {by} has defeated {who} on map {winner.Place.Map}");

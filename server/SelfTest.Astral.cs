@@ -81,7 +81,7 @@ static partial class SelfTest
             var game = new Game(dir, accounts);
             var listener = new TcpListener(IPAddress.Loopback, 0);
             var serve = Program.Serve(listener, game, stop.Token);
-            await StarsAndCompanions((IPEndPoint)listener.LocalEndpoint, accounts, dir, stop.Token);
+            await StarsAndCompanions(game, (IPEndPoint)listener.LocalEndpoint, accounts, dir, stop.Token);
             await Rescued((IPEndPoint)listener.LocalEndpoint, accounts, stop.Token);
             await ShoutsHeard((IPEndPoint)listener.LocalEndpoint, accounts, stop.Token);
             await LearningRespawn((IPEndPoint)listener.LocalEndpoint, accounts, stop.Token);
@@ -115,7 +115,7 @@ static partial class SelfTest
         finally { stop.Cancel(); Astral.Replace(null); Pets.Replace(null); if (Directory.Exists(dir)) try { Directory.Delete(dir, true); } catch (IOException) { } }
     }
 
-    static async Task StarsAndCompanions(IPEndPoint server, Accounts accounts, string dir, CancellationToken stop)
+    static async Task StarsAndCompanions(Game game, IPEndPoint server, Accounts accounts, string dir, CancellationToken stop)
     {
         // Everything up to the answer to a clock message
         static async Task<(List<object?[]> Said, List<byte[]> Frames)> Until(Peer p)
@@ -207,7 +207,7 @@ static partial class SelfTest
         await Achieved(a, pidA, Do);
         a.WithCalendar = true;
         await Everyday(a, pidA, b, Do);
-        await Sided(a, pidA, b, pidB, Do);
+        await Sided(game, a, pidA, b, pidB, Do);
         await SideRules();
         a.WithCalendar = false;
         await Followed(a, pidA, b, pidB, Do);

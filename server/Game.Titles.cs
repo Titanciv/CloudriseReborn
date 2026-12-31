@@ -10,7 +10,7 @@ sealed partial class Game
         await WatchTitles(c, stop); // it may just have ended
         if (msg == Titles.Wear)
         {
-            if (At(a, 0) is not (> 0 and <= int.MaxValue and var id) || bag.TitleEnds((int)id) == 0 || !Titles.All.TryGetValue((int)id, out var title) || !title.Fits(BodyOf(c))) { c.Log("This title is not there"); return true; }
+            if (At(a, 0) is not (> 0 and <= int.MaxValue and var id) || bag.TitleEnds((int)id) == 0 || !Titles.All.TryGetValue((int)id, out var title) || !title.Fits(BodyOf(c), SideOf(c))) { c.Log("This title is not there"); return true; }
             if (bag.TitleAt(title.Place) == id) return true;
             bag.WearTitle(title.Place, (int)id);
         }
@@ -27,7 +27,7 @@ sealed partial class Game
     static int BodyOf(Connection c) => c.Selected?["prop_base_skeleton"] is long body and >= 0 and < 31 ? (int)body : 1;
 
     /// <summary>Whether an item with this title would be of use. One that only lasts a while can be made to last longer.</summary>
-    internal static bool MayGetTitle(Connection c, int title) => c.Items is { } bag && Titles.All.TryGetValue(title, out var t) && t.Fits(BodyOf(c)) && bag.TitleEnds(title) != Bag.ForGood;
+    internal static bool MayGetTitle(Connection c, int title) => c.Items is { } bag && Titles.All.TryGetValue(title, out var t) && t.Fits(BodyOf(c), SideOf(c)) && bag.TitleEnds(title) != Bag.ForGood;
 
     async Task GiveTitle(Connection c, int title, CancellationToken stop)
     {
@@ -61,6 +61,17 @@ sealed partial class Game
         if (c.Items is not { } bag || EndTitles(bag) is not { Length: > 0 } over) return;
         Store(c, ItemKey, bag.Save());
         foreach (int title in over) await c.Send(stop, Titles.Removed, title);
+        ShowTitles(c);
+    }
+
+    /// <summary>Whoever leaves a side takes off the titles that belong to it.</summary>
+    void DropSideTitles(Connection c)
+    {
+        if (c.Items is not { } bag) return;
+        int[] places = [.. Enumerable.Range(1, Titles.Places).Where(p => Titles.All.TryGetValue(bag.TitleAt(p), out var worn) && !worn.Fits(BodyOf(c), SideOf(c)))];
+        if (places.Length == 0) return;
+        foreach (int place in places) bag.WearTitle(place, 0);
+        Store(c, ItemKey, bag.Save());
         ShowTitles(c);
     }
 

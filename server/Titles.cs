@@ -9,7 +9,7 @@ static class Titles
     /// <summary>Time: how long it lasts in milliseconds, 0 for good. Bodies: one bit for each kind of body. Camps: the sides of the war of the factions that may wear it, 0 is none.</summary>
     public sealed record Title(string Name, int Place, long Time, int Bodies, int[] Camps)
     {
-        public bool Fits(int skeleton) => (Bodies & 1 << skeleton) != 0 && Camps.Contains(0); // nobody has joined a side here
+        public bool Fits(int skeleton, int side = Sides.None) => (Bodies & 1 << skeleton) != 0 && Camps.Contains(side);
     }
 
     /// <summary>Quests: the titles of achievements that need nothing but one quest.</summary>

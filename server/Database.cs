@@ -1090,9 +1090,10 @@ sealed class Database : IStorage
         if (c.Preferences is { } preferences)
         {
             Do(_write, "UPDATE characters SET preferences = @1 WHERE id = @0", pid, Pickle.Pack(preferences));
-            long portrait = Honors.Shown(preferences); // the lists of friends and guilds look for it with the properties, also when somebody is away
-            if (Do(_write, "UPDATE character_properties SET value = @2 WHERE character_id = @0 AND name = @1", pid, Honors.Actor, portrait) == 0 && portrait != 0)
-                Do(_write, "INSERT INTO character_properties (character_id, name, value) VALUES (@0, @1, @2)", pid, Honors.Actor, portrait);
+            // The lists of friends and guilds look for these with the properties, also when somebody is away.
+            foreach (var (name, value) in new[] { (Honors.Actor, Honors.Shown(preferences)), (Sides.Actor, Sides.Of(preferences).Side) })
+                if (Do(_write, "UPDATE character_properties SET value = @2 WHERE character_id = @0 AND name = @1", pid, name, value) == 0 && value != 0)
+                    Do(_write, "INSERT INTO character_properties (character_id, name, value) VALUES (@0, @1, @2)", pid, name, value);
         }
         if (c.Craft is { } craft)
         {
@@ -1535,9 +1536,9 @@ sealed class Database : IStorage
         lock (_reading) return Math.Max(open, Number(_read, "SELECT coalesce(max(id), 0) FROM guilds"));
     }
 
-    const string PersonColumns = "SELECT id, name, class, level, (SELECT value FROM character_properties p WHERE p.character_id = c.id AND p.name = 'prop_sys_portrait'), saved_at FROM characters c ";
+    const string PersonColumns = "SELECT id, name, class, level, (SELECT value FROM character_properties p WHERE p.character_id = c.id AND p.name = 'prop_sys_portrait'), saved_at, (SELECT value FROM character_properties p WHERE p.character_id = c.id AND p.name = '" + Sides.Actor + "') FROM characters c ";
     static Person ToPerson(object?[] r) => new((long)r[0]!, (string)r[1]!, (long)r[2]!, (long)r[3]! + Uncounted, r[4] is long portrait ? portrait : 0,
-        DateTime.TryParse((string)r[5]!, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var seen) ? seen : DateTime.UnixEpoch);
+        DateTime.TryParse((string)r[5]!, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var seen) ? seen : DateTime.UnixEpoch, r[6] is long side ? (int)side : 0);
 
     /// <summary>New and deleted characters that the file does not know yet. Everything else about somebody may be a moment old.</summary>
     Dictionary<long, Person?> Unwritten()

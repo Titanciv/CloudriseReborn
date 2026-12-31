@@ -19,6 +19,10 @@ Property 188 (`prop_sys_target_duel`) with one's own ID makes the other hostile 
 | ID | Starts at | Meaning |
 |---|---|---|
 | 467 `scripts/camp/campchange.lua` | Client | `RecommendedCamp` asks for the window, `GetCampMemberStatus` `{nTargetCamp}` before the question, `OnPlayerClickCamp` `{nCamp}` joins, `QuitCampConfirm` and `QuitCamp` leave. 1 is red, 2 is blue |
+| 714 `Guild`, `GuildCampChangeOpen` | Server | The question whether the guild shall change its side, with the side (0 is none) |
+| 443 | Client | The leader has said yes: the side |
+| 135 | Server | To all members: guild, its side now |
+| 744 | Server | `PVPSelf.SYDTWeekKill` and `PVPSelf.SYDTDailyKillJMG` for a red player, `TXJ...` for a blue one: victories of the week and of the event of today |
 | 714 `CampChange` | Server | `OpenRecommendedCamp` with true for red, `OnJoinCampCallback` with the side and two texts, how many play for it and whether one can join |
 | 85 | Client | Collection 921 or 1064: the button for faction mode |
 

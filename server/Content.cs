@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 140; // raise it when the exported files change, then they are created again
+    public const int Version = 141; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -218,8 +218,9 @@ static partial class Content
         var all = from.Raw!.Rows(Name)[Name];
         static int[][] Gifts(Table c, string kind) => [.. Enumerable.Range(1, 4).Select(i => (int[])[Thing(c.GetValueOrDefault($"{kind}RewardItemIDs{i}") as string), Math.Max(1, Int(c, $"{kind}RewardItemNum{i}")),
             c.GetValueOrDefault($"{kind}RewardItemBind{i}") is 1L ? 0 : 1]).Where(g => g[0] > 0)];
-        static Chapters.Chapter Of(Table c) => new(Int(c, "LimitLevel"), Ints(Sub(c, "LimitQuest")), Ints(Sub(c, "LimitCamp")).Length > 0, (long)Num(c, "LimitTime"), Ints(Sub(c, "QuestByAnd")), Ints(Sub(c, "QuestByOr")),
-            Ints(Sub(c, "Biography")), new[] { "Reputation", "AreaReputation", "AchieveID" }.Any(n => Ints(Sub(c, n)).Length > 0), Gifts(c, ""), Gifts(c, "Quest"));
+        static Chapters.Chapter Of(Table c) => new(Int(c, "LimitLevel"), Ints(Sub(c, "LimitQuest")), Ints(Sub(c, "LimitCamp")), (long)Num(c, "LimitTime"), Ints(Sub(c, "QuestByAnd")), Ints(Sub(c, "QuestByOr")),
+            Ints(Sub(c, "Biography")), Ints(Sub(c, "AreaReputation")).Length > 0, Gifts(c, ""), Gifts(c, "Quest"),
+            [.. Ints(Sub(c, "Reputation")).Zip(Ints(Sub(c, "ReputationLV")), (faction, level) => new Reputations.Need(faction, level + Reputations.Hidden))], Ints(Sub(c, "AchieveID"))); // this table counts the levels as the window shows them
         return new(all.Keys.Where(v => v is >= 1 and <= 20).ToDictionary(v => (int)v - 1, v => new SortedDictionary<int, Chapters.Chapter>((all.Row(v) ?? []).Where(c => c is { Key: long and > 0 and < 1024, Value: Table })
             .ToDictionary(c => (int)(long)c.Key, c => Of((Table)c.Value!)))));
     }));

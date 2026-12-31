@@ -3,7 +3,7 @@ id: SYS-QUESTS
 type: system
 implementation: partial
 reviewed_at: 2026-12-31
-source_digest: b188795ebf36d2ef9dbc0563545e6fc3aef8c19acdf5e60984bdde1d76a0fa1c
+source_digest: b9b83c86078a2506f28fc6eebd1adc9a6447e47524dc52507be71f5aed580a3d
 review_interval_days: 30
 sources: [server/Content.cs, server/OnlineTime.cs, server/Quests.cs, server/Quests.Doubles.cs, server/Quests.Talks.cs, server/Crowd.cs, server/Game.Quests.cs, server/Game.Mausoleum.cs, server/Content.Scenes.cs, server/Story.cs, server/Game.Story.cs, server/Levels.cs, server/Travel.cs, server/SelfTest.Quests.cs, server/Biographies.cs, server/Game.Biographies.cs, server/Chapters.cs, server/Game.Chapters.cs, server/Content.Biographies.cs, server/SelfTest.Biographies.cs, server/SelfTest.Stories.cs, server/SelfTest.Walker.cs, server/SelfTest.MainStory.cs, server/SelfTest.Spots.cs, server/Game.Signs.cs, server/Secluded.cs, server/Game.Secluded.cs, server/Content.Friendship.cs, server/Friendship.cs, server/Game.Friendship.cs, server/SelfTest.Friendship.cs, server/Items.cs]
 tests: [W01, W02, W10, W11, W12, W13, W14, W16, W17, W18, W19, W52, W53, W64, W20, W21, W22]
@@ -63,7 +63,7 @@ Open: about 20 scenes that are missing in this client, and the exact moments.
 
 ## Chapters
 
-The window with the storyline (`addons/QuestChapter`) has the chapters of the story for each class, from the client table `quest_chapter`. The client works out the progress by itself, but it shows nothing before it knows which rewards were taken. A chapter can have one reward for its quests and one for everything it asks for: level, quests, biographies. The server checks the same conditions (`Chapters`). What asks for reputation, an achievement or one of the two camps stays closed, because nobody has them here. Reputation as a reward is left out.
+The window with the storyline (`addons/QuestChapter`) has the chapters of the story for each class, from the client table `quest_chapter`. The client works out the progress by itself, but it shows nothing before it knows which rewards were taken. A chapter can have one reward for its quests and one for everything it asks for: level, quests, biographies. The server checks the same conditions (`Chapters`). That includes the reputation (this table counts the levels as the window shows them, others from 3), the achievements and the side somebody fights for. Until export 141 a chapter that asks for one of these could not be finished, and every chapter asks for reputation or an achievement. Reputation as a reward is left out.
 
 ## The main story from end to end
 

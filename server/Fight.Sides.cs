@@ -6,6 +6,7 @@ sealed partial class Fight
     const int BrawlLasts = 10_000; // that long after the last blow somebody still counts as fighting against players, an estimate
     readonly Dictionary<long, (int Side, bool Fights)> _sides = []; // only those who have chosen one. It stays over a logout, because the button for it rests until the morning as well
     readonly Dictionary<long, long> _brawls = []; // until when somebody fights against players
+    readonly Dictionary<long, HashSet<long>> _strikers = []; // who has hit somebody since that began
 
     /// <summary>Whether two players are in one group. They leave each other alone, whatever their sides are.</summary>
     public Func<long, long, bool> AreMates { get; set; } = (_, _) => false;
@@ -54,9 +55,10 @@ sealed partial class Fight
         : _sides.GetValueOrDefault(pid).Fights && where(pid) is { } at ? [.. playersOn(at.Scene).Where(o => !_fallen.ContainsKey(o) && Foes(pid, o))] : [];
 
     /// <summary>A player of the other side was hit. For both the skills count as they do against players from now on.</summary>
-    void Brawl(long a, long b)
+    void Brawl(long who, long by)
     {
-        foreach (long pid in new[] { a, b })
+        (_strikers.TryGetValue(who, out var strikers) ? strikers : _strikers[who] = []).Add(by);
+        foreach (long pid in new[] { who, by })
         {
             bool news = !_brawls.ContainsKey(pid);
             _brawls[pid] = Environment.TickCount64 + BrawlLasts;
@@ -65,7 +67,11 @@ sealed partial class Fight
         }
     }
 
-    void EndBrawl(long pid) { if (_brawls.Remove(pid)) _stage?.Changes(pid, 24, 1L, 0L); }
+    void EndBrawl(long pid)
+    {
+        _strikers.Remove(pid);
+        if (_brawls.Remove(pid)) _stage?.Changes(pid, 24, 1L, 0L);
+    }
     void EndBrawls(long now) { foreach (var (pid, until) in _brawls.ToArray()) if (now > until || _fallen.ContainsKey(pid)) EndBrawl(pid); }
 
     /// <summary>What the program of the switch asks for: a button of the General page rests that long, and a line in the middle of the screen.</summary>
@@ -73,6 +79,6 @@ sealed partial class Fight
     public Action<long, string>? Hinted { get; set; }
     public bool HasProgram(int skill) { lock (_lock) return _stage is { ForPlayers: true } stage && stage.Knows(skill); }
 
-    /// <summary>Somebody has been defeated by a player of the other side: who, by whom.</summary>
-    public Action<long, long>? Beaten { get; set; }
+    /// <summary>Somebody has been defeated by a player of the other side: who, by whom, and everybody who has helped.</summary>
+    public Action<long, long, long[]>? Beaten { get; set; }
 }

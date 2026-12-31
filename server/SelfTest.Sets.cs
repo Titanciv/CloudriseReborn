@@ -59,13 +59,21 @@ static partial class SelfTest
         int[] some = [.. Quests.All.Where(q => q.Value.Vocations == Quests.All.Values.Max(o => o.Vocations)).Select(q => q.Key).Take(4)];
         if (some.Length < 4) { Console.WriteLine("     ohne Quests: die Kapitel werden übersprungen"); return; }
         var s = new Quests.State(0) { Level = 40 };
-        var chapter = new Chapters.Chapter(30, [], false, 0, [some[0], some[1]], [some[2], some[3]], [], false, [[1, 2, 1]], [[2, 1, 0]]);
+        var chapter = new Chapters.Chapter(30, [], [], 0, [some[0], some[1]], [some[2], some[3]], [], false, [[1, 2, 1]], [[2, 1, 0]]);
         LuaTable? kept = null;
         bool Take(bool forQuests, Chapters.Chapter? other = null) { if (Chapters.Claim(kept, s, 5, other ?? chapter, forQuests, now) is not var (next, _)) return false; kept = next; return true; }
         Expect(!Take(true) && !Take(false), "ein Kapitel gibt nichts, solange seine Quests offen sind");
         foreach (int q in new[] { some[0], some[1], some[3] }) s.Done.Add(q);
-        Expect(!Take(true, chapter with { Level = 50 }) && !Take(true, chapter with { Camp = true }) && !Take(true, chapter with { Before = [some[2]] }) && !Take(false, chapter with { Others = true }) && !Take(false, chapter with { Biographies = [1] }),
+        Expect(!Take(true, chapter with { Level = 50 }) && !Take(true, chapter with { Camps = [Sides.Red] }) && !Take(true, chapter with { Before = [some[2]] }) && !Take(false, chapter with { Others = true }) && !Take(false, chapter with { Biographies = [1] }),
             "Stufe, Lager, Ansehen und Biografien zählen");
+        // Reputation, achievements and a side of the war
+        int deed = Achievements.All.Keys.First();
+        Achievements.State none = Achievements.State.From(null, 0), done = Achievements.State.From(new LuaTable().Set(Achievements.Key, new LuaTable(new LuaTable((long)deed, 1L, 5L))), 0);
+        var asks = chapter with { Renown = [new(26, 4)], Deeds = [deed], Camps = [Sides.Red] };
+        bool Would(Achievements.State? deeds, int side) => Chapters.Claim(Sides.With(null, side, 1), s, 5, asks, false, now, deeds) is not null;
+        Expect(!Would(done, Sides.Red), "ein Kapitel fragt nach dem Ansehen");
+        s.Standing.Add(26, 600);
+        Expect(Would(done, Sides.Red) && !Would(none, Sides.Red) && !Would(null, Sides.Red) && !Would(done, Sides.Blue) && !Would(done, Sides.None), "und nach Erfolgen und der eigenen Seite");
         Expect(Take(true) && !Take(true) && Take(false) && !Take(false), "danach gibt es beide Belohnungen, jede einmal");
         var told = Chapters.TakenBy(kept);
         Expect(told.Hash.Count == 2 && told[5L] is true && told[1029L] is true && Chapters.TakenBy(null).Hash.Count == 0, "und der Client erfährt, welche schon weg sind (265)");

@@ -204,6 +204,7 @@ sealed partial class Guilds(IStorage store, Func<long, Connection?> playing, Fun
             if (!Same(name.Normalize(), g.Name)) return $"To disband your guild for good, type: !guild disband {g.Name}";
             if (store.GuildBank(g.Id).Count > 0) return "There are still items in the guild bank. Take them out first.";
             store.DeleteGuild(g.Id);
+            GuildSides.Keep(g.Id, null);
             foreach (var i in _invitations.Where(i => i.Guild == g.Id && !i.Closed)) Tell(playing(i.To), BoxGone, i.Box);
             _invitations.RemoveAll(i => i.Guild == g.Id);
             foreach (var (_, o) in Online(g))
@@ -263,6 +264,7 @@ sealed partial class Guilds(IStorage store, Func<long, Connection?> playing, Fun
             if (store.GuildOf(pid) != 0) { Say(c, IamInGuild); return; }
             if (LevelOf(c) < MemberLevel) { Say(c, MyLevel); return; }
             if (g.Members.Count >= PlacesOf(g)) { Say(c, Full); return; }
+            if (Sides.Apart(SideOf(g), SideOf(c))) { Say(c, OthersInside); return; }
             Join(g, pid);
         }
     }
@@ -291,7 +293,7 @@ sealed partial class Guilds(IStorage store, Func<long, Connection?> playing, Fun
             if (g.Askers.Count >= MostApplicants) { Say(c, ManyApplicants); return; }
             if (store.GuildsAskedBy(pid).Count >= MostApplications) { Say(c, ManyApplications); return; }
             store.SaveGuild(g with { Askers = [.. g.Askers, new(pid, DateTime.UtcNow)] });
-            foreach (var o in Recruiters(g)) Tell(o, Applied, g.Id, new LuaTable(pid, NameOf(c), LevelOf(c), c.Selected?["prop_base_vocation"] ?? 0L, c.Selected?["prop_sys_portrait"] ?? 0L, 0L, 0L, 0L));
+            foreach (var o in Recruiters(g)) Tell(o, Applied, g.Id, new LuaTable(pid, NameOf(c), LevelOf(c), c.Selected?["prop_base_vocation"] ?? 0L, c.Selected?["prop_sys_portrait"] ?? 0L, 0L, 0L, (long)SideOf(c)));
             Say(c, ApplicationSent);
         }
     }
@@ -302,8 +304,9 @@ sealed partial class Guilds(IStorage store, Func<long, Connection?> playing, Fun
         {
             if (Mine(c, Invite) is not { } g) return;
             if (!g.Askers.Any(a => a.Pid == who)) { Tell(c, Answered, g.Id, who); Say(c, NotApplied); return; }
-            if (yes && store.GuildOf(who) == 0 && store.People([who]).ContainsKey(who))
+            if (yes && store.GuildOf(who) == 0 && store.People([who]).TryGetValue(who, out var asker))
             {
+                if (Sides.Apart(SideOf(g), SideOf(asker))) { Say(c, OthersInside); return; }
                 if (g.Members.Count >= PlacesOf(g)) { Say(c, Full); return; }
                 Join(g, who);
                 return;
@@ -484,7 +487,7 @@ sealed partial class Guilds(IStorage store, Func<long, Connection?> playing, Fun
         Tell(c, FoundList, Entries(found), 0L, name, true);
     }
 
-    static LuaTable Entries(IEnumerable<GuildEntry> some) => new([.. some.Select(e => (object?)new LuaTable().Set("id", e.Id).Set("name", e.Name).Set("lv", e.Level).Set("camp", 0L).Set("recruit", e.Recruitment)
+    static LuaTable Entries(IEnumerable<GuildEntry> some) => new([.. some.Select(e => (object?)new LuaTable().Set("id", e.Id).Set("name", e.Name).Set("lv", e.Level).Set("camp", (long)GuildSides.Of(e.Id, e.Name).Side).Set("recruit", e.Recruitment)
         .Set("leader_name", e.Leader).Set("member_sum", e.Members).Set("member_capacity", PlacesOf(e.Abilities ?? [])).Set("hobby", e.Hobby))]);
 
     public void TooFast(Connection c) => Say(c, TooOften);
@@ -663,7 +666,7 @@ sealed partial class Guilds(IStorage store, Func<long, Connection?> playing, Fun
         var rights = new LuaTable();
         foreach (var r in g.Ranks) rights.Set(r.Number, r.Rights);
         // The client changes a field later only if it was there from the start.
-        var info = new LuaTable().Set("name", g.Name).Set("lv", (long)g.Level).Set("exp", g.Exp).Set("daily_exp", LeftToday(g)).Set("camp", 0L).Set("hobby", g.Hobby).Set("vitality", g.Tokens).Set("achieve_point", 0L)
+        var info = new LuaTable().Set("name", g.Name).Set("lv", (long)g.Level).Set("exp", g.Exp).Set("daily_exp", LeftToday(g)).Set("camp", (long)SideOf(g)).Set("hobby", g.Hobby).Set("vitality", g.Tokens).Set("achieve_point", 0L)
             .Set("leader_id", leader).Set("leader_name", people.GetValueOrDefault(leader)?.Name ?? "").Set("recruit", g.Recruitment).Set("notice", g.Notice).Set("end_time", 0L)
             .Set("member_capacity", PlacesOf(g)).Set("bank_page", PagesOf(g)).Set("title_info", RankTable(g)).Set("force_rename", false).Set("rename_count", 0L).Set("rename_time", 0L).Set("resource", Zeros(Stocks))
             .Set("pvp_point", 0L).Set("last_pvp_point", 0L).Set("quest_progress_type", (long)g.Kind).Set("quest_progress_ready", (long)g.NextKind)
@@ -683,12 +686,12 @@ sealed partial class Guilds(IStorage store, Func<long, Connection?> playing, Fun
     {
         if (c is null || g.Askers.Count == 0) return;
         var people = store.People(g.Askers.Select(a => a.Pid));
-        Tell(c, Applicants, new LuaTable([.. g.Askers.Where(a => people.ContainsKey(a.Pid)).Select(a => people[a.Pid]).Select(p => (object?)new LuaTable(p.Pid, p.Name, p.Level, p.Vocation, p.Portrait, 0L, 0L))]));
+        Tell(c, Applicants, new LuaTable([.. g.Askers.Where(a => people.ContainsKey(a.Pid)).Select(a => people[a.Pid]).Select(p => (object?)new LuaTable(p.Pid, p.Name, p.Level, p.Vocation, p.Portrait, 0L, 0L, (long)SideOf(p)))]));
     }
 
     /// <summary>What the client keeps about a member. Times in milliseconds.</summary>
     static LuaTable About(Guild.Member m, Person p, Connection? o) => new LuaTable().Set("pid", p.Pid).Set("name", p.Name).Set("vocation", p.Vocation).Set("lv", o is null ? p.Level : LevelOf(o))
-        .Set("lv_pve", 0L).Set("lv_pvp", 0L).Set("camp", 0L).Set("title", (long)m.Rank).Set("repute_lv", 0L).Set("round_vitality", Points(m.Points)).Set("online", o is not null).Set("scene_tid", o is null ? 0L : o.Place.Map)
+        .Set("lv_pve", 0L).Set("lv_pvp", 0L).Set("camp", (long)(o is null ? p.Side : SideOf(o))).Set("title", (long)m.Rank).Set("repute_lv", 0L).Set("round_vitality", Points(m.Points)).Set("online", o is not null).Set("scene_tid", o is null ? 0L : o.Place.Map)
         .Set("memo", m.Memo).Set("offline_time", o is null ? new DateTimeOffset(p.Seen).ToUnixTimeMilliseconds() : 0L).Set("time", new DateTimeOffset(m.Joined).ToUnixTimeMilliseconds())
         .Set("pvp_point", 0L).Set("last_pvp_point", 0L).Set("pvp_equip_max", 0L).Set("pvp_level_name", "").Set("recharge_gold", 0L).Set("recharge_vip_time", 0L).Set("status", 0L);
 

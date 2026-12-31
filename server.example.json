@@ -178,6 +178,8 @@
         "enabled": true,
         "level": 37,
         "peaceful": [14],
-        "stayTheWeek": true
+        "stayTheWeek": true,
+        // How many days a guild has to wait before its leader can choose a side again, or give one up again.
+        "guildDays": 60
     }
 }

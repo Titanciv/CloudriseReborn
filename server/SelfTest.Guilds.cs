@@ -459,6 +459,11 @@ static partial class SelfTest
             await Do(l, 351, 1);
             Expect(await Saved($"SELECT count(*) FROM guild_abilities WHERE guild_id = {id}", 4) && await Saved($"SELECT tokens FROM guilds WHERE id = {id}", 500), "Gilden: Fähigkeiten gespeichert");
 
+            var (other, tcpO, _, _) = await Join("Gegenseite");
+            await GuildSided(id, l, m, pidM, other, Do, Saved);
+            tcpO.Dispose();
+            await Until(l);
+
             // Tasks: the first login of a day, up to the reward
             tcpM.Dispose();
             await Task.Delay(200, stop);
