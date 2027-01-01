@@ -20,6 +20,22 @@ static partial class Content
         return default;
     }
 
+    /// <summary>The items that hold a rune have no effect but three numbers: the collection, the level it begins with, and what it is worth for somebody who is further.</summary>
+    static (int Id, int Level, int Experience) RuneOf(Dictionary<string, Table> t, Table item) =>
+        Int(item, "klass") == RuneItems && Sub(item, "extra_values") is { } x && int.TryParse(Str(x, 1L), out int id) && int.TryParse(Str(x, 2L), out int level) && int.TryParse(Str(x, 3L), out int worth)
+            && level > 0 && worth > 0 && Sub(t["collection"], (long)id) is { } kept && IsCollectible(kept) ? (id, level, worth) : default;
+    const int RuneItems = 16; // klass
+
+    /// <summary>A box with runes, or what it takes to put them in.</summary>
+    static bool IsForRunes(Dictionary<string, Table> t, Table item)
+    {
+        string tells = Str(item, "tips_desc");
+        return tells.Contains("蕴灵") && (tells.Contains("选择") || tells.Contains("镶嵌"));
+    }
+
+    /// <summary>The passives behind the properties of the runes.</summary>
+    static IEnumerable<int> RunePassives(Dictionary<string, Table> t) => t["prop_passive"].Where(p => p.Key is string name && Runes.PropertyOf(name) != 0 && p.Value is long).Select(p => (int)(long)p.Value!);
+
     /// <summary>Those the window shows. The ones from version 3000 on were never opened here.</summary>
     static bool IsCollectible(Table x) => x.GetValueOrDefault("ui_show") is true && Int(x, "version_num") < Unreleased && Sub(x, "hierarchy") is { Count: > 0 }
         && (Int(x, "klass") is Collectibles.Curio or Collectibles.Toy or Collectibles.Book or Collectibles.Tool || Int(x, "ID") == Collectibles.Brush);

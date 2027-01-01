@@ -101,12 +101,13 @@ sealed partial class Game
     {
         var preferences = c.Selected![IStorage.PreferenceKey] as LuaTable;
         c.OfSuites = c.Items!.SuitePassives();
-        c.Passives = [.. Combat.PassivesOf(c.Items.Vocation, preferences, GrowthOf(c)).Union(c.OfSuites)];
+        c.OfRunes = c.Items.OfRunes();
+        c.Passives = [.. Combat.PassivesOf(c.Items.Vocation, preferences, GrowthOf(c)).Union(c.OfSuites).Union(Runes.PassivesOf(c.OfRunes.Keys))];
         // The passives of the stars only exist here, the client is not told of them.
         var stars = Astral.Gains(c.Items.Vocation, preferences);
         var special = Astral.Specials(stars).ToArray();
         _fight.Know(Pid(c.Selected), new(NameOf(c), c.Items.Vocation, (int)Combat.MasteryOf(preferences), c.Items.Level, c.Selected["prop_base_skeleton"] is null or 1L ? 0 : 1,
-            Combat.PicksOf(preferences), Combat.Variants(c.Items.Vocation, preferences, GrowthOf(c)), Combat.LevelsOf(c.Items.Vocation, GrowthOf(c)), special.ToDictionary(s => s.Property, s => s.Value)) { Body = c.Selected["prop_base_skeleton"] is long and >= 1 and <= 3 and var body ? (int)body : 1, Caught = preferences?[SpiritKey] is long and > 0 and <= int.MaxValue and var caught ? (int)caught : 0 });
+            Combat.PicksOf(preferences), Combat.Variants(c.Items.Vocation, preferences, GrowthOf(c)), Combat.LevelsOf(c.Items.Vocation, GrowthOf(c)), special.Select(s => (s.Property, s.Value)).Concat(c.OfRunes.Select(r => (r.Key, Runes.ForPrograms(r.Key, r.Value)))).ToDictionary()) { Bonuses = c.Bonuses = c.Items.ReachedSuites(), Body = c.Selected["prop_base_skeleton"] is long and >= 1 and <= 3 and var body ? (int)body : 1, Caught = preferences?[SpiritKey] is long and > 0 and <= int.MaxValue and var caught ? (int)caught : 0 });
         _fight.Learn(Pid(c.Selected), c.Perks = new([.. c.Passives, .. special.SelectMany(s => s.Passives).Distinct()], [.. stars.Select(s => new Combat.Change(s.Key, s.Value, [])), .. c.Collected?.Has(Collectibles.Pearl) == true ? Collectibles.PearlGives : []]));
         return c.Passives;
     }
@@ -125,11 +126,11 @@ sealed partial class Game
         return [.. has.Except(had)];
     }
 
-    /// <summary>After other equipment: some sets bring passives or let a treasure map show more exactly where to dig.</summary>
+    /// <summary>After other equipment: some sets and all runes bring passives, or let a treasure map show more exactly where to dig.</summary>
     async Task SuiteNews(Connection c, CancellationToken stop)
     {
         if (c.Items is not { } bag || c.Selected is null || c.Skills == "") return; // on arrival he hears everything at once
-        if (!bag.SuitePassives().SequenceEqual(c.OfSuites)) await Relearn(c, stop);
+        if (!bag.SuitePassives().SequenceEqual(c.OfSuites) || !bag.OfRunes().SequenceEqual(c.OfRunes) || c.OfRunes.Count > 0 && bag.ReachedSuites().Length != c.Bonuses.Length) await Relearn(c, stop);
         if (AccuracyOf(bag) != c.Accuracy && bag.Maps().Length > 0) await SendTreasures(c, stop);
     }
 

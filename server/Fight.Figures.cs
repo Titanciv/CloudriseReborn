@@ -215,7 +215,7 @@ sealed partial class Fight
                 ["GetSkill"] = (p, _) => p.Kind == 1 ? p.It : null, ["GetEffect"] = (p, _) => p.Kind == 0 ? p.It : null, ["GetBuff"] = (p, _) => p.Kind == 2 ? p.It : null, ["GetPskill"] = (p, _) => p.Kind == 4 ? p.It : null, ["GetDummy"] = (p, _) => p.Kind == 3 ? p.It : null,
                 ["GetProjectile"] = (p, _) => p.Kind == 6 ? p.It : null, ["IsValid"] = (p, _) => !p.Over, ["GetTarget"] = (p, _) => p.Owner.Target, ["GetTID"] = (p, _) => p.Tid,
                 ["Finish"] = (p, _) => { if (p is SkillAct s) s.Finish(1); else if (p is DummyAct d) d.Finish(); else p.End(); return null; }, ["TryStop"] = (p, _) => { if (p is SkillAct s) s.Finish(3); return null; },
-                ["SetTimer"] = (p, a) => { if (V(a, 2) is { } does) p.Wait(D(a, 1), does, V(a, 3), V(a, 4) is { } key ? Lua.Show(key) : null); return null; },
+                ["SetTimer"] = (p, a) => { if (V(a, 2) is { } does) p.Wait(D(a, 1) * p.S.F.TimersForTest, does, V(a, 3), V(a, 4) is { } key ? Lua.Show(key) : null); return null; },
                 ["KillTimer"] = (p, a) => { p.Stop(T(a, 1)); return null; }, ["HasTimer"] = (p, a) => p.Waits(T(a, 1)),
                 ["RegEvent"] = (p, a) => { if (V(a, 1) is Figure to && V(a, 3) is { } does) p.S.Listen(p, to.Uid, (int)N(a, 2), does, V(a, 4), V(a, 6) as string, V(a, 5), Lua.True(V(a, 7))); return null; },
                 // A filter of the original server whose definition the client does not have. Only one passive asks it, of a set (1220002, more damage to marked targets): a blow its owner deals, an
@@ -479,6 +479,7 @@ sealed partial class Fight
                 ["SetCollectionCD"] = (f, a) => { f.S.F.RestButton?.Invoke(f.Real.Uid, (int)N(a, 1), (int)Math.Clamp(D(a, 2), 0, 86_400_000)); return null; },
                 ["ShowActivityHint"] = (f, a) => { if (V(a, 1) is string text) f.S.F.Hinted?.Invoke(f.Real.Uid, text); return null; },
                 ["SwitchMapByTID"] = (_, _) => null, // only on a map this server does not have
+                ["GetEquipSuitesBonus"] = (f, _) => f.Real.Person?.Bonuses is { Length: > 0 } all ? Lua.Table.Of(Lua.Table.Of([.. all.Select(b => (object?)b.Aggregate(new Lua.Table(), (t, prop) => { t[prop] = 1L; return t; }))])) : new Lua.Table(),
                 ["GetPropertyValue"] = (f, a) => f.Property((int)N(a, 1)), ["SetPropertyValue"] = (f, a) => { f.Set((int)N(a, 1), V(a, 2)); return null; },
                 ["GetSimplePlayerLink"] = (f, _) => f.Real.Person?.Name ?? "", ["IsInTeam"] = (f, _) => f.S.F.TeamOf(f.Real.Uid).Length > 1,
                 ["TeamShout"] = (f, a) => { if (f.IsPlayer) f.S.F.Shouted?.Invoke(f.Uid, (int)N(a, 1), T(a, 2)); return null; }, // then for how long, and how long until the next one
@@ -730,7 +731,7 @@ sealed partial class Fight
             {
                 if (!by.IsPlayer) { if (hp >= 1) F.Mend(enemy, hp); if (e.Row["resource"] is 10L) F.Dent(enemy, -Of("endure_bar")); return; }
                 F.Engage(enemy, by.Uid);
-                double dent = Math.Max(0, -Of("endure_bar"));
+                double dent = Math.Max(0, -Of("endure_bar") * Of("endure"));
                 if (hp >= 0) { F.Dent(enemy, dent); return; }
                 F.Lose(enemy, by.Uid, Math.Round(-hp), Lua.True(r["is_cri"]), root.Tid, e.Tid, buff, F._died, ThreatOf(e.Row), dent, kind, jolt, !Is("is_con", false), broken);
                 return;
@@ -992,6 +993,8 @@ sealed partial class Fight
             Add("GetCombatSimplifyLv", _ => 0L);
             Add("IsSimplifying", _ => false);
             Add("IsCommonLocale", _ => true); // the client of the West answers this, equipment is worth more for its bonuses here
+            foreach (var (stage, first) in new[] { ("GetLevelKaiguang", 72L), ("GetLevelTongling", 108L), ("GetLevelHedao", 144L) }) Add(stage, a => first + N(a, 0)); // share/design_share: Student, Sage and Divine Soul
+            Add("GetMaxPropValue", a => { long all = Lua.Number(V(a, 0)) is { } packed ? (long)Lua.Real(packed) : 0, highest = 0; for (; all > 0; all >>= 4) highest++; return highest; }); // see Runes.ForPrograms
             Add("GetSkillTransform", _ => null); // another body with a level of its own, none of those a player can have here
             Add("GetActorByUID", a => Of(N(a, 0)));
             Add("GetPlayerByUID", a => Of(N(a, 0)) is { IsPlayer: true } p ? p : null);

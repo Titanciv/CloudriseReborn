@@ -74,7 +74,7 @@ sealed partial class Game
                         }
                         c.Items?.Pay((long)Math.Ceiling(Items.EnemyMoney * share));
                         if (c.Mall?.Rules() is { Enabled: true } shop) c.Mall.Pay((long)Math.Ceiling(shop.EnemyCoins * share));
-                        if (c.Items is { } own) own.Gain((long)Math.Ceiling(Levels.OfEnemy(level, own.Level) * share * _guilds.KillFactor(Pid(c.Selected!))));
+                        if (c.Items is { } own) own.Gain((long)Math.Ceiling(Levels.OfEnemy(level, own.Level) * share * _guilds.KillFactor(Pid(c.Selected!)) * (1 + _fight.Bonus(Pid(c.Selected!), Runes.MoreFromKills))));
                     }
                     while (c.Happened.TryDequeue(out string? happened)) await Achieve(c, d => d.Count(happened), stop);
                     if (Interlocked.Exchange(ref c.Cleared, null) is { } cleared)

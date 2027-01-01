@@ -42,6 +42,7 @@ sealed partial class Game
         ("strength", "!strength PERCENT: how hard enemies and bosses hit, for small groups in large dungeons, until the server stops. For good it is enemies.damage in data/server.json"),
         ("kit", "!kit (player): what it takes to strengthen and enchant the weapon that is worn"),
         ("gems", "!gems (player): gems for the worn equipment with sockets, or a piece with sockets and gems for it"),
+        ("runes", "!runes (level) (player): which runes are at work, or all of them at a level of 1 to 16 with the material to put them in"),
         ("wear", "!wear PERCENT (player): wear out what is worn, to try repairs"),
         ("fly", "!fly (on or off) (player): allow flying without the quest, off takes that back"),
         ("lantern", "!lantern (on, off or a spirit's ID) (player): give the Underworld Lantern without its quest, take that back, or travel to a spirit"),
@@ -335,6 +336,9 @@ sealed partial class Game
                     await ItemNews(t, stop);
                     await Say(text);
                 });
+                break;
+            case "runes":
+                await OnTarget(c, From(int.TryParse(w.ElementAtOrDefault(1), out int ofRunes) ? 2 : 1), stop, async t => await Say(await RunesFor(t, Math.Clamp(ofRunes, 0, 16), stop)));
                 break;
             case "wear":
             {

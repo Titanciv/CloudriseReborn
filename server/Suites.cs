@@ -39,6 +39,10 @@ static class Suites
         return sum;
     }
 
+    /// <summary>The properties of each bonus the worn pieces reach, one entry for each step of a set.</summary>
+    public static string[][] Reached(IEnumerable<int> worn) => [.. worn.Where(t => Of(t) != 0).GroupBy(Of).OrderBy(s => s.Key)
+        .SelectMany(set => Data.Sets.GetValueOrDefault(set.Key, []).Where(b => b.Pieces <= set.Count()).Select(b => b.Gives.Keys.Order(StringComparer.Ordinal).ToArray()))];
+
     /// <summary>The passives behind the special properties, for a character of this level.</summary>
     public static int[] PassivesOf(IReadOnlyDictionary<string, double> gains, int level) =>
         level >= FadesAt ? [] : [.. gains.Keys.Select(p => Data.Passives.GetValueOrDefault(p)).Where(p => p != 0).Order()];

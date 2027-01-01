@@ -4,6 +4,12 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- New: **Runes for your jewellery** Choose a rune from a chest, level it up and put it into a large socket: ice spikes, shields, healing petals and 35 more effects.
+  - EQP-006: 40 runes from the client (`gems`, `collection`, `prop_passive`), message 547, their effects are the client's own passives. Prices and sources agree with a video of 2021. 748 opens with "item" for a box to choose from.
+  - Soulforce Chests from the merchant of the Qin League and from world bosses, Dragon Accessories for putting them in. Gem boxes that let one choose by their text ask as well now. Prices in tokens are our own.
+  - The everyday ones reach medicine, dishes, gathering, experience and speed. New for the programs: `GetMaxPropValue`, the three stages of levels, `GetEquipSuitesBonus`, `endure` of a hit.
+  - Export 154. New group `runen` of the self-test with 32 checks on the files of a real installation. No real client yet (K94). `!runes 5` helps with testing.
+
 - Fixed: **Summoner: marks come as often as they should** Her attacks leave their mark much more often now, and haste helps with it.
   - Property 1524 is 1 + haste for the programs, not the share as 835. Passive 1050105 multiplies its chance with it: 36 percent without haste, it was the lower limit of 5. Found with the programs of the runes.
   - `spiel` passed with 1361 checks on the files of a real installation (export 153). The check of the traders for coins knew nothing of the one for arena seals.

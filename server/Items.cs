@@ -13,9 +13,9 @@ static class Items
         public int[] Save() => [Slots, Storage, Stack, Sell, Vocations, Level, Discard ? 1 : 0, Capacity, Buy];
     }
 
-    /// <summary>What using an item does. Consume is how many are used up. Gear: it holds a random piece of equipment of this item level. Any: one of these items. Exterior: clothes for the wardrobe. Portrait and Title: see <see cref="Honors"/>. Collection: a new one, its next level or experience for it.</summary>
+    /// <summary>What using an item does. Consume is how many are used up. Gear: it holds a random piece of equipment of this item level. Any: one of these items, the player's choice with Choose. Exterior: clothes for the wardrobe. Portrait and Title: see <see cref="Honors"/>. Collection: a new one, its next level or experience for it, with both it is a rune.</summary>
     public sealed record Use(int Consume, long Money, int Heal, int[][] Gives, int Mount = 0, int Pet = 0, int Gear = 0, int[]? Pool = null, int[]? Any = null, int Exterior = 0, int Portrait = 0, int Title = 0, int[][]? Elixirs = null,
-        int Collection = 0, int CollectionLevel = 0, int CollectionExperience = 0);
+        int Collection = 0, int CollectionLevel = 0, int CollectionExperience = 0, bool Choose = false);
 
     /// <summary>How long an item cannot be used again, in ms, and the shared cooldowns it starts. Potions of all kinds rest together, for instance.</summary>
     public sealed record Pause(int Time, int[] Together);
@@ -40,6 +40,9 @@ static class Items
     public static int Count => All.Count;
     public static Template? Of(int tid) => All.GetValueOrDefault(tid);
     public static Use? UseOf(int tid) => Data.Uses.GetValueOrDefault(tid);
+    /// <summary>The item a rune or another collection begins with, 0 if there is none.</summary>
+    public static int HoldsCollection(int id) => Holders.Value.GetValueOrDefault(id);
+    static readonly Lazy<Dictionary<int, int>> Holders = new(() => Data.Uses.Where(u => u.Value is { Collection: > 0, CollectionLevel: 1 } or { Collection: > 0, CollectionLevel: 0, CollectionExperience: 0 }).OrderBy(u => u.Key).DistinctBy(u => u.Value.Collection).ToDictionary(u => u.Value.Collection, u => u.Key));
     /// <summary>What fills an elixir, see <see cref="CloudriseReborn.Elixirs"/>.</summary>
     public static IEnumerable<int> Flasks => Data.Uses.Where(u => u.Value.Elixirs is { Length: > 0 }).Select(u => u.Key).Order();
     /// <summary>What a merchant asks for. Never less than he pays, or selling would make money out of nothing.</summary>
@@ -365,6 +368,7 @@ sealed partial class Bag
         Stars.Concat(Meal).Concat(OfSuites()).GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.Sum(p => p.Value)), Vigour, Way, Most);
     /// <summary>What the worn pieces give because they belong together, see <see cref="Suites"/>. What is completely worn out does not count.</summary>
     public Dictionary<string, double> OfSuites() => Suites.Gains(_items.Where(i => i.Key.Place == Worn && !i.Value.Up.Broken).Select(i => i.Value.Tid), Most);
+    public string[][] ReachedSuites() => Suites.Reached(_items.Where(i => i.Key.Place == Worn && !i.Value.Up.Broken).Select(i => i.Value.Tid));
     /// <summary>The passives that come with it.</summary>
     public int[] SuitePassives() => Suites.PassivesOf(OfSuites(), Level);
     /// <summary>The highest level of equipment that counts where the character is, 0 for no limit.</summary>
@@ -446,7 +450,8 @@ sealed partial class Bag
         {
             var gems = Gems.Parse(i.Up.Gems);
             t.Set("socket_prop", new LuaTable([.. sockets.Select((mask, n) => (object?)(Gems.Of(gems.ElementAtOrDefault(n)) is { } g
-                ? new LuaTable().Set("sock_mask", mask).Set("gem_id", g.Id).Set("gem_lv", g.Level).Set("item_id", gems[n]) : new LuaTable().Set("sock_mask", mask)))]));
+                ? new LuaTable().Set("sock_mask", mask).Set("gem_id", g.Id).Set("gem_lv", g.Level).Set("item_id", gems[n])
+                : Runes.In(gems.ElementAtOrDefault(n)) is { } r ? new LuaTable().Set("sock_mask", mask).Set("gem_id", r.Id).Set("gem_lv", r.Level) : new LuaTable().Set("sock_mask", mask)))]));
         }
         return t;
     }
@@ -524,6 +529,36 @@ sealed partial class Bag
         Changed(place, i);
         Deliver();
         return true;
+    }
+
+    /// <summary>Puts a rune into a socket (from 0). It stays in the collection, only money and material are gone, and whatever was in the socket.</summary>
+    public bool InsertRune(int place, int slot, int socket, int rune, int level)
+    {
+        if (Workpiece(place, slot) is not { } i || !Runes.Fits(rune, i.Tid, socket) || Runes.In(Runes.Code(rune, level)) is not { } r || r.Rune.Prices[level - 1] is not { } price
+            || Money < price.Money || !price.Items.All(n => Count(n[0]) >= n[1])) { Unlock(place, slot); return false; }
+        foreach (var n in price.Items) Remove(n[0], n[1]);
+        Pay(-price.Money);
+        var all = Gems.Parse(i.Up.Gems);
+        Array.Resize(ref all, Gems.SocketsOf(i.Tid).Length);
+        all[socket] = Runes.Code(rune, level);
+        i.Up = i.Up with { Gems = Gems.Text(all) };
+        i.Bound |= Config.Now.Gear.BindOnUpgrade;
+        Changed(place, i);
+        Deliver();
+        return true;
+    }
+
+    /// <summary>What the runes in the worn equipment make of the properties the programs look at. What is completely worn out does not count.</summary>
+    public SortedDictionary<int, double> OfRunes() => Runes.Gains(_items.Where(i => i.Key.Place == Worn && !i.Value.Up.Broken).OrderBy(i => i.Key.Slot).Select(i => (i.Value.Tid, i.Value.Up.Gems)), _vocation, Level);
+
+    /// <summary>For testing: a piece with a large socket, if none is worn. Returns its number, 0 if there is one already or none for this level.</summary>
+    public int GiveJewel()
+    {
+        bool Takes(int tid) => Gems.SocketsOf(tid) is var all && Enumerable.Range(0, all.Length).Any(n => Runes.All.Keys.Any(r => Runes.Fits(r, tid, n)));
+        if (_items.Any(i => i.Key.Place == Worn && Takes(i.Value.Tid))) return 0;
+        int best = Gems.Pieces.Where(p => !Equips.Of(p)!.Pvp && Items.For(p, _vocation) && Items.Of(p)!.Level <= Level && Takes(p)).OrderByDescending(p => Equips.Of(p)!.Level).ThenBy(p => p).FirstOrDefault();
+        if (best != 0) Give(best, 1);
+        return best;
     }
 
     /// <summary>Repairs one piece, or without a place everything in all sets, as the client shows the price. All or nothing.</summary>
@@ -851,7 +886,7 @@ sealed partial class Bag
 
     /// <summary>Uses an item: money, healing or a box with other items. Returns how much it heals, null if it does nothing yet.</summary>
     /// <param name="mastery">The way of fighting, for a box with equipment. -1: any.</param>
-    public int? UseItem(int place, int slot, int mastery = -1)
+    public int? UseItem(int place, int slot, int mastery = -1, int chosen = 0)
     {
         if (place != Pack || IsHeld(place, slot) || _items.GetValueOrDefault((place, slot)) is not { } i || Items.UseOf(i.Tid) is not { } use || i.Count < use.Consume) { Unlock(place, slot); return null; }
         int Piece(Func<int, bool> fits) => use.Pool is { } pool ? Equips.FromPool(pool.Where(fits), _vocation, use.Gear) : Equips.Piece(use.Gear, _vocation, Level, true, fits);
@@ -861,7 +896,7 @@ sealed partial class Bag
         Pay(use.Money);
         foreach (var g in use.Gives) Give(g[0], g[1]);
         if (piece != 0) Await(piece, 1, i.Bound);
-        if (use.Any is { Length: > 0 } any) Await(any[Random.Shared.Next(any.Length)], 1, i.Bound);
+        if (use.Any is { Length: > 0 } any) Await(any.Contains(chosen) ? chosen : any[Random.Shared.Next(any.Length)], 1, i.Bound);
         Deliver();
         return use.Heal;
     }
@@ -1152,6 +1187,9 @@ sealed partial class Bag
     }
 
     /// <summary>For testing: finds an item by its place.</summary>
+    /// <summary>The number of an item, and where the one with this number is.</summary>
+    public long UidAt(int place, int slot) => _items.GetValueOrDefault((place, slot))?.Uid ?? 0;
+    public (int Place, int Slot, int Tid)? Find(long uid) => _items.Where(i => i.Value.Uid == uid).Select(i => ((int, int, int)?)(i.Key.Place, i.Key.Slot, i.Value.Tid)).FirstOrDefault();
     public (int Tid, int Count)? At(int place, int slot) => _items.GetValueOrDefault((place, slot)) is { } i ? (i.Tid, i.Count) : null;
     public bool Is(int place, int slot, long uid) => _items.GetValueOrDefault((place, slot))?.Uid == uid;
 }

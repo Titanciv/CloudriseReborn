@@ -275,7 +275,7 @@ sealed partial class Game
         // A set for gatherers has a chance of more, how much more is not in the client: one piece is our own choice.
         int amount = rule.GatherAmount + (int)more + (Random.Shared.NextDouble() < more % 1 ? 1 : 0) + (Random.Shared.NextDouble() < MoreFinds(bag) ? 1 : 0);
         if (!bag.CanHold([new(item, amount)])) { await Tell(c, "Your bag is full.", stop); return true; }
-        await Cast(c, GatherTimeOf(bag), "Gathering", async () =>
+        await Cast(c, (int)(GatherTimeOf(bag) * (1 - Math.Clamp(_fight.Bonus(Pid(c.Selected!), Runes.FasterGathering), 0, 0.9))), "Gathering", async () =>
         {
             if (c.Items is not { } now || !Holds(c)) return false;
             if (!now.CanHold([new(item, amount)])) { await Tell(c, "Your bag is full.", CancellationToken.None); return false; }

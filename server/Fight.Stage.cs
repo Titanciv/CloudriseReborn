@@ -19,6 +19,8 @@ sealed partial class Fight
         public int Caught { get; init; }
         /// <summary>His body as the rows of the moves count them: 1 a man, 2 a woman, 3 the small one.</summary>
         public int Body { get => field > 0 ? field : Gender + 1; init; }
+        /// <summary>The properties of each bonus he has from sets of equipment.</summary>
+        public string[][] Bonuses { get; init; } = [];
     }
     readonly Dictionary<long, Person> _people = [];
     readonly HashSet<long> _picked = []; // who has other talents since his passives were learned last
@@ -108,7 +110,7 @@ sealed partial class Fight
     {
         public readonly Fight F;
         public readonly Library Library;
-        public readonly Random Dice = new();
+        public readonly Random Dice;
         const long MostSteps = 3_000_000;
         const int Deepest = 40; // programs that call each other
         readonly Lua.Table _basics;
@@ -121,6 +123,7 @@ sealed partial class Fight
         readonly Dictionary<long, BuffAct> _buffs = []; // by the number of the buff
         readonly Dictionary<long, Dictionary<long, long>> _places = []; // which skill the programs have put in a place
         readonly HashSet<string> _told = [];
+        public string[] Mistakes => [.. _told];
         int _running;
         string _program = ""; // whose function runs at the moment
         long _lastAct;
@@ -137,7 +140,7 @@ sealed partial class Fight
 
         public Stage(Fight f, Library library)
         {
-            (F, Library) = (f, library);
+            (F, Library, Dice) = (f, library, f.DiceForTest ?? new());
             _basics = Basics();
             f.Buffs.Changed = (owner, b, was) => { if (Watched(b.From)?.Now is { } tried) tried.Buffs.Add(b.Tid); OnBuff(owner, b, was); if (was is null) Forms(owner, b, true); };
             f.Buffs.Ended = (owner, b, why) => { if (why is Buffs.Taken or Buffs.ForGood && Watched(owner)?.Now is { } tried) tried.Ends = true; OnBuffEnd(owner, b, why); Forms(owner, b, false); };
@@ -241,6 +244,7 @@ sealed partial class Fight
             [1881] = Buffs.MoreArmour, [2024] = SlowerPoints, [1846] = MoreRoom, [1878] = MoreQi, [2067] = MoreQiShare, [1590] = "prop_num_combat_pet_rat_pd", [1591] = "prop_num_combat_pet_rat_md", [1592] = "prop_num_combat_pet_rat_heal_value",
             [1372] = Hastes[0], [1373] = Hastes[1], [1374] = Hastes[2], [1375] = Hastes[3], [1376] = Hastes[4], [1638] = "prop_num_add_speed", [1876] = "prop_num_eadd_speed", [1877] = "prop_num_eadd_speed_slow",
             [2065] = "prop_num_erat_speed", [2066] = "prop_num_erat_speed_slow", [2117] = "prop_num_sys_speed", [2131] = "prop_num_sys_speed_slow",
+            [846] = Runes.BetterMedicine, [847] = Runes.BetterFood, [858] = Runes.MoreFromKills, [871] = Runes.FasterGathering,
             [20] = Buffs.Stealth, [279] = Buffs.Unstoppable, [CannotBeStopped] = "prop_combat_state_uninterruptable", [286] = Buffs.Locked, [1119] = Buffs.Invincible, [1122] = Buffs.Mitigation, [1416] = Buffs.Golden, [1448] = Buffs.Steady,
             [1405] = Buffs.ImmuneTo(1), [1406] = Buffs.ImmuneTo(2), [1407] = Buffs.ImmuneTo(3), [1408] = Buffs.ImmuneTo(4), [1409] = Buffs.ImmuneTo(5), [1410] = Buffs.ImmuneTo(6), [1411] = Buffs.ImmuneTo(18),
         };

@@ -3,7 +3,7 @@ id: SYS-EQUIPMENT
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 968464ff5bc2f07fea7cc11394e66e865f4d5f6ab19252be4e99a5414eced0e4
+source_digest: a323940a9f9bce46ede8c81c71f583815ae6ca64dc74a64fbb0e7b54e1ba4f9e
 review_interval_days: 30
 sources: [server/Suites.cs, server/Content.Suites.cs, server/SelfTest.Suites.cs, server/Forge.cs, server/Gems.cs, server/Game.Forge.cs, server/Equips.cs, server/Shops.cs, server/SelfTest.Forge.cs]
 tests: [B04, B05, B07, B13, K62, D65]
@@ -70,7 +70,7 @@ No public source about set bonuses of this game was found in Chinese or English 
 
 Sockets follow from the item alone (12992 pieces), only the gems in them are stored. A gem needs a socket of its type and a level that the piece allows. Several gems go in together or not at all. A new gem destroys the old one, the client warns about it, and binds the piece. Gem values count while the levels in the client's table fit. Those against monsters do not count in a duel, those against players and demons do nothing yet. `!gems` gives a set to try.
 
-Senior gems are refused: what they do ran in scripts of the original server that the client does not contain. Their sockets are shown empty.
+The large socket of jewellery takes [runes](Runes.md) instead of gems.
 
 Stones for strengthening come from recipes, bosses and quests that the client names. Our own rule (`gear.sellSupplies`, off by default because no merchant of the original did): grocers also sell first level gems, the first stone of each kind and stones without another source, for the client's prices. The self-test checks that none of the 21 stones is left without a source, counting these. Where the original gave the first ones is an open question.
 
@@ -85,7 +85,7 @@ Stones for strengthening come from recipes, bosses and quests that the client na
 ## Where gems come from
 
 - First level: grocers with `gear.sellSupplies`, otherwise boxes from dungeons. Higher ones: the gem recipes of the trainers, usually three gems for one of the next level. Level 5 of the first stage asks for the first level of [reputation](Reputation.md) with faction 26.
-- Boxes from dungeons and raids hold one gem. They did nothing until 2026-12-30. Their text in the client names the gems, and 69 kinds of boxes are read from it. Those that enemies leave give levels 1, 3 and 4 of the first stage (red, green and blue gems) and levels 1, 2, 4, 5 and 6 of the second. For some boxes the original let the player choose. That window is not known, so chance decides.
+- Boxes from dungeons and raids hold one gem. They did nothing until 2026-12-30. Their text in the client names the gems, and 69 kinds of boxes are read from it. Those that enemies leave give levels 1, 3 and 4 of the first stage (red, green and blue gems) and levels 1, 2, 4, 5 and 6 of the second. Boxes that let the player choose by their text open a window for it, in the others chance decides.
 
 70 of 139 gems remain without a source, counted on 2026-12-30:
 

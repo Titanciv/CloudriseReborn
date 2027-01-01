@@ -78,7 +78,7 @@ static class Shops
         double price = Fishing.PriceOfRod(tid) is > 0 and var rod ? rod
             : Items.UseOf(tid) is { Mount: > 0 } ? 700
             : Items.UseOf(tid) is { Exterior: > 0 and var look } ? Mall.All.GetValueOrDefault(look)?.Tab == 3 ? 250 : 100
-            : Titles.Of(tid) != 0 ? 150
+            : Titles.Of(tid) != 0 || Items.UseOf(tid) is { Choose: true } ? 150 // with the second one a rune comes along
             : Items.Of(tid)?.Capacity > 0 ? 300
             : Crafting.ScrollOf(tid) != 0 ? 60
             : Forge.EnchantOf(tid) is not null ? 20 : 10;

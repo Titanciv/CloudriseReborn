@@ -24,6 +24,7 @@ sealed class Connection(TcpClient tcp, Stream net, System.Net.IPAddress from, in
     public readonly Game.Watch Watch = new();
     /// <summary>The warehouse keeper who asked which storage to open, and when.</summary>
     public (long Uid, long At)? Keeper;
+    public long? Box; // the one out of which he is choosing something
     /// <summary>Which shop of the Writ of the Continents Trader comes with the next click, see <see cref="Shops.Show"/>.</summary>
     public int ArenaTurn;
     public LuaTable? Selected;
@@ -93,6 +94,8 @@ sealed class Connection(TcpClient tcp, Stream net, System.Net.IPAddress from, in
     public Instance? Cleared; // a dungeon has just reached 100 percent, see Game.Agenda.cs
     public double Accuracy; // of the treasure maps the client was told of
     public int[] OfSuites = []; // those of his passives that come from the worn sets
+    public string[][] Bonuses = []; // and what the sets give as a whole
+    public SortedDictionary<int, double> OfRunes = []; // the same for the runes: property to level
     public int[] Taught = []; // skills that his passives have taught him
     public bool Unpacked; // the character has its long effects back, see Game.UnpackEffects
     public Achievements.State? Deeds; // how far the character is with the achievements

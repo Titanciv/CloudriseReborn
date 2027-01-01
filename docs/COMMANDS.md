@@ -77,6 +77,7 @@ Parts in parentheses are optional.
 | `!revive (player)`, `!revive all` | Raise a fallen player on the spot, also in a dungeon and as often as needed. Without a name it raises you, even while you are down yourself. `all` raises you and everybody in your group. The wait for "Revive here" does not matter and stays as it was |
 | `!kit (player)` | Silver, material to strengthen everything that is worn by three steps, and an enchantment for the weapon. If it cannot be strengthened, a better one for the class comes along: put it on. Best tried at level 73 |
 | `!gems (player)` | Gems for the worn equipment with sockets. If nothing worn has sockets, a piece with sockets comes along. Shift and left click on the piece in the bag opens the window. Best tried at level 73 |
+| `!runes (level) (player)` | Which [runes](03-Systems/Runes.md) are at work. With a level of 1 to 16 all of them at that level, material for 20 sockets, 20 gold and a piece of jewellery that takes one |
 | `!wear PERCENT (player)` | Adds 1–100 percent wear to equipped gear for repair tests |
 | `!fly (on or off) (player)` | Allow flying without the quest for it, for good. `off` takes that back, whoever has done the quest still flies |
 | `!event` | The Heroic Events that are open here, and the numbers of all. `!event ID` opens one and leads there, `!event end` ends all of this map |

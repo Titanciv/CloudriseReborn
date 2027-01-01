@@ -423,7 +423,7 @@ static partial class SelfTest
         int socket = Enumerable.Range(0, 8).First(n => Goes(gem, n)) + 1;
         LuaTable Gem(object? slot) => new LuaTable().Set("loc", 2).Set("slot", slot).Set("uid", 1).Set("idx", socket).Set("gem_id", 1).Set("gem_lv", 99);
         foreach (var bad in new object?[][] { [Gems.Insert], [Gems.Insert, place, slot, null], [Gems.Insert, place, slot, new LuaTable()], [Gems.Insert, place, slot, new LuaTable().Set(socket, "x")], [Gems.Insert, place, slot, new LuaTable().Set("a", Gem(gem["slot"]))],
-            [Gems.Insert, place, slot, new LuaTable().Set(9, Gem(gem["slot"]))], [Gems.Insert, place, slot, new LuaTable().Set(socket, Gem(long.MaxValue))], [Gems.Insert, 2, gem["slot"], new LuaTable().Set(socket, Gem(gem["slot"]))], [Gems.InsertSenior], [Gems.InsertSenior, place, slot, socket, 1] })
+            [Gems.Insert, place, slot, new LuaTable().Set(9, Gem(gem["slot"]))], [Gems.Insert, place, slot, new LuaTable().Set(socket, Gem(long.MaxValue))], [Gems.Insert, 2, gem["slot"], new LuaTable().Set(socket, Gem(gem["slot"]))], [Runes.Insert], [Runes.Insert, place, slot, socket, 1] })
             Expect(await Do(bad) is var no && !Has(no, Gems.Inserted) && !no.Any(m => m is [(long)Forge.Update, ..] && Prop([m])?["socket_prop"] is LuaTable s && s.Array.Any(x => ((LuaTable)x!)["gem_id"] is not null)), "Gems: invalid request changes nothing");
         done = await Do(Gems.Insert, place, slot, new LuaTable().Set(socket, Gem(gem["slot"])));
         Expect(Has(done, Gems.Inserted) && Prop(done)?["socket_prop"] is LuaTable sockets && ((LuaTable)sockets.Array[socket - 1]!)["item_id"] is long set && Equals(set, Tid(gem)), "Gems: inserting arrives (618, 351)");

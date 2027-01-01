@@ -5,7 +5,7 @@ sealed partial class Game
 {
     async Task<bool> ForgeMessage(Connection c, int msg, object?[] a, CancellationToken stop)
     {
-        if (msg is not (Forge.Strengthen or Forge.Enchanting or Forge.Repair or Gems.Insert or Gems.InsertSenior)) return false;
+        if (msg is not (Forge.Strengthen or Forge.Enchanting or Forge.Repair or Gems.Insert or Runes.Insert)) return false;
         if (!c.InWorld || c.Items is not { } bag) return true;
         // Where a piece of equipment is. The client also says 1 for the set that is worn.
         (int Place, int Slot)? Where(int i) => At(a, i) is >= 1 and < 100 and var place && At(a, i + 1) is >= 1 and < 1000 and var slot ? (place == 1 ? bag.Worn : (int)place, (int)slot) : null;
@@ -40,11 +40,19 @@ sealed partial class Game
                 if (done) await c.Send(stop, Gems.Inserted);
                 break;
             }
-            case Gems.InsertSenior: // place, slot, socket, gem: what these gems do ran on the original server
-                c.Log("Senior gems are not possible yet");
-                if (Where(0) is { } senior) bag.Refuse(senior.Place, senior.Slot);
+            case Runes.Insert: // place, slot, socket, rune: with the level the character has it at
+            {
+                bool done = Where(0) is { } jewel && At(a, 2) is >= 1 and <= 8 and var socket && At(a, 3) is > 0 and <= int.MaxValue and var rune && Runes.Of((int)rune) is { } r
+                    && c.Collected?.Get(r.Collection) is { } own && bag.InsertRune(jewel.Place, jewel.Slot, (int)socket - 1, (int)rune, Math.Min(own.Level, r.Levels.Length));
+                if (!done)
+                {
+                    c.Log("Rune refused");
+                    if (Where(0) is { } back) bag.Refuse(back.Place, back.Slot);
+                }
                 await ItemNews(c, stop);
+                if (done) await c.Send(stop, Gems.Inserted);
                 break;
+            }
             case Forge.Repair: // merchant, shop, 0 or 1 for everything and 2 for one piece, then its place and slot
             {
                 long? kind = At(a, 2);

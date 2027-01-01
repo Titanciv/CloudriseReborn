@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 153; // raise it when the exported files change, then they are created again
+    public const int Version = 154; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -912,6 +912,17 @@ static partial class Content
                     .Select(e => new Gems.Effect(Str(e, "prop"), [.. Enumerable.Range(1, most).Select(n => Num(Sub(e, "numeric"), (long)n))], (int)Num(e, "part_filter"), Int(e, "vocation_filter")))]);
         }
 
+        var runes = new SortedDictionary<int, Runes.Rune>();
+        foreach (var (key, value) in from.Tables["gems"])
+            if (value is Table g && Int(g, "type") is >= Runes.FirstType and var type && Sub(from.Tables["collection"], (long)Int(g, "collection_id")) is { } kept && IsCollectible(kept)
+                && (Sub(g, "pool") ?? []).Values.OfType<Table>().FirstOrDefault(p => Runes.PropertyOf(Str(p, "prop")) != 0) is { } gives
+                && (Sub(g, "hierarchy") ?? []).Where(l => l.Key is long && l.Value is Table).OrderBy(l => (long)l.Key).Select(l => (Table)l.Value!).ToArray() is { Length: > 0 } levels)
+                runes[(int)(long)key] = new(Str(g, "name"), type, Int(g, "collection_id"),
+                    [.. levels.Select(r => new Gems.Rule(Int(r, "player_level_restriction"), Int(r, "equip_level_restriction"), Int(r, "max_level_restriction"), Int(r, "vocation_restriction")))],
+                    [.. levels.Select(r => new Runes.Price(Int(r, "recipe_cost"), [.. (Sub(r, "recipe_materials") ?? []).Values.OfType<Table>().Select(m => new[] { Int(m, "tid"), Int(m, "count") }).Where(m => m[0] > 0 && m[1] > 0)]))],
+                    Runes.PropertyOf(Str(gives, "prop")), [.. Enumerable.Range(1, levels.Length).Select(n => Num(Sub(gives, "numeric"), (long)n))], (int)Num(gives, "part_filter"), Int(gives, "vocation_filter"),
+                    Int(g, "max_active"), Int(from.Tables["prop_passive"], Str(gives, "prop")));
+
         var masks = new Dictionary<string, long[]>();
         long[] Masks(string pool) => masks.TryGetValue(pool, out var known) ? known : masks[pool] = [.. (Sub(Sub(from.Tables["equip_pool"], pool), "groups") ?? []).Values.OfType<Table>().OrderByDescending(g => Int(g, "gweight"))
             .Select(g => (long)Num(g.Values.OfType<Table>().FirstOrDefault(), "magic_prop"))];
@@ -934,8 +945,8 @@ static partial class Content
             int from2 = limits.Keys.Select(k => int.TryParse(k.ToString(), out int l) ? l : -1).Where(l => l >= 0 && l <= level).DefaultIfEmpty(-1).Max();
             if (Int(Sub(Sub(Sub(limits, (long)from2), (long)(tid >> 24)), (long)klass), "gem_max_lv") is > 0 and var most) highest[tid] = most;
         }
-        Program.Log($"{items.Count} gems, {sockets.Count} pieces of equipment with sockets");
-        Write("gems.json", new Gems.File(new(gems), new(items), [.. lists], new(sockets), new(highest)), true);
+        Program.Log($"{items.Count} gems, {runes.Count} runes, {sockets.Count} pieces of equipment with sockets");
+        Write("gems.json", new Gems.File(new(gems), new(items), [.. lists], new(sockets), new(highest), new(runes)), true);
     }
 
     static void WriteAreas(Source from) => Write("areas.json", AreaContent(from.Tables["areas"], from.Tables["submaps"]));
@@ -1246,7 +1257,7 @@ static partial class Content
             int clothes = int.TryParse(Str(effects, "Effect_exterior"), out int e) && wearable.Contains(e) ? e : 0;
             var (portrait, title) = (HonorOf(t, effects, "Effect_portrait", "portraits"), TitleOf(t, i));
             var elixirs = ChargesOf(t, effects);
-            var collected = CollectionOf(t, effects);
+            var collected = RuneOf(t, i) is { Id: > 0 } rune ? rune : CollectionOf(t, effects);
             if (money != 0 || heal != 0 || gives.Length > 0 || mount != 0 || pet != 0 || gear != 0 || clothes != 0 || portrait != 0 || title != 0 || elixirs.Length > 0 || collected.Id != 0)
                 uses[tid] = new(Int(i, "consume_count"), money, heal, gives, mount, pet, gear, Exterior: clothes, Portrait: portrait, Title: title, Elixirs: elixirs.Length > 0 ? elixirs : null,
                     Collection: collected.Id, CollectionLevel: collected.Level, CollectionExperience: collected.Experience);
@@ -1282,7 +1293,7 @@ static partial class Content
         Program.Log($"Equipment boxes matched to sources: {uses.Values.Count(u => u.Pool is not null)}/{boxNames.Count}");
         var (finds, contents) = FieldFinds(t, items.Keys.ToHashSet());
         foreach (var (box, inside) in contents) uses[box] = new(1, 0, 0, [], Any: inside);
-        foreach (var (box, inside) in GemBoxes(t, items.Keys.ToHashSet())) uses[box] = new(1, 0, 0, [], Any: inside);
+        foreach (var (box, (inside, choose)) in GemBoxes(t, items.Keys.ToHashSet())) uses[box] = new(1, 0, 0, [], Any: inside, Choose: choose);
         var most = t["items"].Values.OfType<Table>().Where(i => Int(i, "max_own") > 0 && Int(i, "tid") >> 24 is not (5 or 6 or 7)).ToDictionary(i => Int(i, "tid"), i => Int(i, "max_own"));
         var shared = pauses.Values.SelectMany(p => p.Together).Distinct().Order().ToDictionary(id => id, id => (int)Num(t["public_cd"], (long)id));
         Program.Log($"{pauses.Count} items that rest after their use, {shared.Count} cooldowns they share");
@@ -1333,17 +1344,30 @@ static partial class Content
     /// The boxes with one gem of a list, which their text names: "choose one of" or "one of by chance". The window for the choice is not known, so chance always decides.
     /// Boxes with gems that this version does not have are left out.
     /// </summary>
-    static SortedDictionary<int, int[]> GemBoxes(Dictionary<string, Table> t, HashSet<int> known)
+    static SortedDictionary<int, (int[] Inside, bool Choose)> GemBoxes(Dictionary<string, Table> t, HashSet<int> known)
     {
         static string Plain(string s) => s.StartsWith("L(\"") ? s[3..^2] : s;
         // Two gems of the third level share a name and an effect. The recipes use the one with the higher number.
         var gems = t["items"].Values.OfType<Table>().Where(i => Int(i, "gem_id") > 0 && Int(i, "gem_lv") > 0 && known.Contains(Int(i, "tid")))
             .GroupBy(i => Plain(Str(i, "name"))).ToDictionary(g => g.Key, g => g.Max(i => Int(i, "tid")));
-        var boxes = new SortedDictionary<int, int[]>();
+        // A rune has an item for each level it can begin with. The boxes only say its name.
+        var runes = t["items"].Values.OfType<Table>().Where(i => known.Contains(Int(i, "tid")) && RuneOf(t, i) is { Level: 1 })
+            .GroupBy(i => Plain(Str(i, "name")).Split('·')[0]).ToDictionary(g => g.Key, g => g.Min(i => Int(i, "tid")));
+        var boxes = new SortedDictionary<int, (int[] Inside, bool Choose)>();
+        int withRunes = 0;
         foreach (var i in t["items"].Values.OfType<Table>())
-            if (known.Contains(Int(i, "tid")) && System.Text.RegularExpressions.Regex.Match(Plain(Str(i, "tips_desc")), "从(.+?)(?:任选其一|中获得一颗|随机获得其一)") is { Success: true } text
-                && text.Groups[1].Value.Split('、') is { Length: > 1 } names && names.All(gems.ContainsKey)) boxes[Int(i, "tid")] = [.. names.Select(n => gems[n])];
-        Program.Log($"{boxes.Count} boxes with gems");
+        {
+            if (!known.Contains(Int(i, "tid"))) continue;
+            string tells = Plain(Str(i, "tips_desc"));
+            if (System.Text.RegularExpressions.Regex.Match(tells, "从(.+?)(?:(任选其一)|中获得一颗|随机获得其一)") is { Success: true } text
+                && text.Groups[1].Value.Split('、') is { Length: > 1 } names && names.All(gems.ContainsKey)) boxes[Int(i, "tid")] = ([.. names.Select(n => gems[n])], text.Groups[2].Success);
+            else if (tells.Contains("选择") && tells.Contains("蕴灵") && tells.Split(['：', '、', '\n', '\\', ' ', '▪'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(runes.ContainsKey).Select(n => runes[n]).Distinct().ToArray() is { Length: > 1 } inside)
+            {
+                boxes[Int(i, "tid")] = (inside, true);
+                withRunes++;
+            }
+        }
+        Program.Log($"{boxes.Count - withRunes} boxes with gems, {withRunes} with runes");
         return boxes;
     }
 
@@ -1501,7 +1525,7 @@ static partial class Content
         var effects = Sub(item, "effects");
         return IsScroll(t["items"], t["recipe"], tid) || Sub(item, "enchant") is not null || Int(item, "capacity") > 0
             || Int(item, "klass") == 6 && tid >> 24 == 4 || Fishing.IsBait(tid) || Fishing.IsRod(tid)
-            || PetLook(effects) != 0 || tid == SignIn.Bell || TitleOf(t, item) != 0 || CollectionOf(t, effects).Id != 0
+            || PetLook(effects) != 0 || tid == SignIn.Bell || TitleOf(t, item) != 0 || CollectionOf(t, effects).Id != 0 || RuneOf(t, item).Id != 0 || IsForRunes(t, item)
             || int.TryParse(Str(effects, "Effect_home_recipe"), out int plan) && Sub(t["home_recipe_learn_templates"], (long)plan) is { } lesson && Int(lesson, "learn_type") != 1
             || int.TryParse(Str(effects, "Effect_mount"), out int mount) && Int(Sub(t["collection"], (long)mount), "klass") == Mounts.Kind
             || HonorOf(t, effects, "Effect_portrait", "portraits") != 0 || ChargesOf(t, effects).Length > 0

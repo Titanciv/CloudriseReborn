@@ -18,7 +18,8 @@ sealed partial class Game
             return true;
         }
         _fight.Meal(Pid(c.Selected), meal.Buff);
-        bag.Meal = Cooking.Roll(meal, Random.Shared);
+        double better = 1 + _fight.Bonus(Pid(c.Selected), Runes.BetterFood);
+        bag.Meal = Cooking.Roll(meal, Random.Shared).ToDictionary(p => p.Key, p => p.Value * better);
         await ItemNews(c, stop);
         ShowOutfit(c, bag);
         c.Log($"Ate {tid}: {string.Join(", ", bag.Meal.Select(b => $"{b.Key} {b.Value:0.#}"))}");

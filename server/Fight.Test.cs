@@ -6,6 +6,15 @@ sealed partial class Fight
 
     internal Action<int>? FlightStartedForTest { get; set; }
 
+    /// <summary>Other dice for the programs, set before they start.</summary>
+    internal Random? DiceForTest;
+    /// <summary>The lowest number every time: whatever happens with some chance does.</summary>
+    internal sealed class Lucky : Random { public override long NextInt64(long from, long to) => from; public override double NextDouble() => 0; }
+
+    /// <summary>A share of the time the timers of programs take. Some runes rest for minutes.</summary>
+    internal double TimersForTest = 1;
+    /// <summary>What programs could not do so far.</summary>
+    internal string[] MistakesForTest { get { lock (_lock) return _stage?.Mistakes ?? []; } }
     internal double PropertyForTest(long who, int property) { lock (_lock) return Lua.Number(_stage?.Of(who)?.Property(property)) is { } n ? Lua.Real(n) : 0; }
 
     internal double? ActiveCastTime(long pid) { lock (_lock) return _stage?.Of(pid)?.Using?.Number("cast_time"); }

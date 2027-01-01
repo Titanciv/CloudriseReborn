@@ -113,6 +113,13 @@ sealed partial class Game
                         await ItemNews(c, stop);
                         break;
                     }
+                    if (used is { } box && Items.UseOf(box) is { Choose: true, Any.Length: > 1 } inside)
+                    {
+                        await AskForChoice(c, bag.UidAt((int)place, (int)slot), inside.Any!, stop);
+                        bag.Refuse((int)place, (int)slot);
+                        await ItemNews(c, stop);
+                        break;
+                    }
                     int? heal = bag.UseItem((int)place, (int)slot, WayOf(c));
                     if (heal is not null && portrait != 0) await NewPortrait(c, portrait, stop);
                     if (heal is not null && title != 0) await GiveTitle(c, title, stop); // saved together with the item that is gone
@@ -122,7 +129,7 @@ sealed partial class Game
                     if (heal is not null && charges.Length > 0) await FillElixirs(c, charges, stop); // saved together with the item that is gone
                     worked = heal is not null;
                     if (heal is null) c.Log($"Item {used} has no effect yet");
-                    else if (heal > 0) _fight.Heal(Pid(c.Selected!), heal.Value);
+                    else if (heal > 0) _fight.Heal(Pid(c.Selected!), (int)(heal.Value * (1 + _fight.Bonus(Pid(c.Selected!), Runes.BetterMedicine))));
                 }
                 if (pause is not null && (worked || bag.At((int)place, (int)slot) != before)) // a meal or a recipe is gone or fewer
                     foreach (var m in _cooldowns.Used(Pid(c.Selected!), before!.Value.Tid, pause)) await c.Send(stop, (int)m[0]!, m[1..]);

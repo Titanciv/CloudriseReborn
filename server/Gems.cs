@@ -3,26 +3,31 @@ namespace CloudriseReborn;
 /// <summary>
 /// Sockets and the gems in them. Which piece of equipment has which sockets, what a gem gives and how high it may be come from the client's tables.
 /// The sockets follow from the kind of item alone, so nothing has to be stored for them: also a piece from before has them.
-/// The senior gems of the client (a collection with effects that ran on the original server) are missing: their sockets are shown, but nothing fits.
+/// The large sockets take no gems but runes, see <see cref="CloudriseReborn.Runes"/>.
 /// </summary>
 static class Gems
 {
-    public const int Insert = 239, InsertSenior = 547; // from the client
+    public const int Insert = 239; // from the client
     public const int Inserted = 351;                   // to the client
 
     /// <summary>Amounts by gem level, beginning with 1. Slots and Vocations are bit masks.</summary>
     public sealed record Effect(string Prop, double[] Amounts, int Slots, int Vocations);
     /// <summary>What one level of a gem asks for: the level of the player and of the equipment, and the highest level of the player at which it still works.</summary>
-    public sealed record Rule(int FromLevel, int EquipLevel, int LastLevel, int Vocations);
+    public sealed record Rule(int FromLevel, int EquipLevel, int LastLevel, int Vocations)
+    {
+        public bool Allows(int vocation, int ownLevel, int pieceLevel) => ownLevel >= FromLevel && (LastLevel <= 0 || ownLevel <= LastLevel) && pieceLevel >= EquipLevel && (Vocations & 1 << vocation) != 0;
+    }
     /// <summary>Type is the bit in the mask of a socket.</summary>
     public sealed record Gem(int Type, Rule[] Levels, Effect[] Effects);
 
     /// <summary>
     /// Items: item to gem and level. Sockets: piece of equipment to the number of a list of masks. Most: the highest gem level of a piece, without an entry any level goes in.
     /// </summary>
-    public sealed record File(Dictionary<int, Gem> Gems, Dictionary<int, int[]> Items, long[][] SocketLists, Dictionary<int, int> Sockets, Dictionary<int, int> Most);
+    public sealed record File(Dictionary<int, Gem> Gems, Dictionary<int, int[]> Items, long[][] SocketLists, Dictionary<int, int> Sockets, Dictionary<int, int> Most, Dictionary<int, Runes.Rune>? Runes = null);
 
     static readonly File Data = Content.Load<File>("gems.json");
+    /// <summary>The runes, in the same file because they share the sockets.</summary>
+    public static IReadOnlyDictionary<int, Runes.Rune> Runes { get; } = Data.Runes ?? [];
     /// <summary>Every item that is a gem.</summary>
     public static IReadOnlyCollection<int> All => Data.Items.Keys;
     /// <summary>Every piece of equipment with a socket.</summary>
@@ -52,7 +57,7 @@ static class Gems
                 yield return new(e.Prop, amount, 1, "", "", "", 0, 0);
     }
 
-    /// <summary>The gems as they are stored with a piece: the item in each socket, "67110865,0". Unknown ones become empty sockets.</summary>
-    public static int[] Parse(string text) => [.. text.Split(',').Take(8).Select(x => int.TryParse(x, out int item) && Of(item) is not null ? item : 0)];
+    /// <summary>The gems as they are stored with a piece: the item in each socket, "67110865,0", or a rune as <see cref="CloudriseReborn.Runes.Code"/>. Unknown ones become empty sockets.</summary>
+    public static int[] Parse(string text) => [.. text.Split(',').Take(8).Select(x => int.TryParse(x, out int item) && (Of(item) is not null || CloudriseReborn.Runes.In(item) is not null) ? item : 0)];
     public static string Text(IEnumerable<int> items) => string.Join(",", items).TrimEnd('0', ',') is "" ? "" : string.Join(",", items);
 }

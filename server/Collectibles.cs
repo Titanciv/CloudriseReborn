@@ -122,18 +122,28 @@ static class Collectibles
         }
 
         /// <summary>Whether using such an item would change anything.</summary>
-        public bool Takes(Items.Use use) => Fits(use.Collection) && (Get(use.Collection) is not { } o ? use.CollectionLevel == 0
+        public bool Takes(Items.Use use) => Fits(use.Collection) && (IsRune(use) ? Get(use.Collection) is not { } r || r.Level < use.CollectionLevel || r.Experience < All[use.Collection].Demand[^1]
+            : Get(use.Collection) is not { } o ? use.CollectionLevel == 0
             : use.CollectionLevel > 0 ? use.CollectionLevel == o.Level + 1 && use.CollectionLevel <= All[use.Collection].Demand.Length
             : use.CollectionExperience > 0 && o.Experience < All[use.Collection].Demand[^1]);
+
+        /// <summary>A rune begins with the level of its item. Whoever has it at this level or a higher one already gets experience instead, as the hint of the item says.</summary>
+        static bool IsRune(Items.Use use) => use is { CollectionLevel: > 0, CollectionExperience: > 0 };
+        static Owned At(Entry e, Owned o, int level) => Math.Min(level, e.Demand.Length) is var reached ? o with { Level = reached, Experience = Math.Max(o.Experience, e.Demand[reached - 1]) } : o;
 
         /// <summary>A first item gives the collection, more of them experience, others the next level. True if it is new.</summary>
         public bool Take(Items.Use use)
         {
             using var _ = wallet.Gate.EnterScope(); // another character of the account may do the same
             if (!Takes(use)) return false;
-            if (Add(use.Collection)) return true;
+            if (Add(use.Collection))
+            {
+                if (IsRune(use)) Put(use.Collection, At(All[use.Collection], Get(use.Collection)!.Value, use.CollectionLevel));
+                return true;
+            }
             var (e, o) = (All[use.Collection], Get(use.Collection)!.Value);
-            if (use.CollectionLevel > 0) o = o with { Level = use.CollectionLevel, Experience = Math.Max(o.Experience, e.Demand[use.CollectionLevel - 1]) };
+            if (IsRune(use)) o = o.Level < use.CollectionLevel ? At(e, o, use.CollectionLevel) : o with { Experience = Math.Min(e.Demand[^1], o.Experience + use.CollectionExperience) };
+            else if (use.CollectionLevel > 0) o = o with { Level = use.CollectionLevel, Experience = Math.Max(o.Experience, e.Demand[use.CollectionLevel - 1]) };
             else o = o with { Experience = Math.Min(e.Demand[^1], o.Experience + use.CollectionExperience) };
             Put(use.Collection, e.Grows ? o with { Level = Math.Max(o.Level, e.LevelAt(o.Experience)) } : o);
             return false;

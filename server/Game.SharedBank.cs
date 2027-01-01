@@ -5,6 +5,7 @@ sealed partial class Game
 {
     async Task<bool> SharedBankMessage(Connection c, int msg, object?[] a, CancellationToken stop)
     {
+        if (msg == SharedBank.Chosen && a.FirstOrDefault() is FromBox) return await TakeChoice(c, At(a, 1), stop);
         if (msg == SharedBank.Chosen && a.FirstOrDefault() is "npc") // an answer to somebody who asked: the warehouse keeper or the trader with several shops
         {
             if (!c.InWorld || c.Keeper is not { } keeper || At(a, 1) is not { } answer || !CanTalk(c, n => n.Uid == keeper.Uid)) return true;
