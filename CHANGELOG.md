@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- New: **Portals and gates you can see** The ways into and out of dungeons glow blue, and a wall of light closes the gate of Chou Prison.
+  - `portal_default_bluedoor` of NPC 11546 instead of a figure that shows nothing. The entrance of Yemo City stood there twice, once as the figure of a quest: now it is one that serves both. Export 154.
+  - `Barriers.Across` closes the whole passage of 1003 until both switches are pulled. D97.
+
 - New: **Walk around a boss room to make its wall** Put a point at every corner, and the wall of the fight runs from one to the next.
   - `!wall`, `!wall back|close|measured` and three buttons in the window of the game master, up to 40 corners (`Shape.Corners`), kept in `data/arena-shapes.json`. K95.
 

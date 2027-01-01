@@ -132,7 +132,12 @@ static partial class Quests
                 n => Shops.Sells(map, n.Tid) ? 0 : n.Uid >= Crafting.FirstUid ? 1 : n.Text("prop_base_name") != "" ? 2 : 3, (x, y, z, far) => Floor.Around(map, x, y, z, far),
                 n => n.From is "guide" or "hand" ? 0 : HasService(map, n.Tid) ? 1 : second.Contains(n.Uid) ? int.MaxValue : 1_000_000 - uses[(map, n.Tid)].Count(), n => name.GetValueOrDefault(n.Uid));
         }
-        foreach (var here in Dungeons.Portals.GroupBy(p => p.Map)) Npcs[here.Key] = [.. Npcs.GetValueOrDefault(here.Key, []), .. here.Select(p => p.Npc)];
+        // A quest can ask for the entrance of a dungeon too. It stands there once, as the one that opens, otherwise the click goes to the other.
+        foreach (var here in Dungeons.Portals.GroupBy(p => p.Map))
+        {
+            var doors = here.Where(p => Dungeons.Behind(p.Npc.Uid) > 0).Select(p => p.Npc.Tid).ToHashSet();
+            Npcs[here.Key] = [.. Npcs.GetValueOrDefault(here.Key, []).Where(n => !doors.Contains(n.Tid)), .. here.Select(p => p.Npc)];
+        }
         // Those of the homes come instead of what the quests put there, a click finds them by their own number.
         foreach (var here in HomeRules.Npcs.GroupBy(p => p.Map)) Npcs[here.Key] = [.. Npcs.GetValueOrDefault(here.Key, []).Where(n => here.All(h => h.Npc.Tid != n.Tid)), .. here.Select(p => p.Npc)];
         // Where they stand now. Those of the homes have taken the place of some.

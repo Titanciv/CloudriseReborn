@@ -4,7 +4,7 @@ namespace CloudriseReborn;
 sealed partial class Game
 {
     const string BarrierOpen = "barrier/open";
-    const int PullTime = 2000;
+    const int PullTime = 2000, GateLine = 9_000_001; // behind the numbers of the walls somebody builds
 
     static Barriers.Barrier? ShutOn(Instance copy) => copy.HasSeen(BarrierOpen) ? null : Barriers.Of(copy.Book, copy.Difficulty);
 
@@ -18,13 +18,16 @@ sealed partial class Game
     /// <summary>The bosses behind a gate wait: nobody can hit them over it, and they do not notice anybody.</summary>
     void LockUp(Instance copy)
     {
-        if (ShutOn(copy) is { } b) _fight.Shut(copy.Uid, [.. Dungeons.All[copy.Book].Stops[b.Stop].Bosses.Select(x => x.Tid)], true);
+        if (ShutOn(copy) is not { } b) return;
+        _fight.Shut(copy.Uid, [.. Dungeons.All[copy.Book].Stops[b.Stop].Bosses.Select(x => x.Tid)], true);
+        _fight.Raise(copy.Uid, GateLine, On(copy, b.Across[0]), On(copy, b.Across[1]), true);
     }
 
     void OpenBarrier(Instance copy)
     {
         if (ShutOn(copy) is not { } b || !copy.See(BarrierOpen)) return;
         _fight.Shut(copy.Uid, [.. Dungeons.All[copy.Book].Stops[b.Stop].Bosses.Select(x => x.Tid)], false);
+        _fight.Lower(copy.Uid, GateLine);
         long gate = Barriers.Piece(copy.Book, b, 0).Uid;
         foreach (var o in OnScene(copy.Uid)) if (o.Hide(gate)) o.Post(World.SyncLeave, World.Leave([gate]));
     }

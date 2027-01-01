@@ -106,6 +106,8 @@ static partial class SelfTest
             && d.Value.Where(s => s.Near is null).GroupBy(s => s.Stop).All(g => g.Count() == 1)), $"Dungeons: {Game.Scenes.Values.Sum(s => s.Length)} Zwischensequenzen in {Game.Scenes.Count} Dungeons haben einen Moment");
         Expect(Dungeons.All.Count(d => Way(d.Value.Stops[0].Enter, d.Value.Stops[0].Bosses[0].Place) > 3000) > 10, "Dungeons: man beginnt nicht vor dem Boss");
         Expect(Dungeons.Portals.Select(p => p.Npc.Uid).Distinct().Count() == Dungeons.Portals.Count(), "Dungeons: jedes Portal hat eine eigene Nummer");
+        var twice = Dungeons.Portals.Where(p => Dungeons.Behind(p.Npc.Uid) > 0).Where(p => Quests.On(p.Map).Count(n => n.Tid == p.Npc.Tid) != 1).Select(p => $"{p.Npc.Tid} auf Karte {p.Map}").ToArray();
+        Expect(twice.Length == 0, $"Dungeons: jeder Eingang steht einmal da, der Klick trifft den richtigen{(twice.Length == 0 ? "" : ": " + string.Join(", ", twice))}");
     }
 
     static async Task Exploring(string dir, Accounts accounts, CancellationToken all)

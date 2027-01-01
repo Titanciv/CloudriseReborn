@@ -11,11 +11,12 @@ static class Barriers
     /// <param name="Stop">The bosses behind the gate.</param>
     /// <param name="At">Where the gate stands and where it looks: x, y, z and a direction. Nobody gets closer to the bosses while it is shut.</param>
     /// <param name="Arrive">Where the portal after the bosses before leads, on this side of the gate.</param>
-    public sealed record Barrier(int Stop, int Gate, float[] At, int Switch, float[][] Switches, float[] Arrive);
+    /// <param name="Across">From one side of the way to the other. The gate of the client is only as wide as a door, so a wall of light closes the rest as long as it is shut.</param>
+    public sealed record Barrier(int Stop, int Gate, float[] At, int Switch, float[][] Switches, float[] Arrive, float[][] Across);
 
     static readonly Dictionary<int, Barrier> Known = new()
     {
-        [1003] = new(1, 365, [-11450, 10900, 1030, 0], 364, [[-12700, 14000, 170, 0], [-12200, 8600, 1840, 0]], [-8100, 10700, 825, 180]),
+        [1003] = new(1, 365, [-11450, 10900, 1030, 0], 364, [[-12700, 14000, 170, 0], [-12200, 8600, 1840, 0]], [-8100, 10700, 825, 180], [[-11450, 10000, 1030, 0], [-11450, 11800, 1030, 0]]),
     };
 
     /// <summary>The switch of the client, for dungeons of somebody's own. Null with an export from before.</summary>

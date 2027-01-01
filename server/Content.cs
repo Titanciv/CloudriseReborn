@@ -630,7 +630,8 @@ static partial class Content
     /// </summary>
     static Dungeons.File DungeonContent(Source from)
     {
-        const int Entrance = 89, Passage = 148; // new_npcs: a dungeon's entrance, a portal circle
+        // new_npcs: a dungeon's entrance, a circle and a door. Nobody can see the circle: it has the model of the spots where herbs grow (gear_146), so the door stands there under its name.
+        const int Entrance = 89, Circle = 148, Door = 11546;
         var npcs = from.Tables["new_npcs"];
         var byModel = npcs.Values.OfType<Table>().GroupBy(n => Str(n, "prop_base_model_id")).ToDictionary(g => g.Key, g => Int(g.First(), "ID"));
         Dictionary<string, JsonElement> Template(long tid, string? name = null)
@@ -774,7 +775,7 @@ static partial class Content
         int[] Open(Table q) => [.. Ints(Sub(q, "scene_tid_list")).Where(m => all.TryGetValue(m, out var d) && d.Modes.ContainsKey(Int(q, "scene_lv")))];
         var chances = from.Tables["arena_queue"].Values.OfType<Table>().Where(q => Int(q, "queue_type") == 10 && Open(q).Length > 1).OrderBy(q => Int(q, "id"))
             .Select(q => new Dungeons.Chance(Int(q, "id"), Open(q), Int(q, "scene_lv"), Math.Max(Int(q, "level_limit"), Open(q).Max(m => all[m].Modes[Int(q, "scene_lv")].Level)), Int(q, "max_num"), Int(q, "commit_time")));
-        return new(all, Template(Passage), Template(LeavesMap)) { Guides = [.. guides], Chances = [.. chances] };
+        return new(all, Template(Sub(npcs, (long)Door) is null ? Circle : Door, Str(Sub(npcs, (long)Circle), "prop_base_name")), Template(LeavesMap)) { Guides = [.. guides], Chances = [.. chances] };
     }
 
     /// <summary>A place so far away in a direction, seen from another one, facing it. For short ways on level ground.</summary>
