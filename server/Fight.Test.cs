@@ -6,6 +6,8 @@ sealed partial class Fight
 
     internal Action<int>? FlightStartedForTest { get; set; }
 
+    internal double PropertyForTest(long who, int property) { lock (_lock) return Lua.Number(_stage?.Of(who)?.Property(property)) is { } n ? Lua.Real(n) : 0; }
+
     internal double? ActiveCastTime(long pid) { lock (_lock) return _stage?.Of(pid)?.Using?.Number("cast_time"); }
 
     /// <summary>How long something flies to this place.</summary>
@@ -46,6 +48,8 @@ sealed partial class Fight
 
     /// <summary>What a row says for somebody at the moment, with all that his passives and buffs change.</summary>
     internal double NumberForTest(long who, string kind, int id, string name) { lock (_lock) return Lua.Number(_stage?.Row(who, kind, id)?[name]) is { } n ? Lua.Real(n) : double.NaN; }
+
+    internal double NumberForTest(long who, string kind, int id, string table, string name) { lock (_lock) return Lua.Number((_stage?.Row(who, kind, id)?[table] as Lua.Table)?[name]) is { } n ? Lua.Real(n) : double.NaN; }
 
     /// <summary>How much of his health a player has left.</summary>
     internal double LifeOfTest(long pid) { lock (_lock) return _fallen.ContainsKey(pid) ? 0 : _players.TryGetValue(pid, out var p) ? p.Part : 1; }

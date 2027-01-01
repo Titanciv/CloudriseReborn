@@ -51,7 +51,7 @@ Each u16 combines ID with type shifted left 12 bits. Types 1 false, 2 true, 3–
 | 304, 300, 299 | Max health, health fraction, total shield |
 | 305, 301, 837 | Maximum Qi, Qi, what a cost of 1 of kind 5 is |
 | 768, 769, 770, 785 | KP, KP2, KP3, maximum of all three |
-| 835, 1524 | Haste, 0.1 for 10 percent |
+| 835, 1524 | Haste, 0.1 for 10 percent, and the same as a factor, 1.1 |
 | 244, 1366, 488, 487 | What cooldowns, casts, ticks and the wait for Qi are multiplied with: 1 / (1 + haste). Everybody else learns the casts by message 711 |
 | 788, 791, 792 | Attack in the character window, attack, healing |
 | 803, 806, 807, 313, 314 | Critical hits, what they add, the same for healing, focus, what works against focus |

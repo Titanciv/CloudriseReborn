@@ -429,7 +429,8 @@ sealed partial class Fight
                     case 1481: return 0.01;
                     case 1482: return 1000L;
                     case WaitForSkills or WaitForQi or WaitForBeats or WaitForCasts: return S.F.WaitOf(me.Uid);
-                    case Haste or HasteToo: return S.F.HasteOf(me.Uid);
+                    case Haste: return S.F.HasteOf(me.Uid);
+                    case Hastened: return 1 + S.F.HasteOf(me.Uid);
                     case 1397: return (long)(Using?.Tid ?? 0);
                     default: return me.Person?.Special is { } special && special.TryGetValue(n, out double star) ? star : S.F.StatsOf(me.Uid) is var stats && (stats.Shown(n) ?? stats.Original(n)) is { } shows ? shows : Known.TryGetValue(n, out var changed) ? S.F.Buffs.Sum(me.Uid, changed) : Other(n);
                 }

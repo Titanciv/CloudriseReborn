@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Fixed: **Summoner: marks come as often as they should** Her attacks leave their mark much more often now, and haste helps with it.
+  - Property 1524 is 1 + haste for the programs, not the share as 835. Passive 1050105 multiplies its chance with it: 36 percent without haste, it was the lower limit of 5. Found with the programs of the runes.
+  - `spiel` passed with 1361 checks on the files of a real installation (export 153). The check of the traders for coins knew nothing of the one for arena seals.
+
 - New: **The arena is open** Fight three against three or five against five, climb the ranks and trade your seals for equipment.
   - PVP-003: sign up in the client's own window for fights between players or with `!arena`, alone or as a group. Searches, maps, ranks and prizes from the client (`arena_queue`, `pvprank`, `pvp5v5rank`, `addons/PVPEnter`), practice of a group among itself included. New settings under `arena`.
   - Two halves of a token (33554491 from daily dungeons, 33554492 from the arena) turn into 100 silver by themselves, as their text says.

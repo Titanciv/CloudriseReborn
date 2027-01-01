@@ -564,7 +564,7 @@ static class World
     public static byte[] Haste(long id, double haste, double wait)
     {
         var p = new Props();
-        p.Add(835, haste); p.Add(1524, haste); p.Add(244, wait); p.Add(487, wait); p.Add(488, wait);
+        p.Add(835, haste); p.Add(1524, 1 + haste); p.Add(244, wait); p.Add(487, wait); p.Add(488, wait);
         return Update(id, p);
     }
 

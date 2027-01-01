@@ -68,6 +68,26 @@ static partial class SelfTest
         var perks = new Perks([]);
         Expect(runs && perks.Cooldown(900331) == Combat.CooldownOf(900331), "Tempo: ohne einen Kampf zählt es nicht");
         fight.Learn(pid, perks);
+        Expect(fight.PropertyForTest(pid, 835) is > 0 and var share && Math.Abs(fight.PropertyForTest(pid, 1524) - 1 - share) < 1e-9, "Tempo: die Programme bekommen den Anteil und das Ganze mit einer Eins davor");
+        // The Summoner leaves marks with some chance, and haste makes them more likely, never less
+        if (Library.Open() is { } real)
+        {
+            const int Marks = 1050105;
+            double Chance(double rating)
+            {
+                var own = new Stats(4, 72, [], new Dictionary<string, double> { ["prop_num_add_cd_accelerate_lv"] = rating });
+                var calm = new Fight((_, _, _, _) => { }, (_, _, _) => { }, (_, _) => { }, id => id == pid ? at : null, (_, _, _) => { }, _ => own, _ => purse, (_, _, _) => { }, (_, _, _) => { }, _ => [pid]);
+                calm.UsePrograms(true, real);
+                calm.Know(pid, new("T", 4, 0, 72, 0, new Dictionary<long, int>(), new LuaTable(), new Dictionary<(int, bool), int>()));
+                calm.Learn(pid, new Perks([Marks]));
+                double now = calm.NumberForTest(pid, "passive", Marks, "custom_params", "mark_rate_cur");
+                calm.UsePrograms(false);
+                return now;
+            }
+            double usual = real.Row("passive", Marks)?["custom_params"] is Lua.Table set && Lua.Number(set["add_mark_rate"]) is { } rate ? Lua.Real(rate) : 0;
+            var (calmly, hurried) = (Chance(0), Chance(1200));
+            Expect(usual > 0 && calmly >= usual * 0.99 && hurried > calmly, $"Tempo: die Marken der Beschwörerin kommen mit Tempo öfter ({usual:0.###}: {calmly:0.###} ohne, {hurried:0.###} mit)");
+        }
         double wait = fight.WaitOf(pid);
         Expect(Math.Abs(stats.Haste - 0.5) < 1e-9 && Math.Abs(wait - 2 / 3.0) < 1e-9 && perks.Cooldown(900331) == 2000 && perks.Cooldown(900332) == 3000 && perks.Charge(1033013) is { Time: 6000, Most: 4 },
             $"Tempo: es verkürzt die Abklingzeiten, die danach gehen ({wait}, {perks.Cooldown(900331)}, {perks.Charge(1033013)?.Time})");

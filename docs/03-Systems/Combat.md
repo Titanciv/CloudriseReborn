@@ -3,7 +3,7 @@ id: SYS-COMBAT
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 10e864463d4510060af8c8b33581d4c9659604850e495c562f2d8411ecb45754
+source_digest: 9346d35a5ff1a336743d1ab3d8dfcfb5a7abd8a99528f86dc729fdd2a0f10bd9
 review_interval_days: 30
 sources: [server/Fight.Hearts.cs, server/Fight.Rescue.cs, server/Combat.cs, server/Fight.cs, server/Fight.Enemies.cs, server/Game.Rescue.cs, server/Game.Inspect.cs, server/Game.Fight.cs, server/Resources.cs, server/Might.cs, server/Fight.Might.cs, server/Fight.Counter.cs, server/Fight.Haste.cs, server/Fight.Dress.cs, server/Fight.Beasts.cs, server/Groundwork.cs, server/Buffs.cs, server/Cooldowns.cs, server/Talents.cs, server/Game.Talents.cs, server/Content.Attacks.cs]
 tests: [K03, K04, K05, K08, K09, K15, K17, K18, K55, K63, K64, K65, K66, K68, K69, K70, K71, K72, K75, K76, K77, K78, K81]
@@ -42,7 +42,7 @@ The original gave everybody passives the skill book does not show when the way o
 
 ## Haste
 
-Haste shortens cooldowns, casts, channels, the ticks of lasting effects and the wait for energy to 1 / (1 + haste) of their time (`Fight.WaitOf`). Rows of the client say which ones: `permit_cd_accelerate` for cooldowns, `ignore_cast_acc` for casts, `duration_effect_*_acc` for ticks, `ie_first_acc` and `ie_interval_acc` for channels. It comes from equipment and from buffs. Ticks go by the haste of the moment. Without skill programs nobody is faster. The Bard's Autumn Water (1043102) goes further: her program counts its blows by haste, three at first, one more with passive 1040028, and then one for every three percent, fifteen at most.
+Haste shortens cooldowns, casts, channels, the ticks of lasting effects and the wait for energy to 1 / (1 + haste) of their time (`Fight.WaitOf`). Rows of the client say which ones: `permit_cd_accelerate` for cooldowns, `ignore_cast_acc` for casts, `duration_effect_*_acc` for ticks, `ie_first_acc` and `ie_interval_acc` for channels. It comes from equipment and from buffs. Ticks go by the haste of the moment. Without skill programs nobody is faster. The Bard's Autumn Water (1043102) goes further: her program counts its blows by haste, three at first, one more with passive 1040028, and then one for every three percent, fifteen at most. Programs read it in two ways: property 835 is the share, 1524 the factor 1 + haste. Until 2027-01-01 both were the share, so whatever is multiplied with the second one came too rarely: the Summoner left her marks (passive 1050105) with a chance of 5 percent instead of 36.
 
 ## What a blow takes
 

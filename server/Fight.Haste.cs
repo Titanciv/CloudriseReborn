@@ -5,12 +5,13 @@ namespace CloudriseReborn;
 /// <summary>
 /// Haste. The client multiplies its times with four numbers that only the server knows: cooldowns with 244, casts with 1366, what comes again and again with 488 and the wait for qi with
 /// 487. By the names of the properties the haste is turned into one number (1365), and each of the four can take away more. Nothing in this version gives more, so all of them are the same
-/// here: 1 / (1 + haste), as the programs reckon when they need it themselves (buff/1034139). Without the programs nobody is faster, the times of the tables go by themselves then.
+/// here: 1 / (1 + haste), as the programs reckon when they need it themselves (buff/1034139). Of the two results they ask for, 835 is the share that the window shows and 1524 is 1 with the haste
+/// on top: a rune adds the haste to the speed with "1524 - 1" (passive/1200001), and the Bard's chance for a mark is multiplied with it (passive/1050105). Without the programs nobody is faster, the times of the tables go by themselves then.
 /// </summary>
 sealed partial class Fight
 {
     const long CastsFaster = 711;
-    const int Haste = 835, HasteToo = 1524, WaitForSkills = 244, WaitForQi = 487, WaitForBeats = 488, WaitForCasts = 1366;
+    const int Haste = 835, Hastened = 1524, WaitForSkills = 244, WaitForQi = 487, WaitForBeats = 488, WaitForCasts = 1366;
     /// <summary>What buffs, passives and programs add to it.</summary>
     static readonly string[] Hastes = ["prop_combat_cd_buff1_accelerate", "prop_combat_cd_buff2_accelerate", "prop_combat_cd_buff3_accelerate", "prop_combat_cd_skill_accelerate", "prop_combat_cd_add_accelerate"];
 
@@ -35,7 +36,8 @@ sealed partial class Fight
         stage.Tell(scene, who, times => [CastsFaster, who, wait, now.Item2, .. times]);
         if (now.Item1 == was.Haste) return;
         double before = 1 / Math.Clamp(1 + was.Haste, 0.2, 5);
-        foreach (int n in (int[])[Haste, HasteToo]) stage.Changes(who, n, was.Haste, now.Item1);
+        stage.Changes(who, Haste, was.Haste, now.Item1);
+        stage.Changes(who, Hastened, 1 + was.Haste, 1 + now.Item1);
         foreach (int n in (int[])[WaitForSkills, WaitForQi, WaitForBeats, WaitForCasts]) stage.Changes(who, n, before, wait);
     }
 

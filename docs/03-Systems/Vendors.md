@@ -3,7 +3,7 @@ id: SYS-VENDORS
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 0b6eaa4acfed8f432c49da86efe09bab0ff9df68642c7a7ad22a2b721c4302b3
+source_digest: 231cf0547941bb0d7939d0a23eddd74ebf8a43b8c1fc216c1b2159072494ff82
 review_interval_days: 30
 sources: [server/Shops.cs, server/Game.Shops.cs, server/SelfTest.Coins.cs]
 tests: [B05, B09, B10, B11, B12, W02]
