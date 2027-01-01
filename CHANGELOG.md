@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- New: **Walk around a boss room to make its wall** Put a point at every corner, and the wall of the fight runs from one to the next.
+  - `!wall`, `!wall back|close|measured` and three buttons in the window of the game master, up to 40 corners (`Shape.Corners`), kept in `data/arena-shapes.json`. K95.
+
 - Improved: **People with quests and goods let you choose** You no longer have to finish every quest before somebody shows you his goods.
   - Messages 748 and 411. W76.
 

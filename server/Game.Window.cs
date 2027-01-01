@@ -61,7 +61,7 @@ sealed partial class Game
                     int stop = Array.FindIndex(dungeon.Stops, s => s.Bosses.Contains(b));
                     return new
                     {
-                        tid = b.Tid, stop, opens = OwnPortals.Of(copy.Book, stop)?.Opens is not null, begins = OwnPortals.Of(copy.Book, stop)?.Begins is not null, uid = e?.Npc.Uid ?? 0, size = e?.Npc.Scale ?? 1, times = BossHealth.Of(b.Tid), arena = e is null ? 0 : Math.Round(Arenas.ShapeOf(copy.Book, b.Tid)?.Size / 100 ?? _fight.ArenaOf(e.Npc.Uid)), shape = Arenas.ShapeOf(copy.Book, b.Tid) is { } own ? own.IsBox ? "box" : "round" : "", marks = e is null ? 0 : _marks.GetValueOrDefault(e.Npc.Uid)?.Length ?? 0, name = plan?.Name ?? "", life = e is null ? 0 : Math.Round(Math.Max(0, e.Hp / e.MaxHp), 4), most = e is null ? 0 : Math.Round(e.MaxHp), hidden = e is null && (IsToCome(copy, b) || dungeon.Hidden?.Bosses.Contains(b) == true && !copy.HasSeen("finale-started")),
+                        tid = b.Tid, stop, opens = OwnPortals.Of(copy.Book, stop)?.Opens is not null, begins = OwnPortals.Of(copy.Book, stop)?.Begins is not null, uid = e?.Npc.Uid ?? 0, size = e?.Npc.Scale ?? 1, times = BossHealth.Of(b.Tid), arena = e is null ? 0 : Math.Round(Arenas.ShapeOf(copy.Book, b.Tid)?.Size / 100 ?? _fight.ArenaOf(e.Npc.Uid)), shape = Arenas.ShapeOf(copy.Book, b.Tid) is { } own ? own.IsBox ? "box" : own.Corners is null ? "round" : "walked" : "", marks = e is null ? 0 : _marks.GetValueOrDefault(e.Npc.Uid)?.Length ?? 0, trail = e is null ? 0 : _trails.GetValueOrDefault(e.Npc.Uid)?.Length ?? 0, name = plan?.Name ?? "", life = e is null ? 0 : Math.Round(Math.Max(0, e.Hp / e.MaxHp), 4), most = e is null ? 0 : Math.Round(e.MaxHp), hidden = e is null && (IsToCome(copy, b) || dungeon.Hidden?.Bosses.Contains(b) == true && !copy.HasSeen("finale-started")),
                         phase = e?.Run?.Phase.Name ?? "", phases = plan?.Phases.Select(p => p.Name) ?? [],
                     };
                 }),
@@ -144,9 +144,13 @@ sealed partial class Game
     }
 
     readonly ConcurrentDictionary<long, (double X, double Y)[]> _marks = []; // by the boss: the corners of his place somebody has marked so far
+    readonly ConcurrentDictionary<long, Place[]> _trails = []; // by the boss: the points somebody has walked to so far
+    const int TrailLine = 9_100_000; // the lines of light from point to point, behind the numbers of the walls somebody builds
+    const double PointsApart = 150;
 
     /// <summary>
-    /// Somebody who remembers the place of a fight walks it off and marks where he stands: its middle and then its edge, or both corners of one side and then the side opposite.
+    /// Somebody who remembers the place of a fight walks it off and marks where he stands: its middle and then its edge, both corners of one side and then the side opposite, or any number of
+    /// points along its edge. From each of those to the next one he sees a wall of light at once.
     /// </summary>
     string Mark(Connection me, long uid, string what)
     {
@@ -166,14 +170,32 @@ sealed partial class Game
                 return _marks[uid].Length == 1 ? "First corner. Now the other corner of the same side" : "Both corners. Now anywhere on the side opposite";
             case "across" when _marks.GetValueOrDefault(uid) is [var one, var two]: next = Arenas.Shape.Box(one, two, (x, y)); break;
             case "across": return "Both corners of one side come first";
+            case "point":
+                var points = _trails.GetValueOrDefault(uid) ?? [];
+                if (points.Length > 0 && Flat(points[^1], me.Place) < PointsApart) return "The last point is right here. Walk on along the edge";
+                if (points.Length >= Arenas.Shape.MostCorners) return $"{points.Length} points are enough. Close the wall now";
+                _trails[uid] = points = [.. points, me.Place];
+                if (points.Length > 1) _fight.Raise(me.Place.Scene, TrailLine + points.Length, points[^2], points[^1], false);
+                return points.Length < 3 ? $"Point {points.Length}. Walk along the edge to the next one" : $"Point {points.Length}. Go on to the next one, or close the wall";
+            case "back" when _trails.GetValueOrDefault(uid) is { Length: > 0 } walked:
+                _fight.Lower(me.Place.Scene, TrailLine + walked.Length);
+                if (walked.Length == 1) _trails.TryRemove(uid, out _); else _trails[uid] = walked[..^1];
+                return walked.Length == 1 ? "No point is left" : $"Back to point {walked.Length - 1}";
+            case "back": return "There is no point yet";
+            case "close" when _trails.GetValueOrDefault(uid) is { Length: >= 3 } trail:
+                next = Arenas.Shape.Walked([.. trail.Select(p => (p.X, p.Y))]);
+                if (!next.Holds(boss.Home.X, boss.Home.Y)) return "The boss would stand outside. Walk around the place where he waits";
+                break;
+            case "close": return "Three points at least, along the edge of his place";
             case "square": next = Arenas.Square(map, boss.Home.X, boss.Home.Y, boss.Home.Z, boss.Home.Face, now?.Size ?? Math.Clamp(_fight.ArenaOf(uid), 10, 55) * 100); break;
             case "measured": next = null; break;
             default: return "This cannot be done";
         }
         if (next is { Fits: false }) return "That is too small or too large for the place of a fight";
         _marks.TryRemove(uid, out _);
+        if (_trails.TryRemove(uid, out var gone)) for (int n = 2; n <= gone.Length; n++) _fight.Lower(me.Place.Scene, TrailLine + n);
         Arenas.Set(map, tid, next);
-        Program.Log(FormattableString.Invariant($"Place of boss {tid} ({npc.Text("prop_base_name")}) on map {map}: {(next is null ? "as measured" : next.IsBox ? $"box around {next.X:0} {next.Y:0}, {next.Along / 50:0.#} x {next.Across / 50:0.#} m, turned by {next.Turn:0}" : $"circle around {next.X:0} {next.Y:0}, {next.Far / 100:0.#} m")}"));
+        Program.Log(FormattableString.Invariant($"Place of boss {tid} ({npc.Text("prop_base_name")}) on map {map}: {(next is null ? "as measured" : next.IsBox ? $"box around {next.X:0} {next.Y:0}, {next.Along / 50:0.#} x {next.Across / 50:0.#} m, turned by {next.Turn:0}" : next.Corners is { Length: var count } ? $"{count} points around {next.X:0} {next.Y:0}" : $"circle around {next.X:0} {next.Y:0}, {next.Far / 100:0.#} m")}"));
         return "";
     }
 

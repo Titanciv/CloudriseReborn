@@ -45,6 +45,7 @@ sealed partial class Game
         ("runes", "!runes (level) (player): which runes are at work, or all of them at a level of 1 to 16 with the material to put them in"),
         ("wear", "!wear PERCENT (player): wear out what is worn, to try repairs"),
         ("fly", "!fly (on or off) (player): allow flying without the quest, off takes that back"),
+        ("wall", "!wall (back, close or measured): walk along the edge of a boss room and type !wall at every corner, !wall close then makes the wall of the fight from it. back takes the last point away, measured the whole wall"),
         ("lantern", "!lantern (on, off or a spirit's ID) (player): give the Underworld Lantern without its quest, take that back, or travel to a spirit"),
         ("event", "!event: the Heroic Events that are open here. !event ID: open one and travel there. !event end: end all of this map"),
         ("collection", "!collection ID (player): give a collection, e.g. one a biography asks for. !collection find (ID): travel to the closest hidden thing you lack, or to that of a collection. !collection map: your map shows everything hidden, or only what you have found"),
@@ -377,6 +378,17 @@ sealed partial class Game
                     t.Items!.AddMap(scene, kind - 1);
                     await NewTreasures(t, stop);
                 });
+                break;
+            }
+            case "wall":
+            {
+                string word = w.ElementAtOrDefault(1)?.ToLowerInvariant() ?? "point";
+                if (word is not ("point" or "back" or "close" or "measured")) { await Usage("wall"); break; }
+                // The boss one aims at, otherwise the nearest one
+                var rooms = _fight.On(c.Place.Scene).Where(e => e.Npc.Boss && e.CalledBy == 0).ToArray();
+                if ((rooms.FirstOrDefault(e => e.Npc.Uid == c.Target) ?? rooms.MinBy(e => Math.Pow(e.Home.X - c.Place.X, 2) + Math.Pow(e.Home.Y - c.Place.Y, 2) + 9 * Math.Pow(e.Home.Z - c.Place.Z, 2))) is not { } room || c.Place.Copy is null)
+                    await Say("There is no boss here. Go into a dungeon first");
+                else await Say(Mark(c, room.Npc.Uid, word) is { Length: > 0 } answer ? answer : word == "measured" ? "The wall is as the server has measured the room" : "The wall is closed. It stands as soon as the boss fights, and the server remembers it");
                 break;
             }
             case "lantern":

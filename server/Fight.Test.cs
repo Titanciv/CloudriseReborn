@@ -2,6 +2,7 @@ namespace CloudriseReborn;
 
 sealed partial class Fight
 {
+    internal int LinesForTest(int scene) { lock (_lock) return _lines.GetValueOrDefault(scene)?.Count ?? 0; }
     internal void InterruptForTest(long pid) { lock (_lock) _stage!.Interrupt(pid); }
 
     internal Action<int>? FlightStartedForTest { get; set; }

@@ -178,6 +178,20 @@ static partial class SelfTest
             await Marks("across", middle.X + 700, middle.Y + 1500);
             Arenas.Open(root);
             Expect(early.Contains("come first") && marked == 2 && Arenas.ShapeOf(1001, 9008) is { IsBox: true, Along: 2000, Across: 1500 } && Row(await Look()).GetProperty("shape").GetString() == "box", "Kampfplatz: eckig abgelaufen");
+            // From point to point, whatever outline the room has
+            var bent = Arenas.Shape.Walked([(0, 0), (4000, 0), (4000, 2000), (2000, 2000), (2000, 4000), (0, 4000)]);
+            Expect(bent is { Fits: true, IsBox: false, X: 2000, Y: 2000 } && bent.Holds(1000, 3900) && bent.Holds(3900, 1000) && !bent.Holds(3000, 3000) && !bent.Holds(-10, 100) && bent.Sized(bent.Size * 2) is { Fits: true } twice && twice.Holds(-1900, 5900) && !twice.Holds(3000, 3000 + 1100)
+                && !Arenas.Shape.Walked([(0, 0), (100, 0), (0, 100)]).Fits, "Kampfplatz: jeder Umriss geht, auch um die Ecke");
+            string tooFew = await Marks("close", middle.X, middle.Y);
+            foreach (var (dx, dy) in new[] { (-2000, -2000), (2500, -2000), (2500, 1000), (0, 2600), (-2000, 1500) }) await Marks("point", middle.X + dx, middle.Y + dy);
+            string same = await Marks("point", middle.X - 2000, middle.Y + 1500);
+            await Marks("point", middle.X - 5000, middle.Y);
+            string took = await Marks("back", middle.X, middle.Y);
+            int trail = Row(await Look()).GetProperty("trail").GetInt32(), lines = game.FightForTest.LinesForTest(game.PlaceForTest(first)!.Scene);
+            string closed = await Marks("close", middle.X, middle.Y);
+            Arenas.Open(root);
+            Expect(tooFew.Contains("Three points") && same.Contains("right here") && took.Contains("point 5") && trail == 5 && lines == 4 && closed == "" && Arenas.ShapeOf(1001, 9008) is { Corners.Length: 5 } walk && walk.Holds(middle.X + 2400, middle.Y) && !walk.Holds(middle.X + 2000, middle.Y + 2000)
+                && Row(await Look()) is var closedRow && closedRow.GetProperty("shape").GetString() == "walked" && closedRow.GetProperty("trail").GetInt32() == 0 && game.FightForTest.LinesForTest(game.PlaceForTest(first)!.Scene) == 0, $"Kampfplatz: von Punkt zu Punkt abgelaufen ({trail} Punkte, {lines} Linien)");
             await Want(new { @do = "look", value = 1 });
             string otherLook = Arenas.Look;
             await Want(new { @do = "look", value = -2 });

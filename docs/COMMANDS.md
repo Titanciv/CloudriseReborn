@@ -106,6 +106,7 @@ Parts in parentheses are optional.
 | `!dummy (LEVEL)`, `!dummy off` | Put up a post to practise on. It never falls and tells your damage per second 8 seconds after the last hit. `off` takes away every enemy put on this map by command |
 | `!own`, `!own NAME` | The dungeons somebody has built in the window of the game master, and playing one with the whole group |
 | `!portal`, `!portal begin`, `!portal off` | Inside a dungeon, for the bosses closest to you: the portal after them opens where you stand from now on, the way to them begins here, or both as before. `data/portals.json` keeps it |
+| `!wall`, `!wall back`, `!wall close`, `!wall measured` | Walk along the edge of a boss room and type `!wall` at every corner, `!wall close` makes the wall of that fight from them. `back` takes the last corner away, `measured` goes back to what the server measures. The window of the game master has the same as buttons |
 | `!tryout`, `!tryout off` or `!tryoff` | Try out your class: three posts and a friend with little health appear, your energy fills up by itself and you stay wounded. Press every skill once. `!tryout` again tells what is left, `off` ends it. What each one has done is written to `data/tryout` by itself |
 | `!partner`, `!partner fall`, `!partner off` | A friend to practise healing, shields and driving out on. `fall`: he has to be raised. `off`: he goes |
 | `!phase NUMBER` or `!phase NAME` | Let the boss you fight jump to a phase of its file, for testing |

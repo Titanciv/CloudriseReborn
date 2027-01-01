@@ -104,10 +104,17 @@ sealed partial class Fight
         }
     }
 
-    /// <summary>Where the pieces of a wall stand, which way they face and how much they are enlarged: eight in a circle, or side by side along the four sides of a box.</summary>
+    /// <summary>Where the pieces of a wall stand, which way they face and how much they are enlarged: eight in a circle, or side by side along the four sides of a box or from point to point.</summary>
     static (double X, double Y, double Turn, double Size)[] WallOf(Ring ring)
     {
         var all = new List<(double X, double Y, double Turn, double Size)>();
+        if (ring.Own is { Corners: { } corners })
+        {
+            bool clockwise = Arenas.Shape.Around(corners) < 0;
+            foreach (var (i, from) in corners.Index())
+                if (corners[(i + 1) % corners.Length] is var to) all.AddRange(PiecesOf(new(0, from[0], from[1], 0, 0), new(0, to[0], to[1], 0, 0)).Select(p => clockwise ? p with { Turn = p.Turn + 180 } : p));
+            return [.. all];
+        }
         if (ring.Own is not { IsBox: true } box)
         {
             var (x, y) = ring.Own is { } round ? (round.X, round.Y) : (ring.Home.X, ring.Home.Y);

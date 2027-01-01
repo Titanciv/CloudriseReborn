@@ -7,7 +7,7 @@ namespace CloudriseReborn;
 /// <summary>
 /// How large the place of a boss fight is. Scripts of the original server closed it, nobody has them. Here it reaches from the boss to where the ground around him is narrowest: the edge of
 /// his platform, the door of his hall, the bridge that leads there. Whoever remembers it better sets it in the window of the game master, and data/arenas.json keeps it by the number
-/// of the boss, in metres. Or he walks it off, round or with four corners, see <see cref="Shape"/>.
+/// of the boss, in metres. Or he walks it off, round, with four corners or from point to point, see <see cref="Shape"/>.
 /// </summary>
 static class Arenas
 {
@@ -17,21 +17,43 @@ static class Arenas
     public sealed record Shape(double X, double Y, double Far, double Along = 0, double Across = 0, double Turn = 0)
     {
         const double Smallest = 500, Largest = 9000;
+        public const int MostCorners = 40;
         [JsonIgnore] public bool IsBox => Along > 0 && Across > 0;
+        /// <summary>Any outline: the points somebody has walked to one after the other, each [x, y]. The wall goes from each to the next one, and from the last one back to the first.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double[][]? Corners { get; init; }
         /// <summary>The number people give it: from the middle to the edge, or to the farther side.</summary>
         [JsonIgnore] public double Size => IsBox ? Math.Max(Along, Across) : Far;
         /// <summary>The same shape with another number.</summary>
-        public Shape Sized(double size) => IsBox ? this with { Along = Along * size / Size, Across = Across * size / Size } : this with { Far = size };
+        public Shape Sized(double size) => IsBox ? this with { Along = Along * size / Size, Across = Across * size / Size }
+            : this with { Far = size, Corners = Corners?.Select(p => (double[])[X + (p[0] - X) * size / Far, Y + (p[1] - Y) * size / Far]).ToArray() };
         /// <summary>How far it reaches from its middle.</summary>
         [JsonIgnore] public double Reach => IsBox ? Math.Sqrt(Along * Along + Across * Across) : Far;
-        [JsonIgnore] public bool Fits => double.IsFinite(X + Y + Turn) && (Along != 0 || Across != 0 ? Math.Min(Along, Across) >= Smallest / 2 && Reach <= Largest : Far is >= Smallest and <= Largest);
+        [JsonIgnore] public bool Fits => double.IsFinite(X + Y + Turn) && (Corners is { } all
+            ? all.Length is >= 3 and <= MostCorners && all.All(p => p is [var x, var y] && double.IsFinite(x + y)) && Far <= Largest && Math.Abs(Around(all)) >= Smallest * Smallest : Along != 0 || Across != 0 ? Math.Min(Along, Across) >= Smallest / 2 && Reach <= Largest : Far is >= Smallest and <= Largest);
 
         public bool Holds(double x, double y)
         {
             double dx = x - X, dy = y - Y;
+            if (Corners is { } all)
+            {
+                bool inside = false; // every side somebody crosses on the way out changes it
+                for (int i = 0, k = all.Length - 1; i < all.Length; k = i++)
+                    if (all[i][1] > y != all[k][1] > y && x < (all[k][0] - all[i][0]) * (y - all[i][1]) / (all[k][1] - all[i][1]) + all[i][0]) inside = !inside;
+                return inside;
+            }
             if (!IsBox) return Math.Sqrt(dx * dx + dy * dy) <= Far;
             var (sin, cos) = Math.SinCos(Turn * Math.PI / 180);
             return Math.Abs(dx * cos + dy * sin) <= Along && Math.Abs(dy * cos - dx * sin) <= Across;
+        }
+
+        /// <summary>The ground within an outline, below zero if somebody has walked around it clockwise.</summary>
+        public static double Around(double[][] all) => all.Index().Sum(p => p.Item[0] * all[(p.Index + 1) % all.Length][1] - all[(p.Index + 1) % all.Length][0] * p.Item[1]) / 2;
+
+        /// <summary>From the points somebody has walked to.</summary>
+        public static Shape Walked(IReadOnlyCollection<(double X, double Y)> points)
+        {
+            double x = (points.Min(p => p.X) + points.Max(p => p.X)) / 2, y = (points.Min(p => p.Y) + points.Max(p => p.Y)) / 2;
+            return new(Math.Round(x), Math.Round(y), Math.Ceiling(points.Max(p => Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y))))) { Corners = [.. points.Select(p => (double[])[Math.Round(p.X), Math.Round(p.Y)])] };
         }
 
         /// <summary>From both corners of one side and any spot on the side opposite.</summary>
