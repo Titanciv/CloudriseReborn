@@ -130,6 +130,14 @@ static partial class SelfTest
                 bool dungeon = Dungeons.All.ContainsKey(to.Map);
                 if (dungeon) count.Dungeon++;
                 if (!await Go(Biographies.Beside(to, off == 0 ? 0 : 150))) { fault = $"quest {quest}: map {to.Map} cannot be reached"; break; }
+                // Somebody who sells something too asks first what it shall be
+                async Task<bool> Asked()
+                {
+                    if (!said.Any(m => m is [(long)SharedBank.Choice, string, LuaTable, LuaTable choice, "npc", ..] && choice.Array.OfType<LuaTable>().Any(o => Equals(o["data"], $"quest {quest}")))) return false;
+                    said.Clear();
+                    await Say(SharedBank.Chosen, "npc", $"quest {quest}", null, null);
+                    return true;
+                }
                 bool Moved() => s.Biography != story || s.Round.Contains(quest) || s.Active.GetValueOrDefault(quest, -1) != status || s.Got.GetValueOrDefault(quest) != got;
                 async Task<bool> Speak(int tid, string action) // the window opens and names the quest
                 {
@@ -140,6 +148,7 @@ static partial class SelfTest
                     // The same person may have more to say. The client answers that first and asks again
                     if (!await Until(() => said.Any(m => m is [356L, string a, long id, ..] && a == action && id == quest), async () =>
                     {
+                        if (await Asked()) return;
                         if (said.LastOrDefault(m => m is [356L, ..]) is not [_, "quest_submit", long other, ..]) return;
                         said.Clear();
                         await Say(172, other, 0, 0);
@@ -184,7 +193,7 @@ static partial class SelfTest
                         if (!await Until(Moved, () => { game.FightForTest.Finish(scene, e => goal.Tids.Contains(e.Npc.Tid), pid); return Look(); })) { fault = $"quest {quest}: the defeat does not count"; break; }
                     }
                 }
-                if (!await Until(Moved)) fault = $"quest {quest}: nothing happens at {status}";
+                if (!await Until(Moved, Asked)) fault = $"quest {quest}: nothing happens at {status}";
                 await Look(); // some scenes come now
                 await Sync();
                 if (!s.Active.ContainsKey(quest)) count.Quests++;

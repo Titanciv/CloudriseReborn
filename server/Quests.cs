@@ -500,28 +500,65 @@ static partial class Quests
     }
 
     /// <summary>The player talks to an NPC or uses an object.</summary>
-    public static async Task<bool> Interact(Connection c, State s, long uid, CancellationToken stop, bool activeOnly = false)
+    public static async Task<bool> Interact(Connection c, State s, long uid, CancellationToken stop, bool activeOnly = false, int chosen = 0)
     {
         int map = c.Place.Map;
         if (On(map).FirstOrDefault(n => n.Uid == uid) is not { } npc) return true;
+        var offers = Offers(s, map, npc, activeOnly).ToArray();
+        if (!activeOnly && chosen == 0 && offers.Length > 0 && Shops.WordFor(map, npc.Tid) is { } goods && await AskWhat(c, uid, [.. offers.Select(o => o.Id)], goods, stop)) return true;
+        foreach (var (id, what, goal) in offers)
+        {
+            if (chosen != 0 && id != chosen) continue;
+            var q = All[id];
+            switch (what)
+            {
+                case Offer.Step:
+                    await Reached(c, s, id, goal, stop);
+                    // Often the same NPC also takes the quest
+                    if (s.Active.GetValueOrDefault(id) == Ready && q.SubmitMap == map && q.SubmitNpc == npc.Tid) await Dialog(c, s, "quest_submit", id, q.Submit, npc, stop);
+                    return true;
+                case Offer.Submit: await Dialog(c, s, "quest_submit", id, q.Submit, npc, stop); return true;
+                default: await Dialog(c, s, "quest_accept", id, q.Accept, npc, stop); return true;
+            }
+        }
+        return !activeOnly && chosen == 0 && await Shops.Show(c, uid, stop); // false: nothing for quests or goods here
+    }
+
+    enum Offer { Step, Submit, Accept }
+
+    /// <summary>What somebody has for a player: a step of a quest he is on, one he can hand in, then one he can begin.</summary>
+    static IEnumerable<(int Id, Offer What, int Goal)> Offers(State s, int map, Npc npc, bool activeOnly)
+    {
         foreach (var (id, status) in s.Active)
         {
             var q = All[id];
-            if (status == Accepted)
-                foreach (var (i, g) in q.Goals.Index())
-                    if (!g.Hunt && g.Map == map && g.Tids.Contains(npc.Tid) && !s.Has(id, i))
-                    {
-                        await Reached(c, s, id, i, stop);
-                        // Often the same NPC also takes the quest
-                        if (s.Active.GetValueOrDefault(id) == Ready && q.SubmitMap == map && q.SubmitNpc == npc.Tid) await Dialog(c, s, "quest_submit", id, q.Submit, npc, stop);
-                        return true;
-                    }
-            if (status == Ready && q.SubmitMap == map && q.SubmitNpc == npc.Tid) { await Dialog(c, s, "quest_submit", id, q.Submit, npc, stop); return true; }
+            if (status == Accepted && q.Goals.Index().FirstOrDefault(g => !g.Item.Hunt && g.Item.Map == map && g.Item.Tids.Contains(npc.Tid) && !s.Has(id, g.Index), (-1, null!)) is { Index: >= 0 } step) yield return (id, Offer.Step, step.Index);
+            if (status == Ready && q.SubmitMap == map && q.SubmitNpc == npc.Tid) yield return (id, Offer.Submit, 0);
         }
-        if (activeOnly) return false;
-        foreach (var (id, q) in All)
-            if (q.AcceptNpc == npc.Tid && q.Map == map && s.CanAccept(id)) { await Dialog(c, s, "quest_accept", id, q.Accept, npc, stop); return true; }
-        return await Shops.Show(c, uid, stop); // false: nothing for quests or goods here
+        if (activeOnly) yield break;
+        foreach (var (id, q) in All) if (q.AcceptNpc == npc.Tid && q.Map == map && s.CanAccept(id)) yield return (id, Offer.Accept, 0);
+    }
+
+    /// <summary>
+    /// Somebody who sells something and has quests too asks what it shall be. The window is the client's (modules/dialog, as with the warehouse keeper), which words the original had in it is
+    /// not known. Whoever clicks again without an answer gets the first quest, so that nobody is kept from anything.
+    /// </summary>
+    static async Task<bool> AskWhat(Connection c, long uid, int[] quests, string goods, CancellationToken stop)
+    {
+        if (c.Keeper is { } asked && asked.Uid == uid && Environment.TickCount64 - asked.At < SharedBank.Patience) { c.Keeper = null; return false; }
+        c.Keeper = (uid, Environment.TickCount64);
+        static LuaTable Entry(object text, string data) => new LuaTable().Set("text", text).Set("data", data);
+        await c.Send(stop, SharedBank.Choice, "What can I do for you?", new LuaTable(), new LuaTable([.. quests.Distinct().Select(id => (object?)Entry(new LText(All[id].Name), $"{OfQuest}{id}")), Entry(goods, OfGoods)]), "npc", uid);
+        return true;
+    }
+
+    const string OfQuest = "quest ", OfGoods = "goods";
+
+    /// <summary>The answer to <see cref="AskWhat"/>.</summary>
+    public static async Task Chosen(Connection c, State s, long uid, string answer, CancellationToken stop)
+    {
+        if (answer == OfGoods) await Shops.Show(c, uid, stop);
+        else if (answer.StartsWith(OfQuest, StringComparison.Ordinal) && int.TryParse(answer.AsSpan(OfQuest.Length), out int id) && id > 0) await Interact(c, s, uid, stop, chosen: id);
     }
 
     static Task Dialog(Connection c, State s, string action, int id, string? text, Npc npc, CancellationToken stop) =>

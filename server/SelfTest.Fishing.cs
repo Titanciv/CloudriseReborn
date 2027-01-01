@@ -104,7 +104,7 @@ static partial class SelfTest
             return (p, tcp, pid);
         }
 
-        var (guide, tcpGuide, _) = await Join("Lotsin", true);
+        var (guide, tcpGuide, guidesPid) = await Join("Lotsin", true);
         using var closing = tcpGuide;
         await Arrive(guide);
         var (a, tcp, pid) = await Join("Anglerin", false);
@@ -120,6 +120,21 @@ static partial class SelfTest
         await Fetch();
         await Arrive(a);
         var goods = ((LuaTable)((LuaTable)(await Do(a, 11, npc.Uid)).Said.Single(m => m[0] is 606L)[1]!)["goods"]!).Array.Cast<LuaTable>().ToArray();
+        // He has quests too, for those who are far enough: he asks what it shall be, and nobody has to do his quests first to get a rod
+        int[] his = [.. Quests.All.Where(q => q.Value.Map == 14 && q.Value.AcceptNpc == npc.Tid).Select(q => q.Key)];
+        await Do(guide, 115, 0, "!level 73");
+        if (game.PlayerForTest(guidesPid)?.Quests is { } hers && his.Any(hers.CanAccept))
+        {
+            static LuaTable[] Menu(List<object?[]> said) => said.SingleOrDefault(m => Equals(m[0], (long)SharedBank.Choice)) is [_, string, LuaTable, LuaTable all, "npc", ..] ? [.. all.Array.Cast<LuaTable>()] : [];
+            var menu = Menu((await Do(guide, 11, npc.Uid)).Said);
+            Expect(menu.Length >= 2 && menu[^1]["data"] is "goods" && menu[0]["data"] is string first && first.StartsWith("quest ", StringComparison.Ordinal), $"Fishing: the merchant asks whether it is about a quest or his goods ({menu.Length - 1} quests)");
+            Expect((await Do(guide, SharedBank.Chosen, "npc", "goods", null, null)).Said.Any(m => m[0] is 606L), "Fishing: his goods open at once");
+            var (chosen, quest) = (Menu((await Do(guide, 11, npc.Uid)).Said)[0]["data"], menu[0]["data"]);
+            var asked = (await Do(guide, SharedBank.Chosen, "npc", chosen, null, null)).Said;
+            Expect(Equals(chosen, quest) && asked.Any(m => m is [356L, string, long id, ..] && $"quest {id}" == (string)quest!) && (await Do(guide, SharedBank.Chosen, "npc", "goods", null, null)).Said.All(m => m[0] is not 606L), "Fishing: or the quest, and an answer counts once");
+            await Do(guide, 11, npc.Uid);
+            Expect((await Do(guide, 11, npc.Uid)).Said.Any(m => m is [356L, ..]), "Fishing: whoever clicks again without an answer gets the quest");
+        }
         LuaTable Row(int tid) => goods.Single(g => Equals(g["tid"], (long)tid));
         Expect(Fishing.Baits.All(b => Row(b.Item)["price"] is long and > 0 && Row(b.Item)["currency1_tid"] is null) && Row(Fishing.FirstRod)["price"] is long and > 0 && Equals(Row(Best)["currency1_tid"], (long)Fishing.Coin) && Row(Best)["price"] is 0L, "Fishing: bait and the first rod cost money, better rods fish bones");
         Task<(List<object?[]> Said, List<(int Type, byte[] Frame)> Frames)> Buy(int tid, int count) => Do(a, 29, npc.Uid, Fishing.Shop, Row(tid)["id"], count, -1, new LuaTable());

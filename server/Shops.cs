@@ -101,6 +101,12 @@ static class Shops
 
     public static bool Sells(int map, int tid) => Data.Merchants.GetValueOrDefault(map)?.TryGetValue(tid, out int id) == true && Sells(id);
 
+    /// <summary>What a player says to somebody who has quests as well, null if he sells nothing one could ask for.</summary>
+    public static string? WordFor(int map, int tid) => !Sells(map, tid) ? null : Data.Merchants[map][tid] switch
+    {
+        Bank => "I would like to open my storage", Post => "I would like to see my mail", Guild => "It is about a guild", Smith => "I need the forge", Auction => "I would like to see the auctions", GuildBank => null, _ => "Show me your goods",
+    };
+
     /// <summary>The merchants of a map: NPC, shop.</summary>
     public static IEnumerable<(Quests.Npc Npc, int Shop)> On(int map) =>
         Quests.On(map).Where(n => Sells(map, n.Tid)).Select(n => (n, Data.Merchants[map][n.Tid]));

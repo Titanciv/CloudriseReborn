@@ -274,17 +274,24 @@ static partial class SelfTest
 
         long uid(int tid) => Quests.On(2).First(n => n.Tid == tid).Uid;
         var c = game.PlayerForTest(pid)!;
+        // Whoever sells something too asks first what it shall be
+        async Task<List<object?[]>> Talk(long whom, int quest)
+        {
+            var said = await Do(a, 11, whom);
+            if (said.Any(m => m is [(long)SharedBank.Choice, string, LuaTable, LuaTable all, "npc", ..] && all.Array.OfType<LuaTable>().Any(o => Equals(o["data"], $"quest {quest}")))) said.AddRange(await Do(a, SharedBank.Chosen, "npc", $"quest {quest}", null, null));
+            return said;
+        }
         async Task<List<object?[]>> Play()
         {
             var said = new List<object?[]>();
             foreach (int id in steps)
             {
                 var q = Quests.All[id];
-                if (q.AcceptNpc != 0) { await Say(a, 115, 0, $"!npc {q.AcceptNpc}"); await Arrive(a); said.AddRange(await Do(a, 11, uid(q.AcceptNpc))); said.AddRange(await Do(a, 307, id, uid(q.AcceptNpc))); }
+                if (q.AcceptNpc != 0) { await Say(a, 115, 0, $"!npc {q.AcceptNpc}"); await Arrive(a); said.AddRange(await Talk(uid(q.AcceptNpc), id)); said.AddRange(await Do(a, 307, id, uid(q.AcceptNpc))); }
                 Expect(c.Quests!.Active.ContainsKey(id), $"Biografien: Aufgabe {id} ist angenommen");
                 foreach (var g in q.Goals)
                     if (g.Hunt) { c.Defeated.Enqueue((g.Tids[0], 46, 1)); said.AddRange(await Do(a, 97, new LuaTable().Set("x", c.Place.X).Set("y", c.Place.Y).Set("z", c.Place.Z))); }
-                    else if (g.Tids.Length > 0) { await Say(a, 115, 0, $"!npc {g.Tids[0]}"); await Arrive(a); said.AddRange(await Do(a, 11, uid(g.Tids[0]))); }
+                    else if (g.Tids.Length > 0) { await Say(a, 115, 0, $"!npc {g.Tids[0]}"); await Arrive(a); said.AddRange(await Talk(uid(g.Tids[0]), id)); }
                     else { c.Place = c.Place with { X = g.Place![0], Y = g.Place[1], Z = g.Place[2] }; await Task.Delay(600, all); said.AddRange(await Do(a, 97, new LuaTable().Set("x", c.Place.X).Set("y", c.Place.Y).Set("z", c.Place.Z))); }
                 await Say(a, 115, 0, $"!npc {q.SubmitNpc}");
                 await Arrive(a);

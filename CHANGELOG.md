@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **People with quests and goods let you choose** You no longer have to finish every quest before somebody shows you his goods.
+  - Messages 748 and 411. W76.
+
 - Fixed: **Right click takes what lies around** Hidden things, books, herbs, ores and the head of Shunwang can be taken with the mouse, and the chat names what you found as a link.
   - Property 52 (`prop_npc_right_interactable`). Shunwang: a helper that is carried enters like any other thing, without the plate of an enemy. B54.
 
