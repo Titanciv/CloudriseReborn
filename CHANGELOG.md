@@ -20,6 +20,13 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
   - COL-001: the fuller module of the main project for collections (levels, shared ones, hidden ones in the world) replaces the smaller one of this line. Achievements, biographies and treasure maps of this line count on it.
   - Kept from this line: portraits for each character, the sides of the war, chapters, charm, the merchants' prices for supplies. What only this line keeps in the bag lies below -200 now, so that both can go on adding places.
   - Checked with the real tables of the client where they are at hand. Casting a line, the pieces of the sets and the figures of the events have to be seen in the real client first, see W72, W73 and the tests of the main project.
+- Improved: **Heart Demon dungeon guide** now documents the two finder difficulties.
+
+- Improved: **Combat test notes** now include delays seen under load.
+  Record intermittent lantern and lesson failures during integration.
+
+- Improved: **Combat timing checks** now cover spells that travel after casting.
+  Test instant and interrupted attacks alongside cast and flight times at two distances and two haste values.
 
 - New: **Heroic Events** Public events open in the world on six maps, and everybody who helps with one is rewarded once a day.
   - EXP-004: 58 events of the client table areaquest, messages 108, 308, 10, 621, 513, 346, 453, 699, 194 and 676. Shared counters, joining midway, leaving and returning, a lost connection, expiry. Figures, places, times, chances and rewards are estimates, `events` in server.json. The daily activity of the events can be completed. `!event` for administrators. Map 32 and events without a visible figure are missing. Export 147, no database step, self-test group ereignisse, T14 open. The check of Shunwang's head no longer depends on how far away the head lands.
