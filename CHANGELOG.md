@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **The selection remembers your character** It stands on the one you played last.
+  - First value of 228, kept with the account settings of that character. W76.
+
 - New: **Runes for your jewellery** Choose a rune from a chest, level it up and put it into a large socket: ice spikes, shields, healing petals and 35 more effects.
   - EQP-006: 40 runes from the client (`gems`, `collection`, `prop_passive`), message 547, their effects are the client's own passives. Prices and sources agree with a video of 2021. 748 opens with "item" for a box to choose from.
   - Soulforce Chests from the merchant of the Qin League and from world bosses, Dragon Accessories for putting them in. Gem boxes that let one choose by their text ask as well now. Prices in tokens are our own.

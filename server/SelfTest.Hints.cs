@@ -89,6 +89,20 @@ static partial class SelfTest
         other.WithHints = true;
         await Say(other, 10, await Create(other, "Nachbar"));
         Expect(first.All(Begun((await Arrive(other)).Said).Contains), "Hints: another new character gets all of them");
+
+        // The page with the characters opens with the one that was played last, not with the newest one
+        async Task<object?> Chosen() { await p.Send(World.ClientLeave, []); await Say(p, 292); return (await Get(p, 228))[1]; }
+        await Chosen();
+        long second = await Create(p, "Zweitling");
+        bool stays = Equals(await Chosen(), pid);
+        await Task.Delay(1100, all); // the note counts in seconds
+        await Say(p, 10, second);
+        await Arrive(p);
+        bool moves = Equals(await Chosen(), second);
+        await Task.Delay(1100, all);
+        await Say(p, 10, pid);
+        await Arrive(p);
+        Expect(stays && moves && Equals(await Chosen(), pid), $"Characters: the one played last is chosen ({stays}, {moves})");
         stop.Cancel();
         await serve;
     }

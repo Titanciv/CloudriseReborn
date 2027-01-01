@@ -6,7 +6,7 @@
 |---|---|---|
 | 414 | Server | Connected |
 | 402 → 495 | Client | Server list, group and realm mapping, homeland_groups, own server and account IDs |
-| 292 → 228 | Client | Character list |
+| 292 → 228 | Client | Character list. The first value is the pid the window selects: whoever was played last |
 | 304 → 628 | Client | Create character |
 | 270 | Server | Error i64 instead of 628 when a creation is refused, see below |
 | 166 | Client | Delete character, refresh list instead of 84 |

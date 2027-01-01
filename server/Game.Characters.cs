@@ -59,6 +59,7 @@ sealed partial class Game
                     if (actor is null) { _holders.Remove((long)a[0]!); break; }
                     c.Selected = actor;
                 }
+                Keep(c, LastPlayed, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 await GoTo(c, StartingPlace(actor), stop);
                 break;
             }
@@ -106,9 +107,15 @@ sealed partial class Game
             new LuaTable().Set("times_remain", 0).Set("coins_remain", 0).Set("bind_coins_remain", 0).Set("cards_endtime", 0), Uid);
     }
 
+    /// <summary>When this character has been chosen last, in seconds since 1970. A note of ours among its settings.</summary>
+    const long LastPlayed = 1_000_228;
+
     Task SendActors(Connection c, CancellationToken stop)
     {
         var list = Load(c.Account);
+        // The page opens with the one this account has played last
+        static long Played(LuaTable x) => (x[IStorage.PreferenceKey] as LuaTable)?[LastPlayed] is long at ? at : 0;
+        object? last = list.Count == 0 ? null : list.Any(x => Played(x) > 0) ? list.MaxBy(Played)!["pid"] : list[^1]["pid"];
         var wallet = Wallet.From(_store.LoadAccount(c.Account));
         foreach (var x in list)
         {
@@ -116,7 +123,7 @@ sealed partial class Game
             x.Hash.RemoveAll(kv => IStorage.Parts.Contains(kv.Key));
             outfit.Show(x);
         }
-        return c.Send(stop, 228, list.LastOrDefault()?["pid"], new LuaTable(list.ToArray<object?>()), new LuaTable().Set("billing_gap", new LuaTable()));
+        return c.Send(stop, 228, last, new LuaTable(list.ToArray<object?>()), new LuaTable().Set("billing_gap", new LuaTable()));
     }
 
     /// <summary>What a character wears that is not in the game right now.</summary>
