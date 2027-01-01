@@ -31,6 +31,9 @@ static partial class SelfTest
             Task Say(params object?[] m) => p.Send(0xFF, Pickle.Pack(m));
             async Task<object?[]> Get(long id) { while (true) if (await p.Next() is var f && p.LastType == 0 && Pickle.Unpack(f) is var m && Equals(m[0], id)) return m; }
             var there = new HashSet<long>();
+            var light = new HashSet<string>(); // the pieces of walls the client shows
+            long me = 0;
+            (long X, long Y)? slid = null; // where the client has been told to move its own figure to, without loading anything
             // Everything the server has said so far. Whoever sees a cutscene skips it, whoever is set down elsewhere arrives there.
             async Task<List<object?[]>> Hear()
             {
@@ -42,15 +45,17 @@ static partial class SelfTest
                     if (p.LastType == World.TimeSync) return said;
                     if (p.LastType == World.SyncEnter) there.Add(BinaryPrimitives.ReadInt64LittleEndian(f));
                     if (p.LastType == World.SyncLeave) for (int i = f.Length % 8 == 0 ? 0 : 4; i + 8 <= f.Length; i += 8) there.Remove(BinaryPrimitives.ReadInt64LittleEndian(f.AsSpan(i)));
+                    if (p.LastType == World.MoveToPosition && BinaryPrimitives.ReadInt64LittleEndian(f) == me) slid = (BinaryPrimitives.ReadInt64LittleEndian(f.AsSpan(31)), BinaryPrimitives.ReadInt64LittleEndian(f.AsSpan(39)));
                     if (p.LastType != 0) continue;
                     var m = Pickle.Unpack(f);
                     said.Add(m);
+                    if (m is [469L, ..] && m.OfType<string>().FirstOrDefault(s => s.StartsWith("ownwall", StringComparison.Ordinal)) is { } piece) light.Add(piece);
+                    if (m is [516L, _, string gone]) light.Remove(gone);
                     if (m is [289L, ..]) await Say(303, true);
                 }
             }
             static bool Tells(List<object?[]> said, string text) => said.Any(m => m.OfType<string>().Any(s => s.Contains(text)) || m.OfType<LuaTable>().Any(t => Pickle.Dump(t).Contains(text)));
-            static (double X, double Y)? Lifted(List<object?[]> said) => said.LastOrDefault(m => m is [772L, ..])?.OfType<LuaTable>().LastOrDefault(t => t.Array.Count == 4) is { } at ? (Convert.ToDouble(at.Array[0]), Convert.ToDouble(at.Array[1])) : null;
-            async Task<List<object?[]>> Step(double x, double y, double z) { await Say(97, new LuaTable().Set("x", x).Set("y", y).Set("z", z)); await Task.Delay(60, all); return await Hear(); }
+            async Task<List<object?[]>> Step(double x, double y, double z) { slid = null; await Say(97, new LuaTable().Set("x", x).Set("y", y).Set("z", z)); await Task.Delay(60, all); return await Hear(); }
             async Task<bool> Click(int piece, string answer)
             {
                 await Say(11, pieces[piece].Uid);
@@ -62,6 +67,7 @@ static partial class SelfTest
 
             await Say(304, new LuaTable().Set("prop_base_name", "Pforte").Set("prop_base_vocation", 3).Set("prop_base_skeleton", 1));
             long pid = (long)((LuaTable)(await Get(628))[1]!)["pid"]!;
+            me = pid;
             await Say(10, pid);
             await Arrive();
             await Say(115, 0, "!level 73");
@@ -69,15 +75,19 @@ static partial class SelfTest
             int scene = await Arrive();
             Enemy Boss(int on) => game.FightForTest.On(on).Single(e => e.Npc.Tid == Li);
             Expect(pieces.All(n => there.Contains(n.Uid)) && Boss(scene).Airy, "Tor: es ist zu, mit zwei Schaltern, und der Boss dahinter wartet");
+            for (int i = 0; i < 40 && light.Count == 0; i++) { await Task.Delay(50, all); await Hear(); }
+            Expect(light.Count > 0, $"Tor: eine Wand aus Licht schließt die ganze Breite ({light.Count} Stücke)");
             var held = await Step(-12000, 10900, 1030);
-            Expect(Lifted(held) is { } back && back.X > b.At[0] && Tells(held, "The gate is locked"), "Tor: niemand kommt daran vorbei");
-            Expect(Lifted(await Step(-12000, 10900, 170)) is null && await Click(0, "2 switches open it"), "Tor: ein Stockwerk tiefer schon, und ein Klick sagt, was fehlt");
+            Expect(slid is { } back && back.X > b.At[0] && Tells(held, "The gate is locked") && !held.Any(m => m is [772L, ..]), "Tor: niemand kommt daran vorbei");
+            await Step(-12000, 10900, 170);
+            Expect(slid is null && await Click(0, "2 switches open it"), "Tor: ein Stockwerk tiefer schon, und ein Klick sagt, was fehlt");
             Game.CastScale = 0.05;
             await Step(b.Switches[0][0] + 100, b.Switches[0][1], b.Switches[0][2]);
             Expect(await Click(1, "One more") && Boss(scene).Airy && await Click(1, "already") && await Click(0, "One more switch"), "Tor: ein Schalter reicht nicht");
             await Step(b.Switches[1][0] + 100, b.Switches[1][1], b.Switches[1][2]);
-            Expect(await Click(2, "is open") && !there.Contains(pieces[0].Uid) && there.Contains(pieces[1].Uid) && !Boss(scene).Airy, "Tor: mit dem zweiten geht es auf");
-            Expect(Lifted(await Step(-12000, 10900, 1030)) is null, "Tor: und der Weg ist frei");
+            Expect(await Click(2, "is open") && !there.Contains(pieces[0].Uid) && there.Contains(pieces[1].Uid) && !Boss(scene).Airy && light.Count == 0, "Tor: mit dem zweiten geht es auf, und die Wand ist weg");
+            await Step(-12000, 10900, 1030);
+            Expect(slid is null, "Tor: und der Weg ist frei");
             await Say(115, 0, "!again"); // close to the boss: whoever only looks at a fight has no gate in the way
             int next = await Arrive();
             Expect(next != scene && !Boss(next).Airy && !there.Contains(pieces[0].Uid), "Tor: wer gleich zum Boss geht, findet es offen");

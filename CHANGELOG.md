@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Fixed: **Jumping inside a dungeon ends again** When you are set down somewhere else in a dungeon, the picture of the loading goes away.
+  - In scenes of any type but 0 and 4 the client loads the map again on 772 and waits for its own figure. `LiftTo` is a whole arrival there, or a shove of at most 100 m (`Fight.Slip`) at a gate and in a fight. The next round of the arena waits for whoever has to load.
+  - Found by the owner on 2027-01-01 with the real client. Checks in `schutz`, `dungeons` and `kampfplatz`, D97.
+
 - New: **Portals and gates you can see** The ways into and out of dungeons glow blue, and a wall of light closes the gate of Chou Prison.
   - `portal_default_bluedoor` of NPC 11546 instead of a figure that shows nothing. The entrance of Yemo City stood there twice, once as the figure of a quest: now it is one that serves both. Export 154.
   - `Barriers.Across` closes the whole passage of 1003 until both switches are pulled. D97.

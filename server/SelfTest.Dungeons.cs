@@ -273,7 +273,12 @@ static partial class SelfTest
             playing = Plays(step.Said, "cg_d55_02_male");
         }
         Expect(playing && !Loads((await Do(a, 11, gate)).Said), "Yemo: scene 02 follows the defeat before the chest and passage");
-        var chests = Boxes((await Do(a, 303, true)).Frames);
+        // Inside a dungeon the client loads the map again when it is set down elsewhere, and waits for its own figure
+        Expect(Loads((await Do(a, 303, true)).Said), "Yemo: whoever has seen the film wakes up elsewhere");
+        await a.Send(World.ClientEnter, new byte[21]);
+        var woken = await Until(a);
+        Expect(woken.Frames.Any(f => f == (World.SyncEnter, pidA)) && woken.Frames.Any(f => f == (World.SyncEnterFinish, pidA)), "Yemo: his own figure comes with him, or the loading would never end");
+        var chests = Boxes(woken.Frames);
         var other = await Until(b);
         Expect(chests.Length == 1 && Zones(a, true) && Zones(c, false) && Boxes(other.Frames).Length == 0
             && Plays(other.Said, "cg_d55_02_male") && !(await Until(c)).Frames.Any(f => f.Id == chests[0]), "Yemo: only the player who skipped sees the chest");
@@ -322,7 +327,9 @@ static partial class SelfTest
         Expect(Bar(told, 519) is [_, 0L, 0L, 200L, ..] && Bar(told, 544) is [_, true, 0L, 0L, false], "Kiste: danach schließt sich der Balken als fertig");
         Expect(gone && given && Has() == 1, "Yemo: a double click gives only one personal claim");
         Expect(Bar(told, 170) is [_, LuaTable finds] && finds["solo"] is LuaTable { Array: [LuaTable find, ..] } && find["tid"] is 16789719L && find["num"] is 1L && told.Count(m => m is [170L, ..]) == 1, "Kiste: was darin war, erscheint einmal auf dem Bildschirm");
-        var skipped = (await Do(b, 303, true)).Frames;
+        await Do(b, 303, true);
+        await b.Send(World.ClientEnter, new byte[21]); // he wakes up there too
+        var skipped = (await Until(b)).Frames;
         Expect(Boxes(skipped).SequenceEqual(chests) && skipped.Concat(other.Frames).Any(f => f == (World.SyncEnter, gate)), "Yemo: the second player still gets the chest, and the portal");
         await Stand(b, bed, s => Plays(s, "cg_d55_03_male"));
         await Do(b, 303, true);

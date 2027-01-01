@@ -62,7 +62,7 @@ sealed partial class Game
         if (Math.Abs(c.Place.Z - boss[2]) > 500 || Math.Sqrt(dx * dx + dy * dy) >= Barriers.Reach(b, boss)) return;
         double gx = b.At[0] - boss[0], gy = b.At[1] - boss[1], far = Math.Sqrt(gx * gx + gy * gy);
         double x = b.At[0] + gx / far * 250, y = b.At[1] + gy / far * 250;
-        await LiftTo(c, c.Place with { X = x, Y = y, Z = Floor.At(copy.Map, x, y, b.At[2]), Face = c.Place.Face }, stop);
+        await LiftTo(c, c.Place with { X = x, Y = y, Z = Floor.At(copy.Map, x, y, b.At[2]), Face = c.Place.Face }, stop, quick: true);
         await Tell(c, "The gate is locked. Somewhere there are switches for it", stop);
     }
 

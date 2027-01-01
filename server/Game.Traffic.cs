@@ -41,7 +41,7 @@ sealed partial class Game
         Connection? c;
         lock (_world) c = _online.GetValueOrDefault(pid);
         if (c is null) return;
-        await With(c, CancellationToken.None, () => c.InWorld && c.Place.Scene == to.Scene && _fight.DeathOf(pid) is null ? LiftTo(c, to, CancellationToken.None) : Task.CompletedTask);
+        await With(c, CancellationToken.None, () => c.InWorld && c.Place.Scene == to.Scene && _fight.DeathOf(pid) is null ? LiftTo(c, to, CancellationToken.None, quick: true) : Task.CompletedTask);
     }
 
     static double Flat(Place a, Place b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));

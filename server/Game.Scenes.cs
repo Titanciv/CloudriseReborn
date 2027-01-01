@@ -160,7 +160,7 @@ sealed partial class Game
             if (Scenes.GetValueOrDefault(copy.Book)?.FirstOrDefault(s => s.Name == played.Scene)?.Wakes is { } bed)
                 await LiftTo(c, c.Place with { X = bed[0], Y = bed[1], Z = bed[2], Face = bed[3] }, stop);
             if (copy.Ready.ContainsKey(played.Scene)) ReleaseScene(copy, played.Scene);
-            else PresentChests(c);
+            else if (c.InWorld) PresentChests(c); // whoever is on the way to where he wakes up sees them when he arrives
         }
     }
 }

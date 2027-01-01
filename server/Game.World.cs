@@ -332,10 +332,17 @@ sealed partial class Game
     /// <summary>
     /// Sets the player down elsewhere on its map, without taking its actor away. The client moves it itself. A new actor would leave the
     /// area's music silent until the player reaches an area with other music: the client stops it, but thinks it is still playing.
+    /// That is how it goes in the open world and at home. In a dungeon or an arena the client always loads the map again and then waits for its own actor to come (client/scene_manager,
+    /// the kind of the scene), without it the picture of the loading never goes away. So there it is a whole arrival, or for a few steps during a fight a blow nobody sees.
     /// </summary>
-    async Task LiftTo(Connection c, Place at, CancellationToken stop)
+    async Task LiftTo(Connection c, Place at, CancellationToken stop, bool quick = false)
     {
         c.Lifting = null;
+        if (at.Copy is not null && at.Map != HomeRules.Map)
+        {
+            if (!quick || at.Scene != c.Place.Scene || !_fight.Slip(Pid(c.Selected!), at)) await GoTo(c, at, stop);
+            return;
+        }
         _fight.StopSprint(Pid(c.Selected!));
         c.Place = at;
         c.Watch.Steps.Fill();

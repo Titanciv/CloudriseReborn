@@ -38,6 +38,20 @@ sealed partial class Fight
         else Carry(pid, x, y, z, way / 0.05);
     }
 
+    /// <summary>Somebody is somewhere else in his dungeon at once, without a picture in between. False if that is too far for it.</summary>
+    public bool Slip(long pid, Place to)
+    {
+        lock (_lock)
+        {
+            if (where(pid) is not { } at || at.Scene != to.Scene || _fallen.ContainsKey(pid)) return false;
+            double way = Math.Sqrt((to.X - at.X) * (to.X - at.X) + (to.Y - at.Y) * (to.Y - at.Y) + (to.Z - at.Z) * (to.Z - at.Z));
+            if (way > StepAtMost) return false;
+            Carry(pid, to.X, to.Y, to.Z, Math.Max(100, way) / 0.05, to.Face);
+        }
+        Settle();
+        return true;
+    }
+
     sealed partial class Stage
     {
         public bool Dive(long pid, Place to)

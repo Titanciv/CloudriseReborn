@@ -403,12 +403,29 @@ sealed partial class Game
             }
             case MatchStep.Pause:
                 if (now < m.Until) return;
-                if (deserted || m.Won.Max() >= rules.Rounds || m.Round >= 2 * rules.Rounds + 1) await EndMatch(m, stop); else await BeginRound(m, stop);
+                if (deserted || m.Won.Max() >= rules.Rounds || m.Round >= 2 * rules.Rounds + 1) await EndMatch(m, stop); else await SetBack(m, stop);
                 break;
             case MatchStep.Over:
                 if (now >= m.Until) await Close(m, stop);
                 break;
         }
+    }
+
+    /// <summary>Everybody goes back to where his team begins. Whoever is too far away for a shove loads the map once more, and the next round waits for him.</summary>
+    async Task SetBack(ArenaMatch m, CancellationToken stop)
+    {
+        foreach (var p in m.Players)
+        {
+            if (Player(p.Pid) is not { } c || !IsIn(m, p)) continue;
+            await With(c, stop, async () =>
+            {
+                if (!IsIn(m, p)) return;
+                _fight.Refresh(p.Pid);
+                await LiftTo(c, StartOf(m, p), stop, quick: true);
+                if (!c.InWorld) p.There = false;
+            });
+        }
+        (m.Step, m.Until) = (MatchStep.Gathering, Environment.TickCount64 + ArrivesWithin);
     }
 
     async Task BeginRound(ArenaMatch m, CancellationToken stop)
@@ -425,7 +442,6 @@ sealed partial class Game
                 _fight.Refresh(p.Pid);
                 _fight.Enrol(p.Pid, m.Id, p.Team);
                 _fight.Spare(p.Pid, wait);
-                if (m.Round > 1) await LiftTo(c, StartOf(m, p), stop);
             });
         }
         _fight.RunMatch(m.Id, false); // shows the teams, nobody can hit anybody yet
