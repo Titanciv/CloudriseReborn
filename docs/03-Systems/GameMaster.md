@@ -2,8 +2,8 @@
 id: SYS-GAMEMASTER
 type: system
 implementation: partial
-reviewed_at: 2026-12-31
-source_digest: a5c26b55d113ef6c3cc273083853c6d3cfbe4c8f63bf3b8e740991c495bcd716
+reviewed_at: 2027-01-01
+source_digest: 35749542fb75f969af459e65522bc4f4c9799a3be1b25b39d110c951980fcb63
 review_interval_days: 30
 sources: [server/Game.Master.cs, server/Game.Window.cs, server/Outfits.cs, server/ShopAdmin.cs, server/Travel.cs, server/BuffNames.cs, server/Sizes.cs, server/OwnDungeons.cs, server/Game.Builder.cs, server/Fight.Lines.cs]
 tests: [W51, W57, W71]

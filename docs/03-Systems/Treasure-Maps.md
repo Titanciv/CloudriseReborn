@@ -2,8 +2,8 @@
 id: SYS-TREASURE-MAPS
 type: system
 implementation: partial
-reviewed_at: 2026-12-31
-source_digest: de1a82c5eb3480600a88670988efe9cdfdeaf45bec162ce36d296a5b9d3f5db4
+reviewed_at: 2027-01-01
+source_digest: 6c47a3e678eb5e66d06e42fc8d0cc3b964e21c6c476253e7f12f2f22979df33e
 review_interval_days: 30
 sources: [server/Treasures.cs, server/Game.Treasures.cs, server/Content.Treasures.cs]
 tests: [T11]
@@ -36,6 +36,7 @@ Away from a Dragonstar the compass only switches its pointing on and off (buff 4
 ## From the client
 
 - The 15 maps, how many maps of each place one can carry (5 to 12), 50 altogether, five resets a day.
+- A set of equipment for treasure hunters adds to the compass, see [Set bonuses](Equipment.md#set-bonuses).
 - The twelve levels of the compass with experience, faster survey, smaller square, better finds, more resets and more maps.
 - What the academy pays for 36 fragments, 49 hoards and 163 pictures, and how much reputation. The same table lists 856 things some merchant exchanges. The server pays that wherever they are sold, and they cannot be bought back. A test makes sure no built shop sells one of them.
 - The survey needs a Dragonstar, a reset needs a surveyed map, digging works within three meters.
@@ -51,7 +52,7 @@ Away from a Dragonstar the compass only switches its pointing on and off (buff 4
 ## Not built
 
 - The weekly reward 万宝归藏, the wandering trader 沈幂尚, the mirror (buff 776) and the bonus that lets the compass follow the place.
-- Collections of hoards and pictures. They can only be sold.
+- Pictures as finds of their own. Hoards that belong to a [collection](Collections.md) can be used for it since 2026-12-31, the others can only be sold.
 - Maps from world bosses, spirits and quests, and other goods for the coins of the academy.
 
 `!compass` uses the compass if the window does not offer it, for every player. `!treasure N (player)` gives a map of this place, `!treasure go` leads next to a surveyed one.

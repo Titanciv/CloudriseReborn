@@ -9,7 +9,8 @@ sealed partial class Game
     const int ReviveLeave = 5; // "leave the scene" in addons/RevivePanel
 
     /// <summary>Seconds before a stranger is brought out, only for the self-test. Otherwise the setting counts.</summary>
-    public static int? LeaveAfter;
+    public static int? LeaveAfter { get => OwnLeaveAfter.Now; set => OwnLeaveAfter.Now = value; }
+    static readonly Setting<int?> OwnLeaveAfter = new(null);
 
     readonly Instances _instances = new();
 
@@ -160,16 +161,17 @@ sealed partial class Game
     }
     const int NextAfter = 2500;
 
-    /// <summary>"Enter" in the window of the entrance: dungeon, difficulty, entrance. A fourth value would be companions, there are none yet.</summary>
+    /// <summary>"Enter" in the window of the entrance: dungeon, difficulty, entrance, and the battle companions who come along, see Game.Allies.cs.</summary>
     async Task<bool> EnterDungeonButton(Connection c, object?[] values, CancellationToken stop)
     {
         if (values is not [long map, long difficulty, long door, ..] || map is < 1 or > int.MaxValue || difficulty is < 1 or > 100) return false;
         if (Dungeons.Behind(door) != map || !CanTalk(c, n => n.Uid == door)) { c.Log("Dungeon entrance refused"); return true; }
-        await EnterDungeon(c, (int)map, (int)difficulty, stop);
+        if (Chosen(c, (int)map, (int)difficulty, values.ElementAtOrDefault(3), out var why) is not { } allies) { await Tell(c, why, stop); return true; }
+        await EnterDungeon(c, (int)map, (int)difficulty, stop, allies: allies);
         return true;
     }
 
-    async Task EnterDungeon(Connection c, int map, int difficulty, CancellationToken stop, bool found = false, bool change = false)
+    async Task EnterDungeon(Connection c, int map, int difficulty, CancellationToken stop, bool found = false, bool change = false, Instance? into = null, Allies.Kind[]? allies = null)
     {
         var rules = Config.Now.Dungeons;
         long pid = Pid(c.Selected!);
@@ -179,13 +181,14 @@ sealed partial class Game
         if (!Allowed(c, c.Items!.Level >= mode.Level, "level too low for the dungeon")) { await Tell(c, $"This dungeon needs level {mode.Level - Levels.First + 1}", stop); return; }
         var mates = _teams.Mates(pid);
         int size = Math.Max(1, mates.Count);
-        // A group that has begun may come back in smaller numbers, for example one that the finder put together by the settings.
-        bool begun = _instances.Find(map, OwnerOf(c)) is { } own && own.Difficulty == difficulty;
-        if (rules.FullGroups && !found && !begun && !Allowed(c, size >= mode.Min, "group too small for the dungeon")) { await Tell(c, $"This difficulty needs a group of at least {mode.Min} players", stop); return; }
-
         // Whoever was in the dungeon alone and then founded a group has brought its copy along.
         string owner = OwnerOf(c);
-        var copy = _instances.Find(map, found ? [owner] : [owner, OwnerOf(pid), .. mates.Where(m => m.Selected is not null).Select(m => OwnerOf(Pid(m.Selected!)))]);
+        var copy = into ?? _instances.Find(map, found ? [owner] : [owner, OwnerOf(pid), .. mates.Where(m => m.Selected is not null).Select(m => OwnerOf(Pid(m.Selected!)))]);
+        if (copy is { Closed: true }) { await Tell(c, "The dungeon of your group has ended", stop); return; }
+        // A group that has begun may come back in smaller numbers, for example one that the finder put together by the settings.
+        // Companions are there for those who are too few, and the window of the client has only two places for them.
+        bool begun = copy?.Difficulty == difficulty;
+        if (rules.FullGroups && !found && !begun && allies is not { Length: > 0 } && !Allowed(c, size >= mode.Min, "group too small for the dungeon")) { await Tell(c, $"This difficulty needs a group of at least {mode.Min} players", stop); return; }
         if (copy is not null)
         {
             var there = Inside(copy).Where(o => o != c).ToArray();
@@ -196,14 +199,18 @@ sealed partial class Game
                 CloseCopy(copy);
                 copy = null;
             }
-            else if (there.Length >= mode.Most) { await Tell(c, "This dungeon is full", stop); return; }
+            else if (there.Count(o => Belongs(o, copy)) >= mode.Most) { await Tell(c, "This dungeon is full", stop); return; }
             else copy.Owner = owner;
         }
         copy ??= OpenCopy(owner, map, difficulty);
         if (copy is null) { await Tell(c, "Too many dungeons are open right now, please try again later", stop); return; }
         if (found) copy.Matched = true;
-        await GoTo(c, BackTo(copy), stop);
+        if (allies is { Length: > 0 }) Hire(c, copy, allies);
+        await GoTo(c, EntryOf(copy), stop);
     }
+
+    /// <summary>Where somebody comes in from outside: where one comes back to, but never into the middle of a fight against a boss. Then it is the start.</summary>
+    Place EntryOf(Instance copy) => BackTo(copy) is var at && copy.Site is null && Dungeons.All.ContainsKey(copy.Book) && _fight.IsInBattle(at) ? Dungeons.Arrival(copy.Book, 0) with { Copy = copy } : at;
 
     /// <summary>Where one comes in again: the way behind the bosses that are defeated need not be walked twice.</summary>
     Place BackTo(Instance copy)
@@ -307,6 +314,7 @@ sealed partial class Game
             catch (Exception e) when (e is not OperationCanceledException) { c.Log("Leaving the dungeon: " + e.Message); }
             finally { c.Gate.Release(); }
         }
+        WatchAllies();
         foreach (var gone in _instances.Sweep(used, rules.KeepMinutes * 60_000L))
         {
             Empty(gone.Uid);
@@ -316,6 +324,7 @@ sealed partial class Game
 
     void Empty(int scene)
     {
+        SendAlliesOff(scene);
         _fight.Clear(scene);
         ClearChests(scene);
     }

@@ -100,13 +100,14 @@ sealed partial class Game
     int[] Learn(Connection c)
     {
         var preferences = c.Selected![IStorage.PreferenceKey] as LuaTable;
-        c.Passives = Combat.PassivesOf(c.Items!.Vocation, preferences, GrowthOf(c));
+        c.OfSuites = c.Items!.SuitePassives();
+        c.Passives = [.. Combat.PassivesOf(c.Items.Vocation, preferences, GrowthOf(c)).Union(c.OfSuites)];
         // The passives of the stars only exist here, the client is not told of them.
         var stars = Astral.Gains(c.Items.Vocation, preferences);
         var special = Astral.Specials(stars).ToArray();
         _fight.Know(Pid(c.Selected), new(NameOf(c), c.Items.Vocation, (int)Combat.MasteryOf(preferences), c.Items.Level, c.Selected["prop_base_skeleton"] is null or 1L ? 0 : 1,
             Combat.PicksOf(preferences), Combat.Variants(c.Items.Vocation, preferences, GrowthOf(c)), Combat.LevelsOf(c.Items.Vocation, GrowthOf(c)), special.ToDictionary(s => s.Property, s => s.Value)) { Body = c.Selected["prop_base_skeleton"] is long and >= 1 and <= 3 and var body ? (int)body : 1, Caught = preferences?[SpiritKey] is long and > 0 and <= int.MaxValue and var caught ? (int)caught : 0 });
-        _fight.Learn(Pid(c.Selected), c.Perks = new([.. c.Passives, .. special.SelectMany(s => s.Passives).Distinct()], [.. stars.Select(s => new Combat.Change(s.Key, s.Value, []))]));
+        _fight.Learn(Pid(c.Selected), c.Perks = new([.. c.Passives, .. special.SelectMany(s => s.Passives).Distinct()], [.. stars.Select(s => new Combat.Change(s.Key, s.Value, [])), .. c.Collected?.Has(Collectibles.Pearl) == true ? Collectibles.PearlGives : []]));
         return c.Passives;
     }
 
@@ -122,6 +123,14 @@ sealed partial class Game
         int[] had = c.Passives, has = Learn(c);
         foreach (int id in had.Except(has)) await c.Send(stop, Talents.Remove, Pid(c.Selected!), id);
         return [.. has.Except(had)];
+    }
+
+    /// <summary>After other equipment: some sets bring passives or let a treasure map show more exactly where to dig.</summary>
+    async Task SuiteNews(Connection c, CancellationToken stop)
+    {
+        if (c.Items is not { } bag || c.Selected is null || c.Skills == "") return; // on arrival he hears everything at once
+        if (!bag.SuitePassives().SequenceEqual(c.OfSuites)) await Relearn(c, stop);
+        if (AccuracyOf(bag) != c.Accuracy && bag.Maps().Length > 0) await SendTreasures(c, stop);
     }
 
     /// <summary>A skill from a choice has to be chosen.</summary>

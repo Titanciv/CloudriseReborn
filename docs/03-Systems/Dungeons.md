@@ -2,15 +2,15 @@
 id: SYS-DUNGEONS
 type: system
 implementation: partial
-reviewed_at: 2026-12-31
-source_digest: a1d1cf2f6bba030c5ee2080365a5987f1f58bc55720832d60401854c87b49de0
+reviewed_at: 2027-01-01
+source_digest: 1ec0761da199bcde418d1efc4a65586ec6e45516cd4d11d80e94608a22353f92
 review_interval_days: 30
 sources: [server/Instances.cs, server/Dungeons.cs, server/Game.Dungeons.cs, server/Game.Scenes.cs, server/Story.cs, server/Content.Scenes.cs, server/Progress.cs, server/Game.Progress.cs, server/Ground.Heights.cs, server/Content.Packs.cs, server/Content.Routes.cs, server/Content.Chests.cs]
-tests: [D01, D02, D04, D12, D13, D62, D65]
+tests: [D01, D02, D04, D12, D13, D62, D65, T54]
 ---
 # Dungeons
 
-C4 uses Place.Copy and Scene to isolate parties. Persist the return location so logout, restart or disconnect cannot trap players. Default empty lifetime 10 minutes, membership grace 60 seconds, cap 200. Of 31 dungeons, 30 have entrances. Use !dungeon 1064 D for the last one, see [Entrances](#entrances). An administrator can go straight from one dungeon into another. Packs are absent in 1013–1017 except 1015, 1064, 1033, 1040, 1050 and 1056. In 1009, 1021 and 1057, where the client keeps its ground to itself, three enemies stand at the beginning of each patrol. Check ground near inferred spawns. Companions remain open. Loot resets are independent of copy resets. Reward chests are described in [Loot](Loot.md).
+C4 uses Place.Copy and Scene to isolate parties. Persist the return location so logout, restart or disconnect cannot trap players. Default empty lifetime 10 minutes, membership grace 60 seconds, cap 200. Of 31 dungeons, 30 have entrances. Use !dungeon 1064 D for the last one, see [Entrances](#entrances). An administrator can go straight from one dungeon into another. Packs are absent in 1013–1017 except 1015, 1064, 1033, 1040, 1050 and 1056. In 1009, 1021 and 1057, where the client keeps its ground to itself, three enemies stand at the beginning of each patrol. Check ground near inferred spawns. Figures who fight along are described in [Battle companions](Battle-Companions.md). Loot resets are independent of copy resets. Reward chests are described in [Loot](Loot.md).
 
 ## Entrances
 
@@ -92,8 +92,20 @@ Chou Prison (1003) has a gate (`Barriers`). NPC 364 is the switch and 365 the ir
 
 Where one arrives and where the ways begin comes from the net of ways and the patrols (`Content.Routes`). For 1001 and 1028 the owner stood at the beginning he remembers (`Starts`).
 
+## No trial memories in version 2.1
+
+The Memory Box (记忆之匣, addon TrailNew) let a group fight a single boss again from an item. It was closed in the Western version with 2.0, before the version this server is for, and nothing was found that reopened it. It is therefore not built.
+
+- It came with the [Forbidden Court](https://store.steampowered.com/news/posts/?enddate=1637600000&feed=steam_community_announcements&appids=1418100) (notes of 2021-11-17): groups of 5 to 10, "Dusty Training Memories" from the Book of Mysteries, a higher tier after each success.
+- The [notes of the Firestone Legacy](https://store.steampowered.com/news/posts/?enddate=1646900000&feed=steam_community_announcements&appids=1418100) (2.0, 2022-03-02) say: "The memory box has closed for patch 2.0. It might find its way back in future content updates."
+- The notes on Steam from 2.0.4 to 2.0.14 and from 2.1.2 to 2.1.19 that were found do not mention it. None were found for 2.0.1 to 2.0.3, 2.1.1, 2.1.6, 2.1.15, 2.1.17 and 2.1.18. Those of 2.1 itself were a PDF that no longer loads, so they are unread. A return with 2.1 is unlikely, but not excluded by them.
+- The installed client agrees. Its menu hides the entry when `IsCommonLocale` is true, and that function always returns true. `TrailNew.toc` is one of two addons of 258 marked as not loaded by default. The reward of a week ends at equipment level 120 (`newtrail_monster_level`), while 2.1 goes up to 270.
+- In China it was still played in [May 2022](https://gjol.wangyuan.com/2022/05/26/017921.shtml). The [wiki](https://wiki.biligame.com/gjqtwiki/记忆之匣) of 2021 and the [notes of 2019](https://gjol.wangyuan.com/2019/08/28/012809.shtml) describe that version: memories from sign-ins and hard dungeons, the reward for the owner, a pearl for helpers. That says nothing about the Western one.
+
+Three traces are left in the client and here. Row 71 of its activity guide still shows the Memory Box, and this server reports that guide as finished. NPC 2005 on map 14 offers the quests 5004, 6605 and 5006 about it, which only consist of talks. Two conditions of shops read the highest level reached. None of them leads to a fight.
+
 ## Instance lifecycle
 
-The instance pool also serves housing planets. An existing solo instance can follow its owner into a party. With fullGroups enabled the minimum applies to a fresh direct entry. Finder matches and parties returning to their own started difficulty can enter below that minimum. Check the maximum separately. A stop with a hidden last boss counts as cleared when that one has fallen, see [Bosses](Bosses.md). Reset and difficulty changes require an empty instance and, for parties, the leader. A reset closes the copy. A subsequent entry creates a new one.
+The instance pool also serves housing planets. An existing solo instance can follow its owner into a party. With fullGroups enabled the minimum applies to a fresh direct entry. Finder matches, parties returning to their own started difficulty and members of somebody who has brought a started one along can enter below that minimum. Check the maximum separately, it counts only those who belong there. The last one of a group inherits its instances. Whoever enters while a boss fights at the usual place of return comes in at the start. A stop with a hidden last boss counts as cleared when that one has fallen, see [Bosses](Bosses.md). Reset and difficulty changes require an empty instance and, for parties, the leader. A reset closes the copy. A subsequent entry creates a new one.
 
 [Client checks](../CLIENT-TESTS.md) · [Protocol index](../PROTOCOL.md)

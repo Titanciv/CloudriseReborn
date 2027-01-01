@@ -57,6 +57,8 @@ static partial class Quests
         public bool Dummy { get; init; }
         /// <summary>One the lantern shows, see <see cref="Spirits"/>. The map of the client marks it.</summary>
         public bool Spirit { get; init; }
+        /// <summary>Of an event in the open world, see <see cref="HeroicEvents"/>. Once defeated it does not come back.</summary>
+        public bool Event { get; init; }
         /// <summary>A text the client's scripts read, such as what the compass points at.</summary>
         public string Mark { get; init; } = "";
         /// <summary>How long it stays away after a defeat, 0 for the usual time.</summary>
@@ -126,7 +128,7 @@ static partial class Quests
             var name = several.SelectMany(d => d).ToDictionary(n => n.Uid, n => n.Text("prop_base_name"));
             Npcs[map] = Crowd.Spread(here, Travel.Maps.TryGetValue(map, out var m) && Travel.Stations.TryGetValue(m.Station, out var s) && s.Place.Map == map ? s.Place : null,
                 n => Shops.Sells(map, n.Tid) ? 0 : n.Uid >= Crafting.FirstUid ? 1 : n.Text("prop_base_name") != "" ? 2 : 3, (x, y, z, far) => Floor.Around(map, x, y, z, far),
-                n => n.From is "guide" or "hand" || HasService(map, n.Tid) ? 0 : second.Contains(n.Uid) ? int.MaxValue : 1_000_000 - uses[(map, n.Tid)].Count(), n => name.GetValueOrDefault(n.Uid));
+                n => n.From is "guide" or "hand" ? 0 : HasService(map, n.Tid) ? 1 : second.Contains(n.Uid) ? int.MaxValue : 1_000_000 - uses[(map, n.Tid)].Count(), n => name.GetValueOrDefault(n.Uid));
         }
         foreach (var here in Dungeons.Portals.GroupBy(p => p.Map)) Npcs[here.Key] = [.. Npcs.GetValueOrDefault(here.Key, []), .. here.Select(p => p.Npc)];
         // Those of the homes come instead of what the quests put there, a click finds them by their own number.

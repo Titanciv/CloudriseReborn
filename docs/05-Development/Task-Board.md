@@ -46,22 +46,33 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 2 | 2 | [TUT-001](Tasks/TUT-001.md) · Remember tutorial progress | review | — | T34, W01, W08 |
 | 2 | 3 | [WIN-001](Tasks/WIN-001.md) · Trace the green respawn marker | review | — | K07 |
 | 3 | 1 | [GRP-002](Tasks/GRP-002.md) · Advertise parties and accept applicants | review | — | T35, D05 |
+| 3 | 2 | [DNG-002](Tasks/DNG-002.md) · Bring NPC allies into small dungeon parties | review | [DNG-001](Tasks/DNG-001.md) | T07 |
+| 3 | 2 | [GRP-003](Tasks/GRP-003.md) · Replace missing dungeon players | review | [GRP-001](Tasks/GRP-001.md) | T36, D05, D07 |
 | 4 | 1 | [ACT-001](Tasks/ACT-001.md) · Track daily and weekly activities | review | — | T10 |
 | 4 | 1 | [BNT-001](Tasks/BNT-001.md) · Follow bounties through the client window | review | — | T17, K20 |
 | 4 | 1 | [ECO-001](Tasks/ECO-001.md) · Verify mail settlement and auction trading | review | — | T09, S02, S03 |
 | 4 | 1 | [LNT-001](Tasks/LNT-001.md) · Hunt spirits with the Underworld Lantern | review | — | T53 |
 | 4 | 1 | [REP-001](Tasks/REP-001.md) · Build reputation with the factions | review | — | W15, W14 |
+| 4 | 1 | [TRM-001](Tasks/TRM-001.md) · Challenge bosses through trial memories | review | [GRP-001](Tasks/GRP-001.md) | T54 |
 | 4 | 1 | [WBO-001](Tasks/WBO-001.md) · Locate and track world bosses | review | — | T16, K20 |
 | 4 | 2 | [BNK-001](Tasks/BNK-001.md) · Share storage between characters on one account | review | — | T33, B06 |
 | 4 | 2 | [EQP-002](Tasks/EQP-002.md) · Recover materials by dismantling gear | review | — | T28 |
+| 4 | 2 | [EQP-051](Tasks/EQP-051.md) · Restore the ladder of equipment | review | — | D55, K62, K63, K65, D65, B13 |
 | 4 | 2 | [EXP-001](Tasks/EXP-001.md) · Follow treasure maps and recover buried loot | review | — | T11 |
 | 4 | 2 | [VND-001](Tasks/VND-001.md) · Build the merchants that are still missing | review | — | B09, B11, B12 |
 | 4 | 3 | [ACT-003](Tasks/ACT-003.md) · Collect daily sign-in rewards | review | — | T27 |
 | 4 | 3 | [EQP-005](Tasks/EQP-005.md) · Save and switch equipment sets | review | — | T59 |
 | 5 | 2 | [CMP-001](Tasks/CMP-001.md) · Join a faction and fight in the open world | review | [PVP-001](Tasks/PVP-001.md) | T56, S54 |
 | 6 | 1 | [ACH-001](Tasks/ACH-001.md) · Build achievements | review | — | W14, W68 |
-| 6 | 1 | [COL-001](Tasks/COL-001.md) · Build collections | review | — | W72 |
+| 6 | 1 | [COL-001](Tasks/COL-001.md) · Build collections | review | — | W72, W21 |
+| 6 | 1 | [FSH-001](Tasks/FSH-001.md) · Catch fish through the fishing interaction | review | — | T18 |
+| 6 | 2 | [BIO-001](Tasks/BIO-001.md) · Apply the missing conditions to biographies | review | [REP-001](Tasks/REP-001.md), [COL-001](Tasks/COL-001.md), [ACH-001](Tasks/ACH-001.md), [FRI-001](Tasks/FRI-001.md), [ONL-001](Tasks/ONL-001.md) | W14, W21 |
+| 6 | 2 | [DYE-001](Tasks/DYE-001.md) · Dye clothing with crafted pigments | review | [FSH-001](Tasks/FSH-001.md) | T21 |
+| 6 | 2 | [EXP-002](Tasks/EXP-002.md) · Show exploration progress and area rewards | review | — | T12 |
+| 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | review | — | T14 |
 | 6 | 2 | [FRI-001](Tasks/FRI-001.md) · Build friendship with the masters | review | — | W14, W19 |
+| 6 | 2 | [FSH-002](Tasks/FSH-002.md) · Record catches in the fish book | review | [FSH-001](Tasks/FSH-001.md), [COL-001](Tasks/COL-001.md) | T19 |
+| 6 | 2 | [PET-001](Tasks/PET-001.md) · Feed and develop companions | review | — | T22, W07 |
 | 6 | 2 | [SOC-003](Tasks/SOC-003.md) · Choose portraits and avatars | review | — | T39 |
 | 6 | 2 | [TTL-001](Tasks/TTL-001.md) · Unlock and display titles | review | — | T31 |
 | 6 | 3 | [ONL-001](Tasks/ONL-001.md) · Count the time online | review | — | W14, W18 |
@@ -72,7 +83,9 @@ No tasks.
 
 ## Blocked
 
-No tasks.
+| Phase | Priority | Task | Status | Depends on | Client checks |
+|---|---|---|---|---|---|
+| 6 | 3 | [MNT-001](Tasks/MNT-001.md) · Improve mounts and ride together | blocked | — | T61, K02 |
 
 ## Backlog
 
@@ -81,11 +94,6 @@ No tasks.
 | 2 | 1 | [BAL-001](Tasks/BAL-001.md) · Balance damage, healing and enemy difficulty | backlog | [CMB-003](Tasks/CMB-003.md) | T04, K19, K13, D09 |
 | 2 | 1 | [PRG-001](Tasks/PRG-001.md) · Play from character creation to endgame without admin help | backlog | — | T05, W01, W11, W12, W13 |
 | 2 | 1 | [QST-001](Tasks/QST-001.md) · Verify quest offers on both maps | backlog | — | W02 |
-| 3 | 2 | [DNG-002](Tasks/DNG-002.md) · Bring NPC allies into small dungeon parties | backlog | [DNG-001](Tasks/DNG-001.md) | T07 |
-| 3 | 2 | [GRP-003](Tasks/GRP-003.md) · Replace missing dungeon players | backlog | [GRP-001](Tasks/GRP-001.md) | T36, D05, D07 |
-| 4 | 1 | [TRM-001](Tasks/TRM-001.md) · Challenge bosses through trial memories | backlog | [GRP-001](Tasks/GRP-001.md) | T54 |
-| 4 | 2 | [EQP-051](Tasks/EQP-051.md) · Restore the ladder of equipment | backlog | — | D55, K62, K63, K65, D65 |
-| 4 | 2 | [TWR-001](Tasks/TWR-001.md) · Climb the spirit gate | backlog | [BAL-001](Tasks/BAL-001.md) | T55 |
 | 5 | 1 | [PVP-003](Tasks/PVP-003.md) · Enter arenas and earn currency | backlog | [PVP-001](Tasks/PVP-001.md) | T44 |
 | 5 | 2 | [GLD-001](Tasks/GLD-001.md) · Run guild activities and boss fights | backlog | — | T40, S04, S05 |
 | 5 | 2 | [PVP-002](Tasks/PVP-002.md) · Fight team duels | backlog | [PVP-001](Tasks/PVP-001.md) | T43, S08 |
@@ -95,27 +103,15 @@ No tasks.
 | 5 | 3 | [GRP-004](Tasks/GRP-004.md) · Keep a fixed team | backlog | [GRP-002](Tasks/GRP-002.md) | T57 |
 | 5 | 3 | [PVP-005](Tasks/PVP-005.md) · Track PvP records and weekly awards | backlog | [PVP-003](Tasks/PVP-003.md) | T46 |
 | 5 | 3 | [PVP-006](Tasks/PVP-006.md) · Watch matches | backlog | [PVP-003](Tasks/PVP-003.md) | T58 |
-| 6 | 1 | [FSH-001](Tasks/FSH-001.md) · Catch fish through the fishing interaction | backlog | — | T18 |
-| 6 | 2 | [BIO-001](Tasks/BIO-001.md) · Apply the missing conditions to biographies | backlog | [REP-001](Tasks/REP-001.md), [COL-001](Tasks/COL-001.md), [ACH-001](Tasks/ACH-001.md), [FRI-001](Tasks/FRI-001.md), [ONL-001](Tasks/ONL-001.md) | W14, W21 |
-| 6 | 2 | [DYE-001](Tasks/DYE-001.md) · Dye clothing with crafted pigments | backlog | [FSH-001](Tasks/FSH-001.md) | T21 |
 | 6 | 2 | [EVT-001](Tasks/EVT-001.md) · Race along a flight course | backlog | [MOV-001](Tasks/MOV-001.md) | T47, K02 |
 | 6 | 2 | [EVT-002](Tasks/EVT-002.md) · Complete a parkour course | backlog | — | T48, K01 |
-| 6 | 2 | [EXP-002](Tasks/EXP-002.md) · Show exploration progress and area rewards | backlog | — | T12 |
-| 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | backlog | — | T14 |
-| 6 | 2 | [EXP-005](Tasks/EXP-005.md) · Discover encounters while exploring | backlog | — | T15 |
-| 6 | 2 | [FSH-002](Tasks/FSH-002.md) · Record catches in the fish book | backlog | [FSH-001](Tasks/FSH-001.md), [COL-001](Tasks/COL-001.md) | T19 |
-| 6 | 2 | [PET-001](Tasks/PET-001.md) · Feed and develop companions | backlog | — | T22, W07 |
-| 6 | 2 | [PET-002](Tasks/PET-002.md) · Name companions and use their skills | backlog | [PET-001](Tasks/PET-001.md) | T23, W07 |
 | 6 | 2 | [SOC-001](Tasks/SOC-001.md) · Connect player mentors and apprentices | backlog | — | T37 |
 | 6 | 2 | [SOC-002](Tasks/SOC-002.md) · Customize a visiting card | backlog | — | T38, W09 |
 | 6 | 3 | [ACT-002](Tasks/ACT-002.md) · Show upcoming activities and reset times | backlog | [ACT-001](Tasks/ACT-001.md) | T26 |
 | 6 | 3 | [BOOK-001](Tasks/BOOK-001.md) · Collect and read books | backlog | [COL-001](Tasks/COL-001.md) | T24 |
-| 6 | 3 | [EVT-003](Tasks/EVT-003.md) · Race boats | backlog | — | T49 |
-| 6 | 3 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal games and snowball fights | backlog | — | T50 |
-| 6 | 3 | [EXP-003](Tasks/EXP-003.md) · Send helpers on expeditions | backlog | — | T13 |
+| 6 | 3 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal festivals | backlog | — | T50 |
 | 6 | 3 | [FSH-003](Tasks/FSH-003.md) · Compete in fishing matches | backlog | [FSH-001](Tasks/FSH-001.md) | T20 |
 | 6 | 3 | [MIN-001](Tasks/MIN-001.md) · Identify playable card and leisure games | backlog | — | T25 |
-| 6 | 3 | [MNT-001](Tasks/MNT-001.md) · Improve mounts and ride together | backlog | — | T61, K02 |
 | 6 | 3 | [RANK-001](Tasks/RANK-001.md) · Display rankings | backlog | — | T32 |
 
 ## Operations
@@ -126,3 +122,4 @@ No tasks.
 | 3 | 1 | [OPS-003](Tasks/OPS-003.md) · Report and mute players | review | — | T63, W06 |
 | 3 | 2 | [OPS-002](Tasks/OPS-002.md) · Install and join from other computers | backlog | — | N04, N02, N03 |
 | 3 | 2 | [OPS-005](Tasks/OPS-005.md) · Give servers without the game their data | review | — | N05 |
+| 3 | 2 | [OPS-006](Tasks/OPS-006.md) · Keep the self-test steady on a busy computer | review | — | N04 |

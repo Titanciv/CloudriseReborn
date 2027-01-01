@@ -2,8 +2,8 @@
 id: SYS-SHOP
 type: system
 implementation: partial
-reviewed_at: 2026-12-31
-source_digest: a7286aa84b6468fd3f11b84b545de8ea1e5bb89141b86b6aca56ae3a1169c6d5
+reviewed_at: 2027-01-01
+source_digest: bbbe5c1aa364490c36c3ffaab8503c6b661aa18fdea771384bdddcb794b930e4
 review_interval_days: 30
 sources: [server/Mall.cs, server/Game.Mall.cs, server/Wallet.cs, server/ShopAdmin.cs, server/ShopSettings.cs, server/ShopArt.cs, server/Banners.cs, server/Charm.cs, server/Game.Charm.cs, server/Content.Charm.cs]
 tests: [W03, W04, W05, W73]
@@ -15,5 +15,15 @@ Wallet shares coins, clothing and mounts across an account. Worn outfits and fav
 ## Worth of the wardrobe
 
 The wardrobe adds up what an account has collected (容仪值). Every piece of clothing and every mount has its worth in the tables (`charming_degree`), some belong to a set of the page beside it (`charming_group`), and from a number of pieces on a set gives more. At six sums, from 1000 to 12000, there is a thing to take, once for each character. All numbers are those of the client, the server adds them up (`Charm`), tells them on arrival and with everything new, and hands out the rewards. Whether the original counted clothes the character itself cannot wear is unknown, here they count. The rewards of single sets are left out: the table names one for a fifth step, and no set that is open has five.
+
+## Dyeing
+
+**Not built, because the client of this version has no way to colour clothing** ([DYE-001](../05-Development/Tasks/DYE-001.md), read on 2027-01-01, not seen in any client):
+
+- Among its windows, message names and script names nothing chooses, previews or applies a colour of clothing. The only pigment window [makes pigments](Cooking.md#pigments).
+- The looks of the wardrobe (`exteriors`) name no colour and no dyeable part. Nothing in the client's tables asks for a pigment item.
+- Dyeing in the Chinese original came with the expansion of April 2022 as 天衣织造, free choice of colours on two new outfits of the shop ([announcement](https://ol.gamersky.com/news/202204/1472880.shtml)). It names no pigments and no cost. This client has both outfits (looks 3519 to 3524 among them), but only as ordinary looks in one colour.
+
+No source was found saying that the Western version ever offered dyeing. Searches in English and Chinese on 2027-01-01 found nothing about pigments either.
 
 [Client checks](../CLIENT-TESTS.md) · [Wire reference](../04-Protocol/Shop.md)

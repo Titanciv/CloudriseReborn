@@ -8,8 +8,8 @@ interface IStorage : IDisposable
 {
     /// <summary>Parts of a character that are never sent to the client.</summary>
     const string QuestKey = "server_quests", PlaceKey = "server_place", ItemKey = "server_items", MallKey = "server_mall", MountKey = "server_mounts";
-    const string PreferenceKey = "server_preferences", CraftKey = "server_crafting", OnlineKey = "server_online";
-    static readonly string[] Parts = [QuestKey, PlaceKey, ItemKey, MallKey, MountKey, PreferenceKey, CraftKey, OnlineKey];
+    const string PreferenceKey = "server_preferences", CraftKey = "server_crafting", OnlineKey = "server_online", CollectionKey = "server_collections";
+    static readonly string[] Parts = [QuestKey, PlaceKey, ItemKey, MallKey, MountKey, PreferenceKey, CraftKey, OnlineKey, CollectionKey];
 
     /// <summary>The names of all characters, a name can be there more than once.</summary>
     List<string> Names();
@@ -60,6 +60,8 @@ interface IStorage : IDisposable
     Guild? Guild(long id);
     /// <summary>The guild somebody belongs to, 0 for none.</summary>
     long GuildOf(long pid);
+    /// <summary>Who has the highest claim of this kind from and below the given numbers, and what it is. Only what is written already, see <see cref="Game"/> for the fish book.</summary>
+    (long Pid, long Value, string Name, int Class)? BestClaim(int mode, int source, long from, long below);
     /// <summary>The guilds somebody has applied to.</summary>
     List<long> GuildsAskedBy(long pid);
     /// <summary>What the list of guilds shows, in the order they were founded.</summary>

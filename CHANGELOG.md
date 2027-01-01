@@ -2,6 +2,41 @@
 
 Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
+## 2027-01-01
+
+- Improved: **Both lines of the server in one again** Fishing, set bonuses, companions, public events and explored maps now work together with everything this version already had.
+  - Joined with the main project up to 627ab6b: FSH-001, FSH-002, EQP-051, EXP-002, PET-001, GRP-003, DNG-002, EXP-004, DYE-001 and OPS-006. Export 148, database step 27.
+  - COL-001: the fuller module of the main project for collections (levels, shared ones, hidden ones in the world) replaces the smaller one of this line. Achievements, biographies and treasure maps of this line count on it.
+  - Kept from this line: portraits for each character, the sides of the war, chapters, charm, the merchants' prices for supplies. What only this line keeps in the bag lies below -200 now, so that both can go on adding places.
+  - Checked with the real tables of the client where they are at hand. Casting a line, the pieces of the sets and the figures of the events have to be seen in the real client first, see W72, W73 and the tests of the main project.
+
+- New: **Heroic Events** Public events open in the world on six maps, and everybody who helps with one is rewarded once a day.
+  - EXP-004: 58 events of the client table areaquest, messages 108, 308, 10, 621, 513, 346, 453, 699, 194 and 676. Shared counters, joining midway, leaving and returning, a lost connection, expiry. Figures, places, times, chances and rewards are estimates, `events` in server.json. The daily activity of the events can be completed. `!event` for administrators. Map 32 and events without a visible figure are missing. Export 147, no database step, self-test group ereignisse, T14 open. The check of Shunwang's head no longer depends on how far away the head lands.
+
+- New: **Companions for dungeons** In ten small dungeons you can take up to two figures of the story along, who protect, heal or fight beside you.
+  - DNG-002: fourth value of 467 PlayerEnterDungens, values `player.Fightnpc` by 744. Three figures with eight roles in all from `fightnpc_list`, strength from `fight_npc_prop` up to the level of the dungeon. No loot, progress or place in the group, boss health by players only. New settings `dungeons.companions`, new self-test group helfer. The check of GRP-003 for a chest waits for a dungeon scene that has just begun. Export 146, no database step, self-test only, T07 open.
+
+- New: **Find a replacement in a dungeon** When somebody leaves a group from the group search, its leader can look for a new member, and the last one of a group keeps the dungeon.
+  - GRP-003: 467 ReplenishPlayer, third value of 528, group type 1 for the leader while a place is free. Small dungeons on normal and hard by `arena_queue.is_replenish`. No entry into a running boss fight, no reward for earlier bosses. Invited members are no longer refused as too small a group. New self-test group nachruecken. Export 145, no database step, self-test only, T36 open.
+
+- Fixed: **No pigments from food** The kitchen no longer turns food into pigments, and this version of the game has no way to dye clothing.
+  - DYE-001: pigment rows use treasure-fragment colours, not food categories, and are left out when matching; dishes unchanged. No dyeing window, message or look value in the installed client, the Chinese dyeing of April 2022 is not in it. No export or storage change, self-test only, T21 open.
+
+- Improved: **A clearer plan for what comes next** Systems the original no longer had were taken off the list, and companions for dungeons come next.
+  - TWR-001, EXP-003, EXP-005, EVT-003 and PET-002 closed, MNT-001 blocked, EVT-004, CMP-001 and GLD-002 trimmed. Evidence in docs/01-Project/Version-Scope.md. Documentation only.
+
+- Improved: **Memory Box stays closed** The original had closed the Memory Box before this version of the game, so it is not part of this server.
+  - TRM-001: closed in the Western version with 2.0 by its notes, entry hidden in the menu of the installed client. Notes of 2.1 unread, the PDF no longer loads. Quests 5004, 6605 and 5006 stay for now. Documentation only, T54 open.
+
+- New: **The companion's pearl** Finishing the quest about companions now gives a pearl that brings a little more loot and speed.
+  - PET-001: collection 1796 by quests 1123, 940, 626 and 5567, class 10 by level. Loot chance, sprint and automatic travel 5% each. Skills, feeding and energy were removed in version 2.0.5 and are not built, 189 and 527 are refused without a cost. Energy and looks stay. New self-test group begleiter. No export or database step, self-test only, T22 open.
+
+- Improved: **Steadier checks before each update** The server's own test no longer reports faults that only came from a busy computer.
+  - OPS-006: 64 pool threads kept ready in the self-test (delay at the start 2.4 s before, 43 ms after), `Setting` for values that each group changes for itself, waiting for events instead of fixed times, `Closes` after a logout. Changed checks still fail with the rules broken on purpose. No export or storage change.
+
+- Fixed: **Exploring counts in the right places** Every named area now counts where it really lies, so more maps can be explored completely.
+  - EXP-002: areas are found by layer, the cave of map 15 has a reach, shortened city names are recognized. Biographies 25, 34, 58 and 59 ask for their achievement now. Bound rewards waiting for room stay bound after a new login. Export 144, no database step, self-test only, T12 open.
+
 ## 2026-12-31
 
 - New: **Rewards of the wardrobe.** The wardrobe shows what your clothes and mounts are worth together, and gives you a thing at certain sums.
@@ -55,6 +90,87 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
   - Joined with main up to 804b82d. From main: friendship with the masters, reports and mutes, the acted talks of quest 3605 as a first try.
   - Portraits were built twice. Those of this line stay (`Honors`, unlocked and chosen for each character, seen in the real client on 2026-12-30), `Portraits.cs` of main is left out. From main only: a merchant does not sell a portrait you have, groups and friends are told about a new one. The choice is also written to `character_properties`, where lists of players look for it.
   - Export 135, database steps up to 25. The table `account_portraits` of main stays empty here. Self-test only.
+- New: **Fish book** Your catches and their weights now appear in the fish book, and the fishing equipment set gives its bonuses.
+  - FSH-002: `Game.FishBook.cs`, custom values 744, weekly record by click, set values of EQP-051 (bait kept, second catch, shorter wait through property 887). Weights are estimates. No export or database step. Self-test only, check T19.
+
+- Improved: **A plan for steadier tests** The checks that fail now and then on a busy computer are to be found and corrected together.
+  - OPS-006 is on the task board. Documentation only, no server, export or storage change.
+
+- Fixed: **A steadier check of a full bag** The server's own test of fishing no longer depends on which fish bites.
+  - "Fishing: a full bag costs neither bait nor spot" failed when chance drew the same item twice, which rightly went onto its stack in the full bag. The first one is taken out before. Test only, no server, export or storage change.
+
+- Fixed: **A steadier check of warmth** The server's own test no longer reports a fault when a busy computer looks away for a moment in a boss fight.
+  - "Senses: everybody begins warm" looked every 50 ms for a value that lasts half a second. With all groups starting, it came after 1258 of 1500 allowed ms and up to 1054 ms passed between two looks. The check reads what the clients are told first now. Test only, no server, export or storage change.
+
+- Improved: **Biographies ask for achievements** Some side stories now open only after you have earned the achievement they name.
+  - BIO-001: biographies 47, 53, 77, 85 and 92 check theirs. One that cannot be earned on this server stays waived, worked out from the data. Running and finished biographies stay open. Export 143, no database step, self-test only, W21 open.
+
+- Fixed: **A steadier check of threat** The server's own test no longer reports a fault when a busy computer starts a fight a moment late.
+  - "Bedrohung: die Werte kommen nach" struck twice after fixed waits. With the clock of the fight 2.5 seconds late the old check fails and the new one passes: it waits for the first news before the second blow. Test only, no server, export or storage change.
+
+- New: **Set bonuses** Wearing several pieces of the same equipment set now gives the bonus its description promises.
+  - EQP-051: `Suites`, `suites.json` (66 sets, 1066 pieces, 44 passives), `Bag.OfSuites`, `Game.SuiteNews`. Average item level rounded down, `Bag.Most` respected, special effects as passives up to level 72, gathering and treasure maps included, `CheckHitEvent` for passives. Export 142, no database step. Self-test only, B13 open.
+
+- New: **Fishing** Buy a rod and bait in Cloudrise, cast your line and stop the ring in time to catch fish.
+  - FSH-001: programs of skill 50 and the rods, message 524, own spots with a weekly limit, water from the height data, shop 39. Chances, prices and places are estimates. Export 141, no database step, self-test only, T18 open.
+
+- Fixed: **A steadier check of ground areas** The server's own test no longer reports a fault when a busy computer lets an area strike a moment late.
+  - "A ground area samples its occupants at impact" waited a fixed 350 ms for a hit due after 200 ms. It waits for the hit now, up to two seconds, and then still checks that nobody else was struck. Test only, no server, export or storage change.
+
+- New: **Collections** Books, curios and toys you find or get from quests are kept in the window for collections, and some biographies ask for them.
+  - COL-001: `Collectibles`, `collections.json` (1227 entries), hidden places in `Content.Collectibles.cs`, messages 277, 558, 261 and 53, `Biographies.Allows` checks `LimitCollection`, `!collection`. Export 140, database step 27 (`character_collections`, `account_collections`). Self-test only, W72 open.
+
+- Fixed: **Collected portraits kept** Players who come from the contributor's version keep the portraits and frames they had, now for all characters of their account.
+  - The rest of pull request 7 is compared and joined. Portraits were built twice: main's stay, because unlocks count for the account and restrictions and starter images come from the client tables. What the other line kept under `honors` moves on entering (`Honors.OldPortraits`, `MovePortraits`), also a shown picture that was free there. A slow check of rifts may take 28 seconds. The check of the stolen soul allows the nearest place of the body. SOC-003, self-test only, no export or database change.
+
+- Improved: **Switching equipment sets** Sets of equipment are no longer switched in a fight or while fallen and only take pieces your level allows.
+  - EQP-005: check on message 127 and on set places. The plans of the gear planner stay in the client. Self-test only, T59 open, no export or database step.
+
+- Improved: **Classes, bosses and dungeons** A contributor's work on class skills, boss fights, dungeons and new windows is now part of the server.
+  - Pull request 7 joined. Portraits and the choice for grocers, movement of players and downloads stay as before. Fixed on the way: a player who is being moved can only go about that far, `trustPlayers` counts for nobody in internet mode, a kick from the window of the game master names its reason, quest places far below the fall limit of their map can be stayed at, and a boss without the programs no longer stands still for a minute after a skill that leaves an effect. Export 139, database step 26. Self-test only.
+
+- New: **Firestone Grave of Dreams** Its four bosses now fight in their own way, with darkness, burning lines, stone slabs to break through and firestones that explode.
+  - 2525: 1472, 1473, 1474 and 1475 on 2, 3 and 7. New phases with `quiet`, `wears`, `found` and `gloom`, `rooted`, steps with `alone`, `together`, `ring` and `as`, zones with `pair`, `grows`, `swells`, `first`, `meets`, `bursts`, `wakes`, `feeds` and `calls`. `prop_num_erat_ad` counts as attack now. Times partly from warning files of a player, many guessed. BOS-001, self-test only, check T51. Export 138, no database step.
+
+- Fixed: **Way through the mausoleum** The enemies of the vision can be targeted, the phantom is a fight, and the hall now leads on to the swords.
+  - QST-003, export 137, self-test only, W11 open. Property 23 is sent as false for enemies, `Goal.Hunt` for the phantom 5637, the vision lasts until 2955, `Game.Hall` is the way by the height map, and after 2955 the server takes the player to NPC 5615.
+
+- Fixed: **Standing up at the travel point** After Unstuck or a defeat you stand up alive at the travel point instead of lying there unable to act.
+  - `Fight.Arrived` sends `World.Risen` to the own client, which keeps its figure and its state "dead" from map to map. WIN-001, self-test only, K07 open. No export or storage change.
+
+- Improved: **Closing the list of rewards** A left click on the small square below the list at the left edge closes it, confirmed in the game.
+  - WIN-002 done, W23 client-verified for closing only. Documentation only.
+
+- Improved: **List of rewards** The list at the left edge has settings of its own, right-click the small square below it to choose how far it fades.
+  - WIN-002 records the owner's report. Default of `addons/Acquirement`: half visibility after 10 s. Documentation only, not tried in the client, W23 open.
+
+- New: **Heavenly Gate Labyrinth** Its three bosses and the hidden spider now fight in their own way, with changing elements, a guard that answers blows and a trembling web.
+  - 1022: 12605, 12606 and 12607 on 2, 3 and 7, 12608 on 3 and 7. New `shifts`, `parry`, `afterBlow` and zones with `hatches`, `carries`, `stays`, `crowded` and `worse`. The portal beside the last boss leads to the web of 12608. Times partly from warning files of a player, many guessed. BOS-001, self-test only, check T51. Export 136, no database step.
+
+- New: **Quests talk** Quests now play their short talks after you accept, finish and hand them in, with the voices of the people around you.
+  - New `Quests.Talks.cs`: message 643 for all quests, a queue for each player, property 3 as nickname of the speaker. `Quests.Acted` is gone. QST-004 step 3, self-test only except for quest 3605, no export or database step, W22 open.
+
+- Improved: **Quieter server log** The server no longer fills its log with harmless requests of the game.
+  - Client frames 5 (sync filter), 6 (places of distant actors, every 1.6 s) and 7 (their moves) are checked in `World.IsSightRequest` and accepted without an answer. Self-test only, no export or storage change.
+
+- Fixed: **Blossoming Flowers** The Eternal Army Phantom and two enemies of the vision no longer stand in the water, so the main story goes on.
+  - Places in `Content.InMausoleum` moved to the dry corridor, goals of 2946 and 2947 moved to their enemies. The height data counts water surfaces as floors. QST-003, self-test only, export 135, W11 open. The owner saw the acted talk of quest 3605 in the client (W20).
+
+- Improved: **Biography requirements** Some side stories now ask for reputation, friendship, time played or a visit to a place before they start.
+  - BIO-001 without collections and achievements. Factions 30, 47 and 49 stay waived. Self-test only, W21 open. Export 134, database step 26. One dungeon stroll check failed once in a complete run.
+
+- New: **First acted talk** One side quest in the open world now plays its short talk after you accept it and when you reach its goal.
+  - Message 643 for quest 3605 only, as a try. `Quest.Acts` from `quest_dialog`, `Quests.Acted`. QST-004 step 3, self-test only, W20 open. Export 133, no database step.
+
+- New: **Friendship with story characters** Quests, biographies and gifts build friendships and unlock pictures in the Book of Aeons.
+  - FRI-001, export 132, no database step. Self-test only. Check gift limits, points and pictures in W19.
+
+- New: **Report and mute players** You can report a player from the menu of a name, and administrators can read the reports and mute somebody for a time.
+  - New `Moderation.cs` and `Game.Moderation.cs`, commands `!reports`, `!mute` and `!unmute`, 467 `complaint.lua`, error -3797719970702283149. Reports go after 90 days and stay out of the log. `IStorage.OwnerOf` also knows a character that is not written yet. OPS-003, self-test only, check T63. Database step 25, no export change.
+
+- New: **Portraits and frames** Unlock portraits and frames from vouchers and choose how your character appears to other players.
+  - SOC-003. Account-wide unlocks and per-character choices. Export 131, database step 24. Server self-test only, real-client check T39 remains open.
+
 - New: **Shouts for your skills.** In the skill window you can write lines your character says by itself, for a skill, when it falls or when somebody joins your group.
   - K93, `addons/TeamShout`. The client still has the programs of the original server for it (450223 to 450226, 450234, 450235, 450241, 450242), they run here with what they asked for: text, names, list of skills (`Shouts`, `Fight.Shouts.cs`, `Game.Shouts.cs`, `Content.Shouts.cs`).
   - Six moments no program waits for come from the server: logging in and out, joining a group or a guild, and others doing so. `Teams.Grew`, `Guilds.Grew`. Lines carry `[teamshout]`, so everybody can hide them in the settings of the chat.
@@ -237,6 +353,7 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 - New: **Portraits and frames** Unlock portraits and frames from vouchers and choose how your character appears to other players.
   - SOC-003. Account-wide unlocks and per-character choices. Export 131, database step 24. Server self-test only, real-client check T39 remains open.
+  - No export or storage change. Self-test only.
 
 - New: **Character online time** Each character now keeps its time spent online.
   - Counts after entering the world, including map loads. Earlier time is unavailable; biography conditions remain for BIO-001. Saved apart from the quests, so a second sign-in cannot touch quest progress. Self-test only, database step 23, W18 open.

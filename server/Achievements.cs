@@ -69,8 +69,15 @@ static class Achievements
     /// <param name="Gifts">Things and how many.</param>
     /// <param name="Spot">Not the whole map, only around here.</param>
     /// <param name="Shown">The client lists it. All others are parts.</param>
-    public sealed record Deed(string[] Keys, int Total, int Points, int Classes, int[] Parts, bool Whole, int Title, int[][] Gifts, float[]? Spot, bool Shown)
+    /// <param name="Room">The same for a cave without a known middle: left, top, width and height of its picture. Top is the largest y.</param>
+    public sealed record Deed(string[] Keys, int Total, int Points, int Classes, int[] Parts, bool Whole, int Title, int[][] Gifts, float[]? Spot, bool Shown, float[]? Room = null)
     {
+        /// <summary>Whether somebody there is in the named part of the map. Without one all of the map counts.</summary>
+        public bool IsAt(double x, double y) => Spot is { } at ? Math.Pow(at[0] - x, 2) + Math.Pow(at[1] - y, 2) < Near * Near
+            : Room is not [var left, var top, var width, var height] || x >= left && x <= left + width && y <= top && y >= top - height;
+        /// <summary>Whether the server knows ground there.</summary>
+        public bool HasGround(int map) => Spot is { } at ? Floor.HasNear(map, at[0], at[1], Near) : Room is not [var left, var top, var width, var height] || Floor.HasWithin(map, left, top - height, left + width, top);
+
         public bool IsFor(int vocation) => (Classes >> vocation & 1) != 0;
     }
 
@@ -88,7 +95,7 @@ static class Achievements
     }
 
     /// <summary>The bosses of a sentence, as the dungeons of the server know them.</summary>
-    static IEnumerable<string> Resolved(string key)
+    public static IEnumerable<string> Resolved(string key)
     {
         if (!key.StartsWith("fight ", StringComparison.Ordinal)) return [key];
         var words = key.Split(' ', 4);
@@ -109,6 +116,50 @@ static class Achievements
     /// <summary>Which achievements wait for this. For tests and for asking whether a call is worth it.</summary>
     public static IReadOnlyList<int> For(string key) => Book.Waiting.GetValueOrDefault(key) ?? [];
 
+    // ---- whether it can be earned here ----
+
+    /// <summary>
+    /// Whether this class can get this one on this server, as far as the data tells: something here has to count for it, often enough. What no check below knows about does not count,
+    /// so whoever asks for an achievement never waits for one that cannot come. quest: whether a quest can be handed in by somebody who does not have this achievement yet.
+    /// </summary>
+    public static bool CanEarn(int id, int vocation, Func<int, bool> quest) => All.TryGetValue(id, out var d) && Most(id, vocation, quest) >= d.Total;
+
+    /// <summary>How far this one can get.</summary>
+    static long Most(int id, int vocation, Func<int, bool> quest)
+    {
+        if (!All.TryGetValue(id, out var d) || !d.IsFor(vocation)) return 0;
+        long own = d.Keys.SelectMany(Resolved).Select(k => MostOf(k, d, vocation, quest)).DefaultIfEmpty().Max();
+        long parts = d.Whole ? d.Parts.Count(p => CanEarn(p, vocation, quest))
+            : d.Parts.Aggregate(0L, (sum, p) => Most(p, vocation, quest) is var more && more > long.MaxValue - sum ? long.MaxValue : sum + more);
+        return Math.Max(own, parts);
+    }
+
+    /// <summary>How far one of its keys can bring it: 0 if nothing here calls it, without end for what is counted again and again.</summary>
+    static long MostOf(string key, Deed d, int vocation, Func<int, bool> quest)
+    {
+        var words = key.Split(' ');
+        int Number(int i) => int.Parse(words[i]);
+        static long Once(bool can) => can ? 1 : 0;
+        static long Ever(bool can) => can ? long.MaxValue : 0;
+        static bool Enterable(int map) => Travel.Maps.TryGetValue(map, out var m) && m.Station != 0 || Dungeons.All.TryGetValue(map, out var dungeon) && dungeon.Door is not null;
+        static bool Fought(int map, int mode) => Enterable(map) && Dungeons.All.TryGetValue(map, out var dungeon) && dungeon.Modes.TryGetValue(mode, out var m) && m.Level <= Levels.Last;
+        return words[0] switch
+        {
+            Level => Levels.Last - Levels.First,
+            // Two players are enough for these, and the calendar brings its lucky day by chance
+            WorldChannel or Friend or Fortune => 1,
+            DuelWon => long.MaxValue,
+            Bounties => Ever(WorldBosses.Bounties.Any(b => b.Kind < 2 && Enterable(b.Map))),
+            "bounty" => Ever(WorldBosses.Bounties.Any(b => b.Kind == Number(1) && Enterable(b.Map))),
+            "quest" => Once(Quests.All.TryGetValue(Number(1), out var q) && (q.Vocations & 1 << vocation) != 0 && quest(Number(1))),
+            "enemy" => Ever(Quests.Enemies.Any(m => Enterable(m.Key) && m.Value.Any(n => n.Tid == Number(1)))),
+            // A named part of a map needs ground to stand on around its middle
+            "place" => Once(Enterable(Number(1)) && d.HasGround(Number(1))),
+            "dungeon" or "boss" => Once(Fought(Number(1), Number(2))),
+            _ => 0,
+        };
+    }
+
     /// <summary>What has moved, and what of it is done now.</summary>
     public sealed record News(SortedSet<int> Moved, List<int> Done);
 
@@ -127,7 +178,7 @@ static class Achievements
         /// <summary>Something stands at this now. It never goes back.</summary>
         public News? Reach(string key, long value) => Move(key, (now, _) => Math.Max(now, value));
         /// <summary>Somebody walks about: named parts of the map he has come to.</summary>
-        public News? Walk(int map, double x, double y) => Move(Place(map), (now, d) => d.Spot is not { } at || Math.Pow(at[0] - x, 2) + Math.Pow(at[1] - y, 2) < Near * Near ? Math.Max(now, 1) : now);
+        public News? Walk(int map, double x, double y) => Move(Place(map), (now, d) => d.IsAt(x, y) ? Math.Max(now, 1) : now);
 
         News? Move(string key, Func<long, Deed, long> next)
         {

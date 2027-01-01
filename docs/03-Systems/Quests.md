@@ -2,8 +2,8 @@
 id: SYS-QUESTS
 type: system
 implementation: partial
-reviewed_at: 2026-12-31
-source_digest: 4abd61d1cd7415c188512a5e046fd30021f68a1c0be8acbb26350f0b16e025c3
+reviewed_at: 2027-01-01
+source_digest: e12d8b6155fd45d53586ab5323cc2158da07bf5aba2654b44ce46de9e830ac94
 review_interval_days: 30
 sources: [server/Content.cs, server/OnlineTime.cs, server/Quests.cs, server/Quests.Doubles.cs, server/Quests.Talks.cs, server/Crowd.cs, server/Game.Quests.cs, server/Game.Mausoleum.cs, server/Content.Scenes.cs, server/Story.cs, server/Game.Story.cs, server/Levels.cs, server/Travel.cs, server/SelfTest.Quests.cs, server/Biographies.cs, server/Game.Biographies.cs, server/Chapters.cs, server/Game.Chapters.cs, server/Content.Biographies.cs, server/SelfTest.Biographies.cs, server/SelfTest.Stories.cs, server/SelfTest.Walker.cs, server/SelfTest.MainStory.cs, server/SelfTest.Spots.cs, server/Game.Signs.cs, server/Secluded.cs, server/Game.Secluded.cs, server/Content.Friendship.cs, server/Friendship.cs, server/Game.Friendship.cs, server/SelfTest.Friendship.cs, server/Items.cs]
 tests: [W01, W02, W10, W11, W12, W13, W14, W16, W17, W18, W19, W52, W53, W64, W20, W21, W22]
@@ -102,10 +102,28 @@ Side stories apart from the main story, started in their own window (Ctrl+L, tab
 Conditions checked: level, class, quests and earlier biographies, and since 2026-12-31 (`Biographies.Allows`):
 
 - [Reputation](Reputation.md), only with factions that bosses of dungeons give again and again (`Reputations.CanEarn`). Factions 30, 47 and 49 are paid once by chapters and biographies, so asking for them could lock a biography for good. They stay waived.
+- [Collections](Collections.md#which-ones-biographies-ask-for), all it names.
+- [Achievements](Windows.md#achievements-for-biographies), only one the character can earn on this server. Twelve biographies name one.
 - [Friendship with the masters](#friendship-with-the-masters), biography 103.
 - The own conditions, whose text the client has but no rule: 15 hours online after quest 138 for biography 35, 2 hours after biography 44 for biography 45, and a visit to the map 渭川塬 (16) for biography 49. The server notes the counter value at that step (`character_biography_marks`, database step 26). For a step taken before, the wait begins when the server first sees it, an earlier visit of the map is not known. Which map the text means is inferred from its name.
 
-A biography that runs or was played to the end stays open. One of the day needs neither reputation nor friendship, because the client's script (`modules/biography`, `GetBiographyLimit`) leaves them out then. The own conditions still count. Collections and achievements are missing on the server and stay waived until [BIO-001](../05-Development/Tasks/BIO-001.md), as does a condition on a quest that is missing here. Rewards are experience, money and up to four bound items. Reputation comes with them. Self-test only, W21 is open.
+| Biography | Achievement | Here |
+| --- | --- | --- |
+| 47 | 902, all goals of the dungeon on map 1001, difficulty 2 (level 73, five players) | checked |
+| 53 | 58, all 19 named areas of map 3 | checked |
+| 77 | 352, 15 bounties for one player or a group | checked |
+| 85 | 871, the boss of the raid on map 1026, difficulty 1 (ten players) | checked |
+| 92 | 108, all 13 named areas of map 2526 | checked |
+| 25, 34 | 250, first visit of 长安城 | checked since export 144 |
+| 58 | 251, first visit of 江都城 | checked since export 144 |
+| 59 | 136, all 19 named areas of map 4 | checked since export 144 |
+| 62 | 27, four star arrays | waived: a script of the original server |
+| 78 | 827, eating charcoal | waived: a script of the original server |
+| 82 | 41633, reading a book of the collections (320) | waived: collections do not count for achievements yet |
+
+Class 10 is in no achievement's list of classes in the client table, so 53, 58, 59, 77 and 85 are waived for it. The [client's window](Windows.md#achievements-for-biographies) still shows a waived condition as missing, while the server lets the biography start. That has not been seen.
+
+A biography that runs or was played to the end stays open. One of the day needs neither reputation, friendship, collections nor achievements, because the client's script (`modules/biography`, `GetBiographyLimit`) leaves them out then. The own conditions still count. A condition on a quest that is missing here stays waived. Rewards are experience, money and up to four bound items. Reputation comes with them. Self-test only, W21 is open.
 
 Online time is kept as milliseconds per character, apart from the quests (`OnlineTime`, database step 23), from first world entry through map loads until logout or disconnection. It is saved on logout and on position-driven checkpoints roughly 30 seconds apart. A crash can lose time since the last checkpoint, and a client that sends no positions can leave a longer gap. The client data asks for the time after a step: biography 35 for 15 hours after main quest 138 (水牢剑影), biography 45 for 2 hours after biography 44. Play from before this counter cannot be recovered. A [player guide](https://gameskeys.net/game-basics-level-1-37-guide-swords-of-legends-online/) and a [second guide](https://massivelyop.com/2021/07/10/four-winds-massivelyops-guide-to-getting-started-in-swords-of-legends-online/) mention biographies without explaining their time conditions. W18 is open.
 
@@ -131,7 +149,7 @@ Public sources, read 2026-12-29: [official guide](https://gjol.wangyuan.com/2022
 
 [Gamepur's Destiny guide](https://www.gamepur.com/guides/how-to-raise-affection-with-npcs-in-swords-of-legends-online) describes meeting story characters through quests, giving presents in the Book of Aeons and unlocking pictures and interactions. The [Steam news archive](https://steamcommunity.com/app/1418100/announcements/) did not establish exact rates. The installed Favorite scripts open the gift picker at level 3 and start with three gifts left. The book works remotely. No visit to the NPC is required.
 
-Export 132 reads ten masters from npcfav_templ, ten level costs from npcfav_lv, 318 positive Effect_fav_value items and npclvup_reward. The character's completed quests and biographies supply 254 and 54 of 706 favor_reward rows respectively. Matching the source by exact title is inferred. For 45 rows several IDs share the name and any one counts once. Old completions count, replays give no extra points. Other sources including achievements and collections are missing. Master 10 is hidden by the client's IsCommonLocale branch in some locales and has only 13 matched points here. Check visibility and whether each class can reach 115 points with the others.
+Export 132 reads ten masters from npcfav_templ, ten level costs from npcfav_lv, 318 positive Effect_fav_value items and npclvup_reward. The character's completed quests and biographies supply 254 and 54 of 706 favor_reward rows respectively. Matching the source by exact title is inferred. For 45 rows several IDs share the name and any one counts once. Old completions count, replays give no extra points. Other sources including achievements and collections are not counted. Master 10 is hidden by the client's IsCommonLocale branch in some locales and has only 13 matched points here. Check visibility and whether each class can reach 115 points with the others.
 
 Estimates include enabling the book on arrival, carrying excess points to the next level, stopping gifts at ten, doubling preferred gifts and counting one unit per selected stack up to three per master per day from 06:00. The bag saves points from gifts, day, count, last reward level and selected picture with the items. Level rewards are taken in order, bound items go straight to the bag instead of mail. The client handles its own pictures and dialogue. Invitations and voting are outside this task.
 
@@ -154,13 +172,15 @@ Levels, resets and rewards come from the client's table `daily_practice`, goals 
 
 The quest texts name the dungeons: 天荒魔渚 and 鼎湖 for grown characters, 乌诏夜摩城, 梦魇慈恩寺 and 清凉道 on the journey. The first two need the highest level, so until then one of five other small ones comes up. Which one is up depends on day and level, so that a group gets the same.
 
+步云任侠 counts three different [Heroic Events](Heroic-Events.md) in a day. The client names no reward for it, 6 gold and 30 步云令 are an estimate.
+
 Estimates: the order of dungeons and bounties, one biography and three spirits as the number needed, that any difficulty and any biography counts, that the whole sum of the text is paid at the end (part of it came from events within the dungeon), paying forgotten rewards. The client resets world bosses twice a week, here they pay once.
 
 The window is empty until the server fills it. The client asks for the list only after `UpdateActivityDate` has told it of a new day, so the server sends it on arrival, with a new level, after a defeated world boss and at six in the morning.
 
 The button of the dungeon of the day opens the [search for one of several dungeons](Finder.md#one-of-several-dungeons). The dungeon counts however one gets there.
 
-Left out: arenas, battlefields, small games, seasonal events, 步云任侠, whose enemies the client does not name, and bounties on map 33, which has no travel point. The window shows them all the same, with the text of the quest they had. For twelve of them the server sends that text and nothing else (`Activities.OnlyDescribed`), no quest is accepted and no reward is promised.
+Left out: arenas, battlefields, small games, seasonal events and bounties on map 33, which has no travel point. The window shows them all the same, with the text of the quest they had. For ten of them the server sends that text and nothing else (`Activities.OnlyDescribed`), no quest is accepted and no reward is promised.
 
 Public sources, read 2026-12-30: [player wiki on 秘境讨伐](https://wiki.biligame.com/gjqtwiki/秘境讨伐) (daily, one random small dungeon to 100 percent, new at 6:00), [on 问道修行](https://wiki.biligame.com/gjqtwiki/问道修行) (general). Nothing was found on the weekly ones.
 

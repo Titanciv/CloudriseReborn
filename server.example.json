@@ -101,6 +101,23 @@
         "sellSupplies": true
     },
 
+    // Heroic Events, the public events of the open world. The game only says what they are about, all of these numbers are rules of this server.
+    //   open: how many at the same time on a map with players. minutes: how long each of them lasts. pauseSeconds: after the end of one until the next.
+    //   health: factor for their enemies. perPlayer: how much of it each further player adds. levelsBelow: how many levels below an event one may be.
+    //   experience, money: factors for the reward. tokens: Cloudrise Tokens, twice as many for the strong ones. Each event gives its reward once a day.
+    "events": {
+        "enabled": true,
+        "open": 3,
+        "minutes": 15,
+        "pauseSeconds": 60,
+        "health": 1,
+        "perPlayer": 0.5,
+        "levelsBelow": 10,
+        "experience": 0.5,
+        "money": 1,
+        "tokens": 5
+    },
+
     // The merchants on map 14 who take Dew coins and the currencies of the world bosses. Goods and places come from the game, the prices are estimates.
     //   enabled: whether they sell. prices: factor for all their prices, 0.01 to 100.
     "merchants": {
@@ -115,6 +132,8 @@
     //   finderPlayers: how many players the group finder brings together, 0 takes the numbers of the game (10 or 20).
     //   lootLimits: everybody gets the loot of each boss once a day or a week, as the game names it for the difficulty, and of each world boss once a week. false: every time.
     //   fitEquipment: equipment counts only up to the level the dungeon is made for, so that old bosses last as long as they did. In story it is always like that.
+    //   companions: figures of the story who fight along, up to two for somebody alone or the leader of a group. level: 1 to 270, like the level of equipment. fit: no stronger than the dungeon asks for.
+    //     strength: factor for health, attack and healing, 0.1 to 20. fromLevel: who has them. groups: which ones, 5 Li Lingshuang, 7 Wu Mang, 8 Yilang.
     "dungeons": {
         "keepMinutes": 10,
         "leaveSeconds": 60,
@@ -124,7 +143,8 @@
         "groupSize": 3,
         "finderPlayers": 0,
         "lootLimits": true,
-        "fitEquipment": false
+        "fitEquipment": false,
+        "companions": { "on": true, "level": 160, "fit": true, "strength": 1, "fromLevel": 30, "groups": [5, 7, 8] }
     },
 
     // Ordinary enemies. attack: they attack players who come near, except for those with a yellow name. sight: how far they notice them, 1 is as in the original, 0.1 to 5.

@@ -36,7 +36,7 @@ static partial class SelfTest
         }
         async Task<bool> Until(Func<bool> so, int ms)
         {
-            for (long last = Environment.TickCount64 + ms; !so(); await Task.Delay(20, stop)) if (Environment.TickCount64 > last) return false;
+            for (int i = 0; !so(); await Task.Delay(20, stop)) if (i++ > ms / 20) return false; // counted, not timed: while the computer is busy the fight waits as well
             return true;
         }
 
@@ -49,6 +49,7 @@ static partial class SelfTest
                   { "name": "B", "untilWithout": 2036, "waits": true, "steps": [ { "at": 0.5, "every": 4, "skill": 4101403 } ] },
                   { "name": "C", "waits": true, "steps": [] } ] }
                 """);
+            fight.Keep(1, true); // who carries the head bleeds, and it can lie so far away that he would fall before the boss is there
             await Until(() => boss.SingsUntil > 0, 5000);
             await Task.Delay(700, stop);
             fight.Break(boss);

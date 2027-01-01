@@ -13,8 +13,9 @@ static class Items
         public int[] Save() => [Slots, Storage, Stack, Sell, Vocations, Level, Discard ? 1 : 0, Capacity, Buy];
     }
 
-    /// <summary>What using an item does. Consume is how many are used up. Gear: it holds a random piece of equipment of this item level. Any: one of these items. Exterior: clothes for the wardrobe. Portrait and Title: see <see cref="Honors"/>. Collects: an entry of the collections.</summary>
-    public sealed record Use(int Consume, long Money, int Heal, int[][] Gives, int Mount = 0, int Pet = 0, int Gear = 0, int[]? Pool = null, int[]? Any = null, int Exterior = 0, int Title = 0, int Portrait = 0, int[][]? Elixirs = null, int Collects = 0);
+    /// <summary>What using an item does. Consume is how many are used up. Gear: it holds a random piece of equipment of this item level. Any: one of these items. Exterior: clothes for the wardrobe. Portrait and Title: see <see cref="Honors"/>. Collection: a new one, its next level or experience for it.</summary>
+    public sealed record Use(int Consume, long Money, int Heal, int[][] Gives, int Mount = 0, int Pet = 0, int Gear = 0, int[]? Pool = null, int[]? Any = null, int Exterior = 0, int Portrait = 0, int Title = 0, int[][]? Elixirs = null,
+        int Collection = 0, int CollectionLevel = 0, int CollectionExperience = 0);
 
     /// <summary>How long an item cannot be used again, in ms, and the shared cooldowns it starts. Potions of all kinds rest together, for instance.</summary>
     public sealed record Pause(int Time, int[] Together);
@@ -50,6 +51,7 @@ static class Items
 
     /// <summary>The items of a quest that the class can use. The client shows up to six.</summary>
     public static int[] RewardsOf(int quest, int vocation) => [.. Data.Rewards.GetValueOrDefault(quest, []).Where(i => For(i, vocation)).Take(6)];
+    public static IEnumerable<(int Quest, int Item)> QuestItems => Data.Rewards.SelectMany(r => r.Value.Select(i => (r.Key, i)));
     public static IEnumerable<int> QuestsWith(int tid) => Data.Rewards.Where(r => r.Value.Contains(tid)).Select(r => r.Key);
     /// <summary>All that enemies drop and quests give, for the self-test.</summary>
     public static IEnumerable<int> AllLoot => Data.Drops.Values.SelectMany(m => m.Values).SelectMany(e => e.Values).SelectMany(l => l);
@@ -168,6 +170,7 @@ sealed partial class Bag
     public void SetLesson(int id, int state) => Claim(0, LessonPlace, id, state);
     /// <summary>The daily and weekly activities by the number of the client: the period, the choice and what is done in one number.</summary>
     const int ActivityPlace = -40;
+    public const int EventPlace = -110; // the events of the open world, by the day of the last reward
     public Activities.State ActivityOf(int scheme) => _claims.GetValueOrDefault((0, ActivityPlace, scheme)) is var v ? new(v / PerPeriod, (int)(v % PerPeriod) / 16, (int)(v % PerPeriod) % 16) : default;
     public void SetActivity(int scheme, Activities.State s) => _claims[(0, ActivityPlace, scheme)] = s.Period * PerPeriod + s.Choice * 16 + s.Bits;
     // Treasure maps: one claim each with everything about it, the last number given out, the resets of the day and the experience of the compass.
@@ -185,6 +188,28 @@ sealed partial class Bag
         PutMap(m);
         NewMaps.Add(scene);
         return m;
+    }
+    // The gleaming spots in the water: which one was emptied in which week.
+    const int GleamPlace = -100;
+    public bool HasEmptied(int map, int spot, long week) => Claimed(map, GleamPlace, spot, week);
+    public void Empties(int map, int spot, long week) => Claim(map, GleamPlace, spot, week);
+    // The fish book: how much was ever caught, the heaviest one of each fish (a rod has 1, it only was had) and the heaviest of the week, the week and the weight in one number.
+    const int CaughtTotal = -101, CaughtBest = -102;
+    public const int CaughtWeek = -103;
+    public long FishCaught => _claims.GetValueOrDefault((0, CaughtTotal, 0));
+    public int HeaviestOf(int tid) => (int)_claims.GetValueOrDefault((0, CaughtBest, tid));
+    public int HeaviestOf(int tid, long week) => _claims.GetValueOrDefault((0, CaughtWeek, tid)) is var v && v / PerPeriod == week ? (int)(v % PerPeriod) : 0;
+    public bool InFishBook(int tid) => _claims.ContainsKey((0, CaughtBest, tid));
+    public IEnumerable<int> FishBook() => _claims.Keys.Where(k => k is { Map: 0, Mode: CaughtBest }).Select(k => k.Source).Order();
+    /// <summary>A rod the character has had. False if the book has it already.</summary>
+    public bool BookRod(int tid) => !InFishBook(tid) && _claims.TryAdd((0, CaughtBest, tid), 1);
+    /// <summary>One thing that came out of the water. Weight: 0 for what the book does not list as a fish.</summary>
+    public void BookCatch(int tid, int weight, long week)
+    {
+        Claim(0, CaughtTotal, 0, FishCaught + 1);
+        if (weight <= 0) return;
+        Claim(0, CaughtBest, tid, Math.Max(HeaviestOf(tid), weight));
+        Claim(0, CaughtWeek, tid, week * PerPeriod + Math.Max(HeaviestOf(tid, week), weight));
     }
     public int MapResets(long day) => Counted((0, MapReset, 0), day);
     public void CountMapReset(long day) => CountOne((0, MapReset, 0), day);
@@ -217,14 +242,8 @@ sealed partial class Bag
 
     public long MasterValue(int kind, int npc) => _claims.GetValueOrDefault((0, kind, npc));
 
-    const int CollectionPlace = -100;
-    /// <summary>Entries of the collections that came from an item, see Game.Collections, and since when in seconds.</summary>
-    public IEnumerable<int> Collected => _claims.Where(c => c.Key is { Map: 0, Mode: CollectionPlace }).Select(c => c.Key.Source);
-    public long CollectedSince(int id) => _claims.GetValueOrDefault((0, CollectionPlace, id));
-    public bool HasCollected(int id) => _claims.ContainsKey((0, CollectionPlace, id));
-    public void Collect(int id, long since) => _claims[(0, CollectionPlace, id)] = since;
-
-    const int CharmPlace = -101;
+    // What only this line of the server keeps lies below -200, so that it never meets what main adds.
+    const int CharmPlace = -201;
     /// <summary>The rewards of the wardrobe that were taken: the sum and the thing.</summary>
     public IEnumerable<(int Sum, int Item)> CharmTaken => _claims.Where(c => c.Key is { Map: 0, Mode: CharmPlace }).Select(c => (c.Key.Source, (int)c.Value));
     public bool HasCharm(int sum) => _claims.ContainsKey((0, CharmPlace, sum));
@@ -249,6 +268,8 @@ sealed partial class Bag
     public void Miss(int tier, long count) { if (count > 0) _claims[(0, tier, 0)] = count; else _claims.TryRemove((0, tier, 0), out _); }
     /// <summary>How many claims are at least as new as the given period.</summary>
     public int ClaimsSince(long period, Func<int, int, int, bool> which) => _claims.Count(c => c.Value >= period && which(c.Key.Map, c.Key.Mode, c.Key.Source));
+    /// <summary>Whether one waits for room in the bag.</summary>
+    public bool Awaits(int tid) => _waiting.Any(w => w.Tid == tid);
     public bool Owns(int tid) => _items.Values.Any(i => i.Tid == tid);
     public bool Claimed(int map, int mode, int source, long period) =>
         period > 0 && _claims.GetValueOrDefault((map, mode, source)) >= period;
@@ -314,7 +335,7 @@ sealed partial class Bag
                 else i.Drawn(); // from before equipment had values
             }
         foreach (var x in (t["waiting"] as LuaTable)?.Array ?? [])
-            if (x is LuaTable { Array: [var tid, var count, ..] }) bag._waiting.Enqueue(((int)N(tid), (int)N(count), false));
+            if (x is LuaTable { Array: [var tid, var count, ..] } w) bag._waiting.Enqueue(((int)N(tid), (int)N(count), w.Array.ElementAtOrDefault(2) is 1L)); // older saves do not say whether it is bound
         if (rest is not null) bag.TakeRest(rest);
         return bag;
     }
@@ -322,7 +343,7 @@ sealed partial class Bag
     public LuaTable Save() => new LuaTable().Set("money", Money).Set("level", (long)Level).Set("exp", Exp).Set("set", (long)Worn).Set("sets", new LuaTable([.. _sets.Select(s => (object?)new LuaTable(s.Name, s.Short))]))
         .Set("claims", new LuaTable([.. _claims.Select(x => (object?)new LuaTable((long)x.Key.Map, (long)x.Key.Mode, (long)x.Key.Source, x.Value))]))
         .Set("items", new LuaTable([.. _items.Select(i => (object?)Saved(i.Key.Place, i.Key.Slot, i.Value))]))
-        .Set("waiting", new LuaTable([.. _waiting.Select(w => (object?)new LuaTable((long)w.Tid, (long)w.Count))]));
+        .Set("waiting", new LuaTable([.. _waiting.Select(w => (object?)new LuaTable((long)w.Tid, (long)w.Count, w.Bound ? 1L : 0L))]));
 
     static LuaTable Saved(int place, int slot, Item i)
     {
@@ -335,7 +356,11 @@ sealed partial class Bag
 
     /// <summary>The attributes the worn equipment gives. What is completely worn out gives nothing.</summary>
     public Stats Stats() => new(_vocation, Level, _items.Where(i => i.Key.Place == Worn && !i.Value.Up.Broken).Select(i => (i.Key.Slot, i.Value.Tid, Worth(i.Value).Concat(OfGems(i.Value)))),
-        Meal.Count == 0 ? Stars : Stars.Concat(Meal).GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.Sum(p => p.Value)), Vigour, Way, Most);
+        Stars.Concat(Meal).Concat(OfSuites()).GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.Sum(p => p.Value)), Vigour, Way, Most);
+    /// <summary>What the worn pieces give because they belong together, see <see cref="Suites"/>. What is completely worn out does not count.</summary>
+    public Dictionary<string, double> OfSuites() => Suites.Gains(_items.Where(i => i.Key.Place == Worn && !i.Value.Up.Broken).Select(i => i.Value.Tid), Most);
+    /// <summary>The passives that come with it.</summary>
+    public int[] SuitePassives() => Suites.PassivesOf(OfSuites(), Level);
     /// <summary>The highest level of equipment that counts where the character is, 0 for no limit.</summary>
     public int Most { get; set; }
     /// <summary>The way of fighting of the character, 0 or 1. Some values of the equipment go by it.</summary>

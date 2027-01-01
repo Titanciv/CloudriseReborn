@@ -2,8 +2,8 @@
 id: SYS-CRAFTING
 type: system
 implementation: partial
-reviewed_at: 2026-12-31
-source_digest: d76ae2ffb76838d1c64928c1d37a378f503ea8791592c2b3ec9b292618394243
+reviewed_at: 2027-01-01
+source_digest: a3a498e08d0581f9598aa381f9c500e0161c09c4cac8075a85945e2afebc5307
 review_interval_days: 30
 sources: [server/Crafting.cs, server/Game.Crafting.cs]
 tests: [B01, B02, B03]

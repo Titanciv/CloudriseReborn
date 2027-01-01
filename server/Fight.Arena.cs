@@ -52,6 +52,9 @@ sealed partial class Fight
     /// <summary>Whether somebody still fights a boss there. Whoever has fallen has to wait for them.</summary>
     public bool IsBattle(int scene) { lock (_lock) return BossesFighting(scene).Any(e => Fighters(e).Length > 0); }
 
+    /// <summary>Whether a boss fights around this place right now. Whoever is set down there is in the middle of it.</summary>
+    public bool IsInBattle(Place at) { lock (_lock) return Rings(BossesFighting(at.Scene)).Any(r => r.Holds(at)); }
+
     /// <summary>How far the place of a boss reaches, in metres, and that it reaches so far from now on.</summary>
     public double ArenaOf(long uid) { lock (_lock) return _enemies.TryGetValue(uid, out var e) && e.Npc.Boss && e.Scene != e.Map ? ArenaOf(e) / 100 : 0; }
     public void SetArena(int tid, double metres) { lock (_lock) foreach (var e in _enemies.Values.Where(e => e.Npc.Tid == tid)) e.Arena = metres * 100; }
@@ -66,7 +69,7 @@ sealed partial class Fight
         _gathered = now;
         var rings = Rings(_enemies.Values.Where(Fences)).ToArray();
         foreach (var ring in rings)
-            foreach (long pid in playersOn(ring.Boss.Scene))
+            foreach (long pid in TroopOn(ring.Boss.Scene))
             {
                 if (_fallen.ContainsKey(pid) || now < _spared.GetValueOrDefault(pid) || where(pid) is not { } at || !ring.Holds(at)) continue;
                 foreach (var boss in ring.All) if (!boss.Attackers.Contains(pid)) Engage(boss, pid);

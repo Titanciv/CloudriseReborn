@@ -8,7 +8,7 @@ dotnet run -c Release --project server -- --selftest
 powershell -STA -ExecutionPolicy Bypass -File launcher.ps1 -Selbsttest
 ```
 
-If the executable is locked, build to a fresh temporary folder with -o and run CloudriseReborn.exe --selftest there. Never replace a live server or clear player data. Individual diagnostic selectors are spiel, schutz, post, auktion, gilden, schmiede, dungeons, housing, sterne, dinge, bosse, biografien, geschichten, hauptgeschichte, fortschritt, laterne, taten, lager and zauber. The group geschichten plays every biography over the connection and names each step that cannot be done. The group hauptgeschichte does the same for the main story with all ten classes and compares the faults with `KnownStoryFaults`. Whoever repairs one removes its line. The complete run is required after server edits. A bot verifies our interpretation only.
+If the executable is locked, build to a fresh temporary folder with -o and run CloudriseReborn.exe --selftest there. Never replace a live server or clear player data. Individual diagnostic selectors are ereignisse, angeln, spiel, schutz, post, auktion, gilden, schmiede, dungeons, housing, sterne, dinge, bosse, biografien, geschichten, hauptgeschichte, fortschritt, laterne, taten, lager, sammlungen, begleiter, helfer, sets, erkundung, nachruecken and zauber. The group geschichten plays every biography over the connection and names each step that cannot be done. The group hauptgeschichte does the same for the main story with all ten classes and compares the faults with `KnownStoryFaults`. Whoever repairs one removes its line. The complete run is required after server edits. A bot verifies our interpretation only.
 
 Two long parts run only when asked for. Use them after changes to dungeons, bosses or the programs:
 
@@ -18,6 +18,22 @@ Two long parts run only when asked for. Use them after changes to dungeons, boss
 | `kaempfe` | Five players who never fall fight every boss with his programs and his file until he is down, eight fights at a time for each processor. It fails if one still stands after seven minutes | an hour on two processors |
 
 Both take maps behind a colon: `--selftest rundgang:1003,1028`. They show what hangs, not how hard a fight is.
+
+## Steady checks
+
+The groups run side by side, so any step can be held up for a second. A check has to fail when the server is wrong and only then:
+
+- Wait for what has to come (`Comes` in `SelfTest.cs`), never a fixed time. A generous limit costs nothing unless the check fails.
+- A fixed wait is right to show that something does not happen. It begins when the thing could happen.
+- After "exactly two came" a short wait still has to show that no third one follows.
+- What lasts a moment is read from the messages to the clients, not by looking again and again.
+- Count the looks of a waiting loop instead of comparing the clock. While the computer is busy the fight waits as well.
+- Compare a time the server names with the time before the question and the time after the answer, not with the clock at the check.
+- After closing a connection use `Closes`, which waits until the server has noticed and saved.
+- Ask for an answer that may be refused for a while again only after that very refusal, never after any failure.
+- Chance gets a fixed seed, or the check allows for everything that can be drawn. Whoever compares damage needs blows that are sure (`prop_num_add_con_lv`), or one in five is seen through.
+- What the whole server uses and a check changes belongs in a `Setting`. Each group has its own there. Never change another static value.
+- Prove a changed check: it still fails when the rule in the server is broken on purpose.
 
 ## Real client
 

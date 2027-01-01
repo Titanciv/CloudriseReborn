@@ -9,10 +9,12 @@ sealed partial class Game
     const int ProgressOpen = 582, ProgressClose = 208, ProgressNews = 301, ProgressDone = 252;
 
     /// <summary>Overrides the time for the secret encounter in milliseconds, only for the self-test.</summary>
-    internal static long? SecretTime;
+    internal static long? SecretTime { get => OwnSecretTime.Now; set => OwnSecretTime.Now = value; }
+    static readonly Setting<long?> OwnSecretTime = new(null);
 
     /// <summary>Milliseconds until the missing enemies gather, only for the self-test.</summary>
-    internal static long? GatherTime;
+    internal static long? GatherTime { get => OwnGatherTime.Now; set => OwnGatherTime.Now = value; }
+    static readonly Setting<long?> OwnGatherTime = new(null);
 
     readonly Lock _tracing = new(); // the messages of one window have to stay in order
 
@@ -116,7 +118,7 @@ sealed partial class Game
     {
         var dungeon = Dungeons.All[copy.Book];
         RewardCompletion(copy, progress, last);
-        foreach (var o in OnScene(copy.Uid)) { o.Cleared = copy; if (copy.HasSeen(ByChance)) o.Achieved.Enqueue((Activities.Random, copy.Map)); }
+        foreach (var o in OnScene(copy.Uid).Where(o => !copy.HasSeen(Late(Pid(o.Selected!))) || progress.Fighters.Contains(Pid(o.Selected!)))) { o.Cleared = copy; if (copy.HasSeen(ByChance)) o.Achieved.Enqueue((Activities.Random, copy.Map)); }
         lock (_world) foreach (long pid in progress.Fighters) if (_online.TryGetValue(pid, out var c)) c.Achieved.Enqueue((Activities.Dungeon, copy.Map));
         if (dungeon.Finale(copy.Difficulty) is null || copy.HasSeen("finale-lost")) return;
         copy.See("finale-ready");

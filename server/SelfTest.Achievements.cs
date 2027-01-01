@@ -65,17 +65,15 @@ static partial class SelfTest
     {
         const int Earring = 16777813; // 宝藏·琉璃珰
         var c = game.PlayerForTest(pidA)!;
-        if (Items.UseOf(Earring) is not { Collects: > 0 and var entry }) { Program.Log("Collections: no item of this export leads into them"); return; }
+        if (Items.UseOf(Earring) is not { Collection: > 0 and var entry }) { Program.Log("Collections: no item of this export leads into them"); return; }
         LuaTable? Mine() => ((LuaTable)c.Items!.Save()["items"]!).Array.OfType<LuaTable>().FirstOrDefault(i => Equals(i.Array[3], (long)Earring));
         await send(a, [115, 0, $"!item {Earring} 2"]);
         async Task<List<object?[]>> Use() { var i = Mine()!.Array; return (await send(a, [502, i[2], i[0], i[1]])).Said; }
         var said = await Use();
-        Expect(said.Any(m => m is [277L, long id, LuaTable one, 0L] && id == entry && one["stamp"] is > 1_700_000_000L) && c.Items!.HasCollected(entry) && c.Items.Count(Earring) == 1, "Sammlung: ein Schatz kommt aus der Tasche hinein (277)");
+        Expect(said.Any(m => m is [277L, long id, LuaTable one, 0L] && id == entry && one["stamp"] is > 1_700_000_000L) && c.Collected!.Has(entry) && c.Items!.Count(Earring) == 1, "Sammlung: ein Schatz kommt aus der Tasche hinein (277)");
         Expect(Achievements.For(Achievements.Collected(entry)).Count == 0 || HasCounted(c, Achievements.Collected(entry)), "Sammlung: ein Erfolg wartet darauf");
         said = await Use();
         Expect(!said.Any(m => m is [277L, ..]) && c.Items!.Count(Earring) == 1, "Sammlung: den zweiten braucht sie nicht, er bleibt");
-        var again = Bag.From(c.Items!.Save(), c.Items.Vocation);
-        Expect(again.HasCollected(entry) && again.CollectedSince(entry) == c.Items.CollectedSince(entry), "Sammlung: gespeichert mit der Tasche");
         await send(a, [140, Mine()!.Array[2], Mine()!.Array[0], Mine()!.Array[1]]);
     }
 

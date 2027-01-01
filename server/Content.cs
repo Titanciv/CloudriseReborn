@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 143; // raise it when the exported files change, then they are created again
+    public const int Version = 148; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -93,12 +93,12 @@ static partial class Content
     static readonly Dictionary<string, int> Depths = new()
     {
         ["scene"] = 3, ["traffic"] = 6, ["biography"] = 5,
-        ["npcfav_lv"] = 3, ["npcfav_templ"] = 4, ["npclvup_reward"] = 4, ["favor_reward"] = 3, ["quest_dialog"] = 4,
-        ["quest_name"] = 5, ["quest"] = 6, ["quest_target"] = 5, ["new_npcs"] = 5, ["quest_camera"] = 10, ["quest_level"] = 3, ["cutscene"] = 2, ["cutscene_replay"] = 3,
+        ["npcfav_lv"] = 3, ["npcfav_templ"] = 4, ["npclvup_reward"] = 4, ["favor_reward"] = 3,
+        ["quest_name"] = 5, ["quest"] = 6, ["quest_dialog"] = 4, ["quest_target"] = 5, ["new_npcs"] = 5, ["quest_camera"] = 10, ["quest_level"] = 3, ["cutscene"] = 2, ["cutscene_replay"] = 3,
         ["skill_book_by_vocation"] = 4, ["prop_mastery"] = 3, ["skill_choice"] = 4, ["skill_upgrade"] = 5, ["skill_group_set"] = 3, ["remnant_page"] = 3, ["skill"] = 4, ["instant_effect"] = 3, ["buff"] = 4, ["skill_combo"] = 3, ["public_cd"] = 1, ["skill_pub_cd_info"] = 2, ["vocation_initequip_templ"] = 5, ["vocation_templ"] = 3, ["vocation_skill_templ"] = 3, ["fight_npc_prop"] = 2, ["mastery_templ"] = 3,
         ["model_avatar_configs"] = 2, ["weapon_avatar_configs"] = 2, ["passive_skill"] = 3,
-        ["items"] = 5, ["item_source"] = 3, ["recipe"] = 5, ["material"] = 6, ["cook_recipe"] = 5, ["pocket_upgrade"] = 3, ["cook_pool"] = 9,
-        ["equip_pool"] = 8, ["equip_rand_mother"] = 12, ["gems"] = 10,
+        ["items"] = 5, ["item_source"] = 3, ["fishdropinfo"] = 2, ["recipe"] = 5, ["material"] = 6, ["cook_recipe"] = 5, ["pocket_upgrade"] = 3, ["cook_pool"] = 9,
+        ["equipment_suite"] = 20, ["prop_passive"] = 1, ["equip_pool"] = 8, ["equip_rand_mother"] = 12, ["gems"] = 10,
         ["shops"] = 3, ["helper_guide"] = 2, ["npcs"] = 3, ["npc_function"] = 2,
         ["strengthen_cost"] = 7, ["strengthen_bonus"] = 3, ["enchant_prop_table"] = 5, ["gem_enchant_lv_max"] = 12,
         ["player_course_lv"] = 3, ["tutorials"] = 2, ["recruitment"] = 3, ["reputation"] = 3, ["npcorg"] = 2, ["repute_levelup"] = 2, ["quest_chapter"] = 5,
@@ -106,9 +106,10 @@ static partial class Content
         ["collection"] = 5, ["medicine"] = 3, ["emotion_act"] = 3, ["model_binds_client"] = 2, ["model_binds_action_client"] = 2, ["monster_action"] = 4,
         ["guild_lv"] = 3, ["guild_ability"] = 5, ["guild_quest"] = 4, ["guild_quest_progress"] = 4,
         ["submaps"] = 3, ["areas"] = 3, ["path_infos"] = 5,
-        ["dungeons"] = 3, ["dungeon_process"] = 2, ["lv_templates"] = 2, ["pubquest_target"] = 2, ["catalog_boss_list"] = 3, ["arena_queue"] = 3, ["catalog_skill_list"] = 3, ["world_boss"] = 2, ["daily_practice"] = 3, ["chiyujinling_bosses"] = 7, ["jambu_bosses"] = 7,
+        ["dungeons"] = 3, ["dungeon_process"] = 2, ["lv_templates"] = 2, ["pubquest_target"] = 2, ["catalog_boss_list"] = 3, ["arena_queue"] = 3, ["catalog_skill_list"] = 3, ["world_boss"] = 2, ["daily_practice"] = 3, ["chiyujinling_bosses"] = 7, ["jambu_bosses"] = 7, ["areaquest"] = 4,
         ["home_templates"] = 4, ["facility_templates"] = 5, ["homeland_templates"] = 4, ["seed_templates"] = 4, ["seed_extra_templates"] = 3, ["prefab_limit_templates"] = 3,
         ["galaxy"] = 8, ["lesson"] = 10, ["pets"] = 5, ["equip_breakinfo"] = 1, ["ai_data"] = 2,
+        ["fightnpc_list"] = 3,
         ["home_objects"] = 3, ["home_recipe_templates"] = 5, ["home_recipe_learn_templates"] = 5, ["model_binds_home"] = 2, ["quest_templates"] = 5,
         ["model_avatar_configs"] = 2,
         ["charming_awards"] = 3, ["charming_group"] = 5,
@@ -166,7 +167,9 @@ static partial class Content
         WriteCombat(from);
         WriteItems(from);
         WriteElixirs(from);
+        WriteAllies(from);
         WriteEquips(from);
+        WriteSuites(from);
         from.Story = StoryScenes(from);
         WriteQuests(from);
         WriteStory(from); // after the quests, the scenes of the biographies look for theirs
@@ -189,6 +192,8 @@ static partial class Content
         WriteLessons(from);
         WriteSpirits(from);
         WriteTreasures(from);
+        WriteEvents(from); // after the quests, which know the levels, and before the floor
+        WriteFishing(from);
         WriteChoreography(from);
         WriteVoices(from);
         WriteBuffNames(from); // after the fight, which knows the buffs
@@ -207,6 +212,7 @@ static partial class Content
         WriteAgenda(from);
         WriteChapters(from);
         WriteTitles(from);
+        WriteCollections(from);
         if (archive.Fault is { } fault) throw new InvalidDataException(fault);
     }
 
@@ -630,7 +636,7 @@ static partial class Content
         var ordinary = OrdinaryContent(from);
         // 3 and 6 are the kinds the entrance window of the client looks for: dungeons and large dungeons.
         var searches = from.Tables["arena_queue"].Values.OfType<Table>().Where(q => Int(q, "queue_type") is 3 or 6).OrderBy(q => Int(q, "id"))
-            .GroupBy(q => (Int(q, "scene_tid"), Int(q, "scene_lv"))).ToDictionary(g => g.Key, g => new Dungeons.Search(Int(g.First(), "id"), Int(g.First(), "max_num"), Int(g.First(), "commit_time")));
+            .GroupBy(q => (Int(q, "scene_tid"), Int(q, "scene_lv"))).ToDictionary(g => g.Key, g => new Dungeons.Search(Int(g.First(), "id"), Int(g.First(), "max_num"), Int(g.First(), "commit_time"), Int(g.First(), "is_replenish") == 2)); // the window of the group compares with exactly this number
         var process = from.Tables["dungeon_process"].Values.OfType<Table>().ToLookup(r => (Int(r, "dwSceneTID"), Int(r, "nDifficulty")));
         // The level of everybody for each difficulty, and which one is the normal one. Raids with a map of their own for the hard forms have it on the other map.
         int LevelOf(int tid, int difficulty) => Int(Sub(from.Tables["lv_templates"], ((long)difficulty << 32) + tid), "prop_num_result_tpl_lv");
@@ -1227,9 +1233,10 @@ static partial class Content
             int clothes = int.TryParse(Str(effects, "Effect_exterior"), out int e) && wearable.Contains(e) ? e : 0;
             var (portrait, title) = (HonorOf(t, effects, "Effect_portrait", "portraits"), TitleOf(t, i));
             var elixirs = ChargesOf(t, effects);
-            int collects = int.TryParse(Str(effects, "Effect_collection"), out int entry) && Sub(t["collection"], (long)entry) is not null ? entry : 0;
-            if (money != 0 || heal != 0 || gives.Length > 0 || mount != 0 || pet != 0 || gear != 0 || clothes != 0 || portrait != 0 || title != 0 || elixirs.Length > 0 || collects != 0)
-                uses[tid] = new(Int(i, "consume_count"), money, heal, gives, mount, pet, gear, Exterior: clothes, Portrait: portrait, Title: title, Elixirs: elixirs.Length > 0 ? elixirs : null, Collects: collects);
+            var collected = CollectionOf(t, effects);
+            if (money != 0 || heal != 0 || gives.Length > 0 || mount != 0 || pet != 0 || gear != 0 || clothes != 0 || portrait != 0 || title != 0 || elixirs.Length > 0 || collected.Id != 0)
+                uses[tid] = new(Int(i, "consume_count"), money, heal, gives, mount, pet, gear, Exterior: clothes, Portrait: portrait, Title: title, Elixirs: elixirs.Length > 0 ? elixirs : null,
+                    Collection: collected.Id, CollectionLevel: collected.Level, CollectionExperience: collected.Experience);
         }
         var rewards = new SortedDictionary<int, SortedSet<int>>();
         var common = new SortedSet<int>();
@@ -1392,7 +1399,8 @@ static partial class Content
     {
         [51] = (0, []), [37] = (0, []), [11] = (CloudriseReborn.Shops.Token, []),
         [506] = (0, [134217898, 16783903, 16843245, 16843288, 16843289, 16843291, 67109131, 67109132]), // bag, mount, recipes, stones
-        [540] = (0, [16783912]) // a mount
+        [540] = (0, [16783912]), // a mount
+        [Fishing.Shop] = (Fishing.Coin, [])
     };
 
     /// <summary>The shops of six classes. Those of the later ones are 504 and 505. 539 is on a map nobody can travel to yet.</summary>
@@ -1422,8 +1430,8 @@ static partial class Content
         foreach (var (shop, (currency, _)) in CoinShops)
         {
             if (guide.FirstOrDefault(g => Int(g, "shop_id") == shop) is not { } entry || !int.TryParse(Str(entry, "shop_npc"), out int npc)
-                || guide.FirstOrDefault(g => Int(g, "npc_id") == npc) is not { } person || !int.TryParse(Str(person, "npc_scene"), out int map)
-                || Str(person, "npc_location").Split(';').Select(n => float.TryParse(n, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : float.NaN).ToArray() is not [var x, var y, var z] || float.IsNaN(x + y + z)
+                || guide.FirstOrDefault(g => Int(g, "npc_id") == npc) is not { } person || !int.TryParse(Unwrapped(Str(person, "npc_scene")).Split('#')[0], out int map)
+                || Unwrapped(Str(person, "npc_location")).Split('#')[0].Split(';').Select(n => float.TryParse(n, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : float.NaN).ToArray() is not [var x, var y, var z] || float.IsNaN(x + y + z)
                 || (System.Text.RegularExpressions.Regex.Match(Str(entry, "shop_des"), @"tid=\\?""(\d+)") is { Success: true } named ? int.Parse(named.Groups[1].Value) : currency) is not (> 0 and var coin))
             {
                 Program.Log($"Shop {shop}: the client does not say who runs it where");
@@ -1478,8 +1486,8 @@ static partial class Content
         if (Sub(t["items"], (long)tid) is not { } item) return false;
         var effects = Sub(item, "effects");
         return IsScroll(t["items"], t["recipe"], tid) || Sub(item, "enchant") is not null || Int(item, "capacity") > 0
-            || Int(item, "klass") == 6 && tid >> 24 == 4
-            || PetLook(effects) != 0 || tid == SignIn.Bell || TitleOf(t, item) != 0
+            || Int(item, "klass") == 6 && tid >> 24 == 4 || Fishing.IsBait(tid) || Fishing.IsRod(tid)
+            || PetLook(effects) != 0 || tid == SignIn.Bell || TitleOf(t, item) != 0 || CollectionOf(t, effects).Id != 0
             || int.TryParse(Str(effects, "Effect_home_recipe"), out int plan) && Sub(t["home_recipe_learn_templates"], (long)plan) is { } lesson && Int(lesson, "learn_type") != 1
             || int.TryParse(Str(effects, "Effect_mount"), out int mount) && Int(Sub(t["collection"], (long)mount), "klass") == Mounts.Kind
             || HonorOf(t, effects, "Effect_portrait", "portraits") != 0 || ChargesOf(t, effects).Length > 0
@@ -1634,7 +1642,7 @@ static partial class Content
         static Combat.Mod[] Modded(Table p) => [.. Enumerable.Range(1, 6).Where(i => Str(p, "imp_type" + i) is "skill" or "ie" && Str(p, "imp_val_str" + i) == "" && Str(p, "imp_func" + i) is "abs" or "per" or "overwrite")
             .Select(i => new Combat.Mod(Str(p, "imp_type" + i) == "ie", Int(p, "imp_id" + i), Str(p, "imp_prop" + i), Str(p, "imp_func" + i), Num(p, "imp_val" + i)))];
         var passives = new SortedDictionary<int, Combat.Passive>();
-        foreach (int id in skills.Values.SelectMany(s => s).Concat(choices.Values.SelectMany(c => c).SelectMany(c => c.Options).Select(o => o.Skill)).Where(s => s.Passive).Select(s => s.Id).Concat(glyphs.Select(g => g.Passive)).Concat(Groundwork.All).Concat(levels.SelectMany(s => s.More.Append(s.Passive))).Distinct())
+        foreach (int id in skills.Values.SelectMany(s => s).Concat(choices.Values.SelectMany(c => c).SelectMany(c => c.Options).Select(o => o.Skill)).Where(s => s.Passive).Select(s => s.Id).Concat(glyphs.Select(g => g.Passive)).Concat(Groundwork.All).Concat(SuiteContent(t).Passives.Values).Concat(levels.SelectMany(s => s.More.Append(s.Passive))).Distinct())
             if (Sub(t["passive_skill"], (long)id) is { } p) passives[id] = new(Changed(p, "duration_effects_type", "duration_effects_params", 4), Modded(p));
         var monsters = new SortedDictionary<int, Table>();
         foreach (var target in t["quest_target"].Values.OfType<Table>())
@@ -1810,7 +1818,7 @@ static partial class Content
         foreach (var (b, _, changes) in Buffs.OfCompany) if (Keep(b) && buffs[b] is { Changes.Length: 0 } band) buffs[b] = band with { Changes = changes };
         foreach (var (id, b) in t["buff"]) if (id is long n && n > 0 && b is Table other && Str(other, "name") != "" && !buffs.ContainsKey((int)n)) from.OtherBuffs[(int)n] = Kept(other, true);
         // Whom the programs of the skills call: many of them have no name, some are only there to be seen or to mark a place
-        foreach (int n in from.Helpers.Concat(Fight.Pills.Keys)) if (Sub(t["new_npcs"], (long)n) is { } helper && Str(helper, "prop_base_model_id") != "") monsters.TryAdd(n, helper);
+        foreach (int n in from.Helpers.Concat(Fight.Pills.Keys).Concat(AllyContent(t).Kinds.Select(k => k.Tid))) if (Sub(t["new_npcs"], (long)n) is { } helper && Str(helper, "prop_base_model_id") != "") monsters.TryAdd(n, helper);
         Program.Log($"{hits.Count} skills with hits, {gives.Count} with {buffs.Count} buffs");
         // How much threat an effect makes, where it is not simply as much as the damage
         var threats = new SortedDictionary<int, double[]>();
@@ -2261,6 +2269,14 @@ static partial class Content
     // The client stores a map as "map << 4 | part".
     static int Map(Table q, string field) => (Int(q, field) is var packed and not 0 ? packed : Int(q, "scene_id")) >> 4;
 
+    /// <summary>The client gives up a whole text if one of its lines has no [d_perform], so such a one is left out. The text cannot be mended: the client looks up its translation by it.</summary>
+    static Quests.Acts? ActsOf(Table? of)
+    {
+        string? Text(string part) => Sub(of, part)?.GetValueOrDefault("text") is string text && text.Split('\n').All(line => line.Contains("[d_perform ")) ? text : null;
+        var acts = new Quests.Acts(Text("AcceptAction"), Text("FinishAction"), Text("SubmitAction"));
+        return acts is { Accepted: null, Finished: null, Submitted: null } ? null : acts;
+    }
+
     static int DialogMap(Table? target, int i) => (int)(target?.GetValueOrDefault("TargetDialogTraceScene" + i) switch { long n => n, Table s => Num(s, 1L), _ => 0 }) >> 4;
 
     static readonly string[] CanDo = ["TargetMonster", "TargetRegion", "TargetGear", "TargetDialog", "TargetInterNpc", "TargetInterGear", "TargetItemTraceScene"];
@@ -2315,12 +2331,4 @@ static partial class Content
         double n => n != 0,
         _ => true,
     };
-
-    /// <summary>The client gives up a whole text if one of its lines has no [d_perform], so such a one is left out. The text cannot be mended: the client looks up its translation by it.</summary>
-    static Quests.Acts? ActsOf(Table? of)
-    {
-        string? Text(string part) => Sub(of, part)?.GetValueOrDefault("text") is string text && text.Split('\n').All(line => line.Contains("[d_perform ")) ? text : null;
-        var acts = new Quests.Acts(Text("AcceptAction"), Text("FinishAction"), Text("SubmitAction"));
-        return acts is { Accepted: null, Finished: null, Submitted: null } ? null : acts;
-    }
 }

@@ -36,12 +36,12 @@ sealed partial class Game
             {
                 double worth = enemy.Npc.Boss ? 10 : _instances.DifficultyOf(enemy.Scene) == 0 ? Loot.Now.Field.WorthOf(enemy.Npc.Rank) : 1; // our own rule
                 Program.Log($"Enemy {enemy.Npc.Tid} defeated by {string.Join(", ", by)}");
-                var shares = _teams!.Share(by);
+                var shares = _teams!.Share(_fight!.Credited(by));
                 lock (_world) foreach (var (pid, share) in shares) if (_online.TryGetValue(pid, out var o)) o.Defeated.Enqueue((enemy.Npc.Tid, enemy.Npc.Level, share * worth));
                 Spoils(enemy, shares);
                 if (enemy.Npc.Boss && _instances.ByUid(enemy.Scene) is { } copy) { _ = Unveil(copy, enemy); OpenGates(copy); }
             },
-            pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Place ?? PartnerOf(pid)?.At; },
+            pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Place ?? PartnerOf(pid)?.At ?? _fight?.AllyOf(pid)?.At; },
             (pid, death, defeated) =>
             {
                 Connection? c;
@@ -52,7 +52,7 @@ sealed partial class Game
                 if (defeated) _ = WearOut(c);
                 if (defeated && c.Place.Copy is { } inside && Dungeons.All.ContainsKey(inside.Book)) c.Happened.Enqueue(Achievements.DungeonFall);
             },
-            pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Stats ?? PartnerOf(pid)?.Outfit.Stats ?? Stats.Bare; },
+            pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Stats ?? PartnerOf(pid)?.Outfit.Stats ?? _fight?.AllyOf(pid)?.Stats ?? Stats.Bare; },
             pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Resources; },
             (pid, type, frame) => { Connection? c; lock (_world) c = _online.GetValueOrDefault(pid); c?.Post(type, frame); },
             (pid, owner, frames) =>
@@ -68,7 +68,12 @@ sealed partial class Game
             pid => { lock (_world) return _online.GetValueOrDefault(pid); },
             _fight.LifeOf,
             (pid, team) => { var frame = World.Team(pid, team); lock (_world) foreach (var o in Viewers(pid)) o.Post(World.SyncUpdate, frame); });
-        _finder = new(_teams.Mates, _teams.SizeOf, _teams.Leads, (c, level) => Allowed(c, (c.Items?.Level ?? 0) >= level, "level too low for the group search"), group => _ = Task.Run(() => EnterTogether(group)));
+        _finder = new(_teams.Mates, _teams.SizeOf, _teams.Leads, (c, level) => Allowed(c, (c.Items?.Level ?? 0) >= level, "level too low for the group search"), group => _ = Task.Run(() => EnterTogether(group)))
+        {
+            People = _teams.People, GoesOn = GoesOn, Fights = copy => _fight.IsBattle(copy.Uid), AddTo = _teams.Join, Returns = ReturnsTo,
+        };
+        _teams.Refills = (leader, size) => RefillOf(leader.Place.Copy) is { } queue && size < Finder.Needed(queue) && GoesOn(leader.Place.Copy!);
+        _teams.Alone += Inherit;
         _trades = new(pid => { lock (_world) return _online.GetValueOrDefault(pid); });
         _friends = new(_store, pid => { lock (_lock) return _holders.GetValueOrDefault(pid); });
         _mail = new(_store, pid => { lock (_lock) return _holders.GetValueOrDefault(pid); }, Keep, (from, to) => _guilds!.Share(from, to, GuildRules.FreeLetters));
@@ -90,7 +95,7 @@ sealed partial class Game
         _fight.Shouted += (pid, channel, text) => _ = Task.Run(() => Shout(pid, channel, text));
         _teams.Grew += (who, others) => Welcomed(who, others, Shouts.Moment.JoinsGroup, Shouts.Moment.GroupGrows);
         _guilds.Grew += (who, others) => Welcomed(who, others, Shouts.Moment.JoinsGuild, Shouts.Moment.GuildGrows);
-        _fight.Raised += (pid, by, death) => { if (!PartnerRises(pid)) _ = Offer(pid, by, death); };
+        _fight.Raised += (pid, by, death) => { if (!PartnerRises(pid) && !AllyRises(pid)) _ = Offer(pid, by, death); };
         _fight.Interrupted += Stopped;
         _fight.DidNothing += NothingHappened;
         _fight.HasTried += pid => _ = Task.Run(() => WriteTryout(pid));
@@ -115,13 +120,17 @@ sealed partial class Game
         _fight.ToOthers = (scene, who, type, frame) => { lock (_world) foreach (var o in Viewers(who, scene)) if (o.Selected is not { } a || Pid(a) != who) o.Post(type, frame); };
         _fight.PlacesChanged = pid => _ = Task.Run(() => RenewBars(pid));
         _fight.Asks = Question;
+        _fight.Landed = (pid, it) => _ = Task.Run(async () => { try { await Land(pid, it); } catch (Exception e) when (e is not OutOfMemoryException) { Program.Log("Fishing: " + e); } });
+        _fight.TackleOf = pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Tackle; };
+        _fight.GleamingFor = pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Gleaming ?? []; };
         _fight.Caught = (pid, tid) => _ = Task.Run(() => KeepSpirit(pid, tid));
         _fight.Taught = Teach;
         (_fight.AreMates, _fight.Beaten, _fight.RestButton, _fight.Hinted) = (AreMates, TellBeaten, RestButton, HintTo);
         _fight.Victor = pid => { lock (_world) _online.GetValueOrDefault(pid)?.Happened.Enqueue(Achievements.DuelWon); };
         _fight.Loser = pid => { lock (_world) _online.GetValueOrDefault(pid)?.Happened.Enqueue(Achievements.DuelLost); };
-        _fight.AimOf = pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Target ?? 0; };
-        _fight.SquadOf = pid => { lock (_world) return _online.GetValueOrDefault(PartnerOf(pid)?.Owner ?? pid)?.Squad ?? 1; };
+        _fight.AimOf = pid => _fight.AllyOf(pid) is { } ally ? ally.Aim : Target(pid);
+        long Target(long pid) { lock (_world) return _online.GetValueOrDefault(pid)?.Target ?? 0; }
+        _fight.SquadOf = pid => { lock (_world) return _online.GetValueOrDefault(PartnerOf(pid)?.Owner ?? _fight.AllyOf(pid)?.Owner ?? pid)?.Squad ?? 1; };
         _fight.TeamOf = pid => { lock (_world) return MatesOf(pid); };
         _fight.LooksOf = pid => { lock (_world) return _online.GetValueOrDefault(pid) is { Selected: { } actor, Outfit: { } outfit } ? Visible.Of(actor, outfit.Worn) : null; };
         if (Config.Now is var set && (set.SkillPrograms || set.Enemies.Programs))
@@ -137,6 +146,7 @@ sealed partial class Game
     readonly Homes _homes;
     internal Homes HomesForTest => _homes;
     internal Fight FightForTest => _fight;
+    internal int SignedInForTest { get { lock (_world) return _signedIn.Count; } }
     internal Connection? PlayerForTest(long pid) { lock (_world) return _online.GetValueOrDefault(pid); }
     internal Task GoForTest(Connection c, Place to, CancellationToken stop) => With(c, stop, () => GoTo(c, to, stop));
     /// <summary>Ends a quest whatever is left to do for it, so that a test can go on behind a fault.</summary>
@@ -158,7 +168,7 @@ sealed partial class Game
     readonly SharedBank _shared;
     readonly AuctionHouse _auction;
     readonly Cooldowns _cooldowns = new();
-    public Task RunWorld(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunReports(stop));
+    public Task RunWorld(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunReports(stop));
 
     readonly HashSet<Task> _playing = [];
 
@@ -197,6 +207,7 @@ sealed partial class Game
     static bool IsHeavy(int msg) => msg is 292 or 304 or 166 or 10 or 262 or World.Unstuck // characters, travelling
         or 11 or 307 or 172 or Biographies.Start or Biographies.Stop or Chapters.Take or Charm.Take or 27 or 188 or 63 or 479 // quests and friendship
         or 258 or 198 or 434 or 395 or 127 or 298 or Bag.ShareSet or Bag.OrderSet or 222 or 140 or 502 // items
+        or RaiseCollection
         or 29 or 158 or 287 or 243 // shops, trading
         or Forge.Strengthen or Forge.Enchanting or Forge.Repair
         or 177 or 34 or 429 or 322 // shop window, wardrobe
@@ -238,7 +249,9 @@ sealed partial class Game
             await GestureMessage(c, msg, a, stop) || // before the mounts, both use 85
             await ExitMessage(c, msg, stop) ||
             await MountMessage(c, msg, a, stop) ||
+            await CollectionMessage(c, msg, a, stop) ||
             await FormMessage(c, msg, a, stop) ||
+            FishingMessage(c, msg, a) ||
             await PetMessage(c, msg, a, stop) ||
             await AstralMessage(c, msg, a, stop) ||
             await InspectMessage(c, msg, a, stop) ||
