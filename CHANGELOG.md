@@ -26,6 +26,8 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
   - COL-001: the fuller module of the main project for collections (levels, shared ones, hidden ones in the world) replaces the smaller one of this line. Achievements, biographies and treasure maps of this line count on it.
   - Kept from this line: portraits for each character, the sides of the war, chapters, charm, the merchants' prices for supplies. What only this line keeps in the bag lies below -200 now, so that both can go on adding places.
   - Checked with the real tables of the client where they are at hand. Casting a line, the pieces of the sets and the figures of the events have to be seen in the real client first, see W72, W73 and the tests of the main project.
+- Improved: **Cast and projectile diagnostics** The combat self-test reports cast and flight times separately.
+
 - Improved: **Heart Demon dungeon guide** now documents the two finder difficulties.
 
 - Improved: **Combat test notes** now include delays seen under load.
