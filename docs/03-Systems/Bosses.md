@@ -3,7 +3,7 @@ id: SYS-BOSSES
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 0d1d00414421a75f93bfac24023521cd403b9966fefb2a87b4b420a8be375cb6
+source_digest: b3b73b294e2d607b13217a391a0d1853dadc1f32dbba3750c66976353f3c7565
 review_interval_days: 30
 sources: [server/Choreography.cs, server/Fight.Choreography.cs, server/Fight.Zones.cs, server/SelfTest.HeartDemon.cs, server/SelfTest.Plain.cs, server/Fight.Rifts.cs, server/Fight.Senses.cs, server/Fight.Roaming.cs, server/Content.Choreography.cs, server/Fight.Shell.cs, server/Fight.Blows.cs, server/Content.Bosses.cs, server/WorldBosses.cs, server/Fight.Enemies.cs, server/Fight.Arena.cs, server/Arenas.cs, server/Fight.Music.cs, server/Music.cs, server/Voices.cs, server/Game.Dungeons.cs, server/Dungeons.cs]
 tests: [D03, D08, D09, D10, D51, D52, D54, D56, D58, D62, D63, D64, D66, T51]
@@ -25,7 +25,7 @@ One JSON file describes one boss for the difficulties in `modes`. The project sh
 | `protects`, `guardedBy` | A buff the boss carries while this helper lives, one stack for each of them. The IDs of the helpers who keep everything away from this one while they live |
 | `strongerBeside` | `npc` with `within` (8 m without a value): beside that one it does the share `damage` more and gets the share `heals` of its health back each second, `buff` shows it, `warn` is what those read who want warnings. It ends 2 m further apart than it begins |
 | `becomes`, `falls`, `dying`, `last` | What this NPC turns into when players defeat it, effects at that place, the skill it uses instead of falling, and the skill it uses when a program takes it away |
-| `rises`, `breaks`, `takes` | The skill it uses first when it gets up after its golden shell was broken. `breaks` is the skill it uses in place of just lying there, its new shell comes when that is over. `takes` is for a helper: when players defeat it, the boss loses one stack of this buff |
+| `rises`, `breaks`, `takes` | The skill it uses first when it gets up after its golden shell was broken. `breaks` is the skill it uses in place of just lying there, its new shell comes when that is over. `takes` is for a helper: when players defeat it, the boss loses one stack of this buff | `shelled` gives a helper a golden shell of its own
 | `carried`, `shatters`, `clears` | For a helper that lies there: whoever uses it gets this buff, whose program ties it to him. `shatters` is the buff of a helper that players have beaten but the programs still need: it stays hidden until one of them gives it health again. It also stays half as long again as its program says, because the boss may come late after a broken shell. `clears` is the buff that the one it has grown on loses when it falls |
 | `swaps` | For a boss: a buff for the number of a helper, `{ "14169": 4109274 }`. When players defeat that helper the boss loses the buff, or gets it if he does not carry it |
 | `thorns` | For a boss: `{ "npcs": [7822], "share": 0.02 }`. Whoever hurts him loses that share of the damage himself, once for each of these helpers that stands |

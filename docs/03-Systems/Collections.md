@@ -3,7 +3,7 @@ id: SYS-COLLECTIONS
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 460cb3823955f06d8defc2480f29b926c871d6d2d64eef39f3c2dbaf83a789ca
+source_digest: 6f4ef961b8ad934f1fa6a493ac9e1ef88ae7fe36fa317a21fbe78e49e655f667
 review_interval_days: 30
 sources: [server/Collectibles.cs, server/Game.Collectibles.cs, server/Content.Collectibles.cs, server/Content.Hidden.cs]
 tests: [W72, W75, T22]

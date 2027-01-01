@@ -156,8 +156,8 @@ static partial class SelfTest
             Expect(boss.Run?.Phase.Name == "B" && came.Count == 3 && fight.On(scene).Length == 4, "bei 70 % ruft er drei Helfer");
             Expect(fight.Skip(scene, "9")!.Contains("2 B") && fight.Skip(scene, "C")!.Contains("C") && fight.On(scene).Length == 1, "der Befehl wechselt die Phase, die Helfer gehen");
             places[1] = places[1] with { X = 90000 }; places[2] = places[2] with { X = 90000 };
-            await Comes(() => boss.Run is null);
-            Expect(boss.Run is null && boss.Hp == boss.MaxHp && rewards == 0, "laufen alle weg, beginnt der Kampf beim nächsten Mal von vorn");
+            await Comes(() => boss.Run is null && boss.Hp == boss.MaxHp); // first it forgets them, then it recovers
+            Expect(boss.Run is null && boss.Hp == boss.MaxHp && rewards == 0, $"laufen alle weg, beginnt der Kampf beim nächsten Mal von vorn");
             File.WriteAllText(file, Json.Replace("990001", "990002")); File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(5));
             await Task.Delay(2100);
             Expect(Choreography.Of(990001, 0) is null && Choreography.Of(990002, 3) is not null, "eine geänderte Datei gilt ohne Neustart");

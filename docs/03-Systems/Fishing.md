@@ -3,7 +3,7 @@ id: SYS-FISHING
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 63398775ae32c4c004947f34066a4a0433c00cc27890130b5addee5d549a3e1b
+source_digest: f84209b5d1f5513501911763e8304f1cc666f191b797353f98183172087d0235
 review_interval_days: 30
 sources: [server/Fishing.cs, server/Fight.Fishing.cs, server/Game.Fishing.cs, server/Game.FishBook.cs, server/Content.Fishing.cs]
 tests: [T18, T19]

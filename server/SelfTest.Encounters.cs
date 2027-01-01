@@ -93,6 +93,12 @@ static partial class SelfTest
         """;
     const string Helper = """{ "boss": 615, "name": "Helfer", "modes": [4], "basic": 4100006, "phases": [ { "name": "A", "steps": [ { "at": 50, "skill": 4100001 } ] } ] }""";
 
+    static async Task<bool> EncounterPart()
+    {
+        try { await Encounters(); Console.WriteLine("Teil Begegnungen bestanden"); return true; }
+        catch (Exception e) { Console.WriteLine($"Teil Begegnungen FEHLGESCHLAGEN: {e.Message}"); return false; }
+    }
+
     static async Task Encounters()
     {
         static string Wrong(string json) { try { Choreography.Read(json); return ""; } catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { return e.Message; } }
