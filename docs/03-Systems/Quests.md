@@ -180,7 +180,7 @@ The window is empty until the server fills it. The client asks for the list only
 
 The button of the dungeon of the day opens the [search for one of several dungeons](Finder.md#one-of-several-dungeons). The dungeon counts however one gets there.
 
-Left out: arenas, battlefields, small games, seasonal events and bounties on map 33, which has no travel point. The window shows them all the same, with the text of the quest they had. For ten of them the server sends that text and nothing else (`Activities.OnlyDescribed`), no quest is accepted and no reward is promised.
+Left out: arenas, battlefields, small games, seasonal events and bounties on map 33, which has no travel point. The window shows them all the same, with the text of the quest they had. For ten of them the server sends that text and nothing else (`Activities.OnlyDescribed`), no quest is accepted and no reward is promised. Since export 154 the window shows the rewards the client names for these too, without promising them: Game of Eternity, Land of Emerald Clouds, Hidden Treasure and the arena. The raid experience (dungeon_weekly) has no text in the client itself.
 
 Public sources, read 2026-12-30: [player wiki on 秘境讨伐](https://wiki.biligame.com/gjqtwiki/秘境讨伐) (daily, one random small dungeon to 100 percent, new at 6:00), [on 问道修行](https://wiki.biligame.com/gjqtwiki/问道修行) (general). Nothing was found on the weekly ones.
 

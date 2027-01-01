@@ -44,7 +44,7 @@ static partial class Content
             if (Sub(t["daily_practice"], key) is not { } a) return;
             long money = pays;
             List<Activities.Gift> gifts = [.. gives];
-            if (kind != Activities.Described) foreach (Match m in Regex.Matches(Unwrapped(Str(a, "reward_total_des")), @"([^\s*（]+)\*([\d.]+)"))
+            foreach (Match m in Regex.Matches(Unwrapped(Str(a, "reward_total_des")), @"([^\s*（]+)\*([\d.]+)"))
             {
                 double number = double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
                 if (m.Groups[1].Value == MoneyWord) money = (long)Math.Round(number * 1000);

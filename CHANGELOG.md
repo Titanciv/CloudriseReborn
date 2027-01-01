@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Fixed: **Rewards in the weekly window** Activities we cannot play yet show at least what the client promises for them.
+  - Game of Eternity, Land of Emerald Clouds, Hidden Treasure and the arena. Export 154. W76.
+
 - Improved: **Your own dungeons** A part with a boss is over when the boss has fallen, whoever else still stands there.
 
 - Improved: **The selection remembers your character** It stands on the one you played last.

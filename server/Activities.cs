@@ -110,6 +110,6 @@ static class Activities
     public static LuaTable Record(Activity a, State s, long money) => Change(a, s).Set("blacklist_npc", new LuaTable()).Set("templ", Template(a, s, money));
     public static LuaTable Change(Activity a, State s) => new LuaTable().Set("ID", QuestOf(a, s).Id).Set("status", StatusOf(a, s)).Set("progress", Progress(a, s));
 
-    /// <summary>The rewards that have a use here. The client also names fragments of a system the server does not have.</summary>
-    public static IEnumerable<Gift> Given(Activity a) => a.Gifts.Where(g => g.Item >> 24 == 2);
+    /// <summary>The rewards that have a use here. The client also names fragments of a system the server does not have. For those one can only read about it is what the client says.</summary>
+    public static IEnumerable<Gift> Given(Activity a) => a.Kind == Described ? a.Gifts : a.Gifts.Where(g => g.Item >> 24 == 2);
 }
