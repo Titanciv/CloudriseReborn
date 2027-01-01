@@ -98,6 +98,9 @@ sealed class Connection(TcpClient tcp, Stream net, System.Net.IPAddress from, in
     public bool AgendaTold; // the client knows how far the player is with the goals of the season
     public Game.Trip? Trip; // on the way to a travel point, see Game.Traffic.cs
     public Game.Heels? Heels; // going after another player, see Game.Traffic.cs
+    public int[] Functions = []; // of the General page, as the client knows them, see Game.General.cs
+    public long PoseStamp, ActStamp, PoseMode; // the pose of its figure
+    public Game.WayBack? Back; // where a talisman was used
     public (Travel.Lift Lift, long Since)? Lifting; // a cutscene is running, then the player is taken up
     public (string Scene, long Until)? Watching; // a cutscene of a dungeon, see Game.Scenes
     public (Story.Scene Scene, int Quest)? Telling; // the one that is playing belongs to a quest, see Game.Story

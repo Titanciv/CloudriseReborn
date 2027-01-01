@@ -20,6 +20,7 @@ sealed partial class Game
         [("scripts/common/player.lua", "OnPlayerClickReviveButton")] = ReviveButton,
         [(ComplaintScript, "Complaint")] = ComplaintButton,
         [(FishingScript, "GetGDMFishBookInfo")] = FishInfoButton,
+        [(JourneyScript, "OnPlayerClickSceneIcon")] = JourneyButton,
         [("scripts/emotionaction/finger_guess.lua", "EmotionChooseResponse")] = GuessButton,
         [("scripts/combat/buff/2015.lua", "OnFollowPlayer")] = FollowButton,
         [("scripts/common/dance_beili.lua", "OnPlayerDanceEnd")] = DanceButton,
@@ -71,6 +72,10 @@ sealed partial class Game
     {
         switch (msg)
         {
+            case PoseMode when c.InWorld && a is [long mode and (0 or 2)]:
+                c.PoseMode = mode;
+                ShowAround(Pid(c.Selected!), World.PosesBy(Pid(c.Selected!), mode));
+                break;
             case InvokeServer when a is [string script, string function, ..]:
                 if (!Buttons.TryGetValue((script, function), out var button)) c.Log($"Window button {Pickle.Dump(function)} is not answered yet");
                 else if (c.InWorld && c.Selected is not null && Holds(c) && !await button(c, a[2..], stop)) c.Log($"Window button {function}: unexpected values");

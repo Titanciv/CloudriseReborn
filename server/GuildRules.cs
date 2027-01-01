@@ -22,10 +22,10 @@ static class GuildRules
     public static long ExpFor(int level) => Data.Levels.GetValueOrDefault(level);
 
     /// <summary>The numbers of abilities that have a rule of their own.</summary>
-    public const int FreeLetters = 11, MoreGathering = 101, FasterRevival = 105, CheaperRepair = 113;
+    public const int FreeLetters = 11, MoreGathering = 101, FasterTalismans = 103, CallsChest = 104, FasterRevival = 105, CallsMembers = 108, CheaperRepair = 113;
     const string KillExp = "prop_num_rat_kill_exp";
 
     /// <summary>Whether the ability does something on this server. The others cannot be bought: nobody should pay for nothing.</summary>
-    public static bool Works(int id) => id is FreeLetters or MoreGathering or FasterRevival or CheaperRepair || Abilities.GetValueOrDefault(id) is { } a && (a.Pages > 0 || a.Places > 0 || a.Prop == KillExp);
+    public static bool Works(int id) => id is FreeLetters or MoreGathering or FasterTalismans or CallsChest or FasterRevival or CallsMembers or CheaperRepair || Abilities.GetValueOrDefault(id) is { } a && (a.Pages > 0 || a.Places > 0 || a.Prop == KillExp);
     public static double KillBonus(int id) => Abilities.GetValueOrDefault(id) is { Prop: KillExp } a ? a.Value : 0;
 }

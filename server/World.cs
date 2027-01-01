@@ -638,6 +638,9 @@ static class World
             default: p.Add(property, Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture)); break;
         }
     }
+    /// <summary>Another pose, see <see cref="General.PoseAfter"/>. In a gesture it is the number of the next variant. Mode 2: the client changes the pose by itself, 1: the player has chosen one.</summary>
+    public static byte[] Posed(long id, bool acts, long stamp, long mode) { var p = new Props(); p.Add(acts ? 169 : 168, stamp); p.Add(170, mode); return Update(id, p); }
+    public static byte[] PosesBy(long id, long mode) { var p = new Props(); p.Add(170, mode); return Update(id, p); }
     /// <summary>Another set of moves (prop_sys_action, a row of monster_action) for somebody who keeps his body, 0 for his own ones.</summary>
     public static byte[] Stance(long id, int moves) { var p = new Props(); p.Add(224, (long)moves); return Update(id, p); }
 

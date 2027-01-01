@@ -51,6 +51,7 @@ sealed partial class Game
                         await HoldAtGate(c, stop);
                         await WatchScenes(c, stop);
                         await WatchBiography(c, stop);
+                        await WatchFunctions(c, stop);
                         await WatchEvents(c, stop);
                         await Quests.WatchTalks(c, stop);
                         if (!c.InWorld) break; // it can lead to another map
@@ -188,6 +189,7 @@ sealed partial class Game
                 await SendCoins(c, stop);
                 await SendMounts(c, stop);
                 await TellElixirs(c, stop);
+                await ArriveWithFunctions(c, stop);
                 await ShowShouts(c, stop);
                 _fight.TakeSide(Pid(c.Selected!), Sides.Rules.Enabled ? SideOf(c) : Sides.None);
                 await SendBounties(c, stop);
@@ -358,6 +360,7 @@ sealed partial class Game
     void Vanish(Connection c)
     {
         _trades.Left(c); // first, the client still listens
+        if (c.Selected is { } leaving) CloseCalledBy(Pid(leaving), General.Chest);
         LeaveEvents(c);
         lock (_world)
         {

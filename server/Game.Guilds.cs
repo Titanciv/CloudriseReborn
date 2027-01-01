@@ -42,7 +42,7 @@ sealed partial class Game
             case 107 when At(a, 0) is { } kind: _guilds.SetNextKind(c, kind); break;
             case 33 when At(a, 0) is { } rank && a.ElementAtOrDefault(1) is LuaTable pages: _guilds.SetBankRights(c, rank, pages); break;
             case 12: _guilds.CloseBank(c); break;
-            case 148 or 398 or 176 when !Allowed(c, Shops.AtGuildBank(c.Place), "using the guild bank from afar"):
+            case 148 or 398 or 176 when !Allowed(c, AtGuildChest(c), "using the guild bank from afar"):
                 _guilds.TooFarFromBank(c);
                 if (msg == 398 && At(a, 0) is Bag.Pack && At(a, 1) is > 0 and < 1000 and var held) { c.Items.Refuse(Bag.Pack, (int)held); await ItemNews(c, stop); }
                 break;

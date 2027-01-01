@@ -8,6 +8,8 @@
 | 500, 184 | Client | Wear a title, take off the one of a place (1 or 2) |
 | 423, 760 | Server | A portrait is new or gone |
 | 461, 242, 751 | Server | All titles, a new one, one that is gone |
+| 58 | Client | Mode of the poses: 2 the client changes them by itself, 0 it does not. The server answers with property 170. Property 168 is the stamp of the pose for standing, 169 that of a gesture, see [General page](../03-Systems/General-Page.md) |
+| 85 | Client | Function of the General page by its number in `collection` |
 | 467 | Client | RemoteInvokeToServer, allowlisted script and method |
 | 714 | Server | RemoteInvokeToClient, exported handler |
 | 467 | Client | Report a player: `scripts/common/complaint.lua`, Complaint with reason, pid, name and for `advertisement` and `rude` the source text of the chat line, if there is one. Reasons: negative, afk, advertisement, rude, waigua (cheating), gongzuoshi (gold farming). `custom` has reason, pid, text. No answer is known, the server writes a chat line. Read from the client scripts, not seen in the real client yet |

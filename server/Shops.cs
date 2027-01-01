@@ -189,6 +189,9 @@ static class Shops
 
     public static bool AtGuildBank(Place at) => On(at.Map).Any(m => m.Shop == GuildBank && Near(at, m.Npc));
     public static bool IsGuildBank(Place at, long uid) => Of(at, uid)?.Id == GuildBank;
+    static readonly Lazy<Quests.Npc?> _chest = new(() => Data.Merchants.Where(m => m.Value.ContainsValue(GuildBank)).SelectMany(m => On(m.Key)).FirstOrDefault(m => m.Shop == GuildBank).Npc);
+    /// <summary>One of the chests of the guild bank, for a member who calls it elsewhere. Null if no map has one.</summary>
+    public static Quests.Npc? ChestOfGuilds => _chest.Value;
 
     static bool Near(Place at, Quests.Npc n) => Math.Pow(n.X - at.X, 2) + Math.Pow(n.Y - at.Y, 2) + Math.Pow(n.Z - at.Z, 2) < Reach * Reach;
 

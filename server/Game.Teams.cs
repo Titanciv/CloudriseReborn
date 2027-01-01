@@ -78,7 +78,7 @@ sealed partial class Game
     async Task RunTeams(CancellationToken stop)
     {
         using var clock = new PeriodicTimer(TimeSpan.FromSeconds(1));
-        try { while (await clock.WaitForNextTickAsync(stop)) try { _teams.Tick(); _finder.Tick(); SettleDrops(); Band(); Regrow(); } catch (Exception e) { Program.Log("Teams: " + e); } }
+        try { while (await clock.WaitForNextTickAsync(stop)) try { _teams.Tick(); _finder.Tick(); SettleDrops(); Band(); Regrow(); CloseOldCalled(); } catch (Exception e) { Program.Log("Teams: " + e); } }
         catch (OperationCanceledException) { }
     }
 }

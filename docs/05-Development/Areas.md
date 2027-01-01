@@ -41,6 +41,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 4 | 1 | [LNT-001](Tasks/LNT-001.md) · Hunt spirits with the Underworld Lantern | review | — | T53 |
 | 4 | 1 | [WBO-001](Tasks/WBO-001.md) · Locate and track world bosses | review | — | T16, K20 |
 | 4 | 2 | [EXP-001](Tasks/EXP-001.md) · Follow treasure maps and recover buried loot | review | — | T11 |
+| 6 | 1 | [GEN-001](Tasks/GEN-001.md) · Make the functions of the General page work | review | — | W74, S55 |
 | 6 | 2 | [EXP-002](Tasks/EXP-002.md) · Show exploration progress and area rewards | review | — | T12 |
 | 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | review | — | T14 |
 | 6 | 3 | [MNT-001](Tasks/MNT-001.md) · Improve mounts and ride together | blocked | — | T61, K02 |

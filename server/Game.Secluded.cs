@@ -5,6 +5,7 @@ sealed partial class Game
 {
     const long FirstWay = 5_000_000;      // apart from the other boxes: groups, trades, rock-paper-scissors, friends and guilds
     const int WayPatience = 60_000;
+    const int CalledByMate = -1; // in the place of a quest: somebody of the guild has called, see Game.General.cs
     long _lastWay = FirstWay;
 
     /// <summary>The window that asks the player, which quest it is for (0 for the way out) and where it leads.</summary>
@@ -49,9 +50,9 @@ sealed partial class Game
         c.Way = null;
         await c.Send(stop, Trades.BoxGone, box);
         if (!c.InWorld || c.Quests is not { } s) return true;
-        if (!yes) { await Tell(c, "Type !story whenever you want to go there", stop); return true; }
+        if (!yes) { if (way.Quest != CalledByMate) await Tell(c, "Type !story whenever you want to go there", stop); return true; }
         // The quest may have gone on in the meantime.
-        if ((way.Quest == 0 ? way.To : Secluded.WayOf(s, way.Quest, c.Place.Map, c.Before)) is { } to) await Follow(c, to, stop);
+        if ((way.Quest is 0 or CalledByMate ? way.To : Secluded.WayOf(s, way.Quest, c.Place.Map, c.Before)) is { } to) await Follow(c, to, stop);
         else await Tell(c, "Your quest does not need this way any more", stop);
         return true;
     }

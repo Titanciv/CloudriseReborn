@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- New: **The General page of the skill window** Sit down to recover, change your pose, open a way to the place of your class or to your home and back, and travel anywhere over the world map.
+  - GEN-001: group 401 of the client table collection by message 85. Skill 1000003 and its program, properties 168 to 170, portals for the group with a way back, 467 map_transport with the values MapTranspot by 744. Talents 103, 104 and 108 of a guild work and can be bought: shorter rests, its chest, calling its members.
+  - How the talismans were given out is not in the client, so that is an estimate, as are the two minutes of a way and its look. Export 149. New group `allgemein` of the self-test with 39 checks. No real client yet (W74, S55).
+
 - Improved: **Both lines of the server in one again** Fishing, set bonuses, companions, public events and explored maps now work together with everything this version already had.
   - Joined with the main project up to 627ab6b: FSH-001, FSH-002, EQP-051, EXP-002, PET-001, GRP-003, DNG-002, EXP-004, DYE-001 and OPS-006. Export 148, database step 27.
   - COL-001: the fuller module of the main project for collections (levels, shared ones, hidden ones in the world) replaces the smaller one of this line. Achievements, biographies and treasure maps of this line count on it.
