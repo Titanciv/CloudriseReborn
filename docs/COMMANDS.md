@@ -44,6 +44,8 @@ Players who register themselves are never administrators.
 
 `!compass` uses the treasure compass. At a Dragonstar it surveys your treasure maps of that place, elsewhere it switches its pointing on and off.
 
+`!arena` signs you up for a fight of two teams, three against three, or off again. `!arena 5` is the one for five against five. In a group its leader signs up everybody, and a group always stays together. The same works with the buttons in the client's window for fights between players. It begins when both teams are complete, or with fewer players once nobody else has come for half a minute, `!arena now` does not wait. `!arena practice now` lets your own group fight among itself without a score. `!arena top` shows the best fighters, `!leave` gives a match up. An administrator chooses the map with `!arena map 1907`, 0 leaves it to chance again.
+
 `!side` opens the window for the red and the blue side, or tells the one you have chosen. `!side leave` takes you out of it, from the week after joining on. Faction mode, which lets players of the other side attack you and you them, is a button in the skill window (K) on the page General. Administrators also have `!side red`, `!side blue`, `!side on` and `!side off` at any time.
 
 `!hints off` ends the hints for beginners, `!hints on` shows all of them again.

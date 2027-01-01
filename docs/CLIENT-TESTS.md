@@ -272,7 +272,7 @@ These scenarios describe acceptance goals. Confirm version support and rules bef
 | T41 | open | GLD-002 — Visit as a member and outsider, change rank and leave the guild. Check access and safe return. |  |
 | T42 | open | GLD-003 — Enroll two eligible guilds, contest an objective and check results, departure and cleanup. |  |
 | T43 | open | PVP-002 — Form opposing teams, decline and restart, cross a boundary and finish. Check victory and restored states. |  |
-| T44 | open | PVP-003 — Accept an arena match, finish and spend an award. Check forfeit and duplicate settlement. |  |
+| T44 | open | PVP-003 — Two players of level 37 or higher, outside of dungeons. Open the window for fights between players: does it open, does the page of the arena show a score of 1000, and do its buttons work at this hour? Both sign up alone. After half a minute both are asked: are the faces of both teams there, also on the loading screen? Each stands at one end of an arena, the other one has a red name and cannot be hit before the countdown is over. Win two rounds: does the loser get up with the next one? Seals, hearts and halves of tokens lie in the bag, the score on the page is higher, both are back where they were. Then `!arena practice now` as a group of two, and give one up with `!leave`. Buy something for seals from Zhong Zu on Cloudrise (`!npc 2071`). |  |
 | T45 | open | PVP-004 — Cancel once, join opposing teams and complete an objective. Check scoring, exit and return to the original map. |  |
 | T46 | open | PVP-005 — Compare a win, a loss and a weekly reset. Claim once and retry after relog. |  |
 | T47 | open | EVT-001 — Fly a valid route, skip a checkpoint and retry. Compare times, finish and restored flight controls. |  |

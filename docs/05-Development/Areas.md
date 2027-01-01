@@ -117,7 +117,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | Phase | Priority | Task | Status | Depends on | Client checks |
 |---|---|---|---|---|---|
 | 5 | 1 | [PVP-001](Tasks/PVP-001.md) · Verify duel boundaries | in-progress | — | K08, S08 |
-| 5 | 1 | [PVP-003](Tasks/PVP-003.md) · Enter arenas and earn currency | backlog | [PVP-001](Tasks/PVP-001.md) | T44 |
+| 5 | 1 | [PVP-003](Tasks/PVP-003.md) · Enter arenas and earn currency | review | [PVP-001](Tasks/PVP-001.md) | T44 |
 | 5 | 2 | [CMP-001](Tasks/CMP-001.md) · Join a faction and fight in the open world | review | [PVP-001](Tasks/PVP-001.md) | T56, S54 |
 | 5 | 2 | [PVP-002](Tasks/PVP-002.md) · Fight team duels | backlog | [PVP-001](Tasks/PVP-001.md) | T43, S08 |
 | 5 | 2 | [PVP-004](Tasks/PVP-004.md) · Queue for battlegrounds | backlog | [PVP-003](Tasks/PVP-003.md) | T45 |

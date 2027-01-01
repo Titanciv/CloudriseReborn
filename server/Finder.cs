@@ -18,10 +18,10 @@ sealed class Finder(Func<long, IReadOnlyList<Connection>> mates, Func<long, int>
     internal required Func<Connection, Dungeons.Queue, bool, bool> Returns { get; init; }
 
     // To the client
-    const int Began = 540, Ended = 2, Matched = 514, MatchOver = 125, State = 781, AskRoles = 507, Operated = 22, Busy = 766;
+    internal const int Began = 540, Ended = 2, Matched = 514, MatchOver = 125, State = 781, AskRoles = 507, Operated = 22, Busy = 766;
     // From the client
     public const int Join = 528, Cancel = 348, Answer = 430, Ask = 471, Roles = 227;
-    const int Refuse = 2, Accept = 3;
+    internal const int Refuse = 2, Accept = 3;
 
     /// <summary>The client gives everybody 15 seconds to choose the roles. This is a little more, and how long a leader waits before asking the group again.</summary>
     const int RolePatience = 20_000, AskAgain = 5_000;

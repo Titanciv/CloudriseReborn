@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 152; // raise it when the exported files change, then they are created again
+    public const int Version = 153; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -112,7 +112,7 @@ static partial class Content
         ["fightnpc_list"] = 3,
         ["home_objects"] = 3, ["home_recipe_templates"] = 5, ["home_recipe_learn_templates"] = 5, ["model_binds_home"] = 2, ["quest_templates"] = 5,
         ["model_avatar_configs"] = 2,
-        ["charming_awards"] = 3, ["charming_group"] = 5,
+        ["charming_awards"] = 3, ["charming_group"] = 5, ["pvprank"] = 2, ["pvp5v5rank"] = 2,
     };
 
     /// <summary>What the files are made from. Each file has its own method below, a new one also gets a line in <see cref="Export"/>.</summary>
@@ -180,6 +180,7 @@ static partial class Content
         WriteRecruitment(from);
         WriteExteriors(from);
         WriteCharm(from);
+        WriteArena(from);
         WriteHonors(from);
         WriteAchievements(from);
         WriteShops(from); // after the quests, which place the merchants
@@ -1393,7 +1394,7 @@ static partial class Content
         {
             var row = Sub(t["shops"], (long)id);
             shops[id] = new(Str(row, "name"), Int(row, "type"), [.. goods.GetValueOrDefault(id, []).Select(g => g.Tid).Where(i => IsOfUse(t, i) || i >> 24 is 5 or 6 or 7 || i >> 24 == 4 && Int(Sub(t["items"], (long)i), "klass") == 6)], Num(row, "repair_coef"),
-                id == ArenaShops.ForMoney ? 0 : CloudriseReborn.Shops.Writ);
+                ArenaShops.CurrencyOf(id));
             Program.Log($"Shop {id}: {shops[id].Goods.Length} goods against players");
         }
         // The smith sells nothing, here is only what the map calls that kind of service
@@ -1421,7 +1422,7 @@ static partial class Content
     static readonly int[] FactionShops = [61, 33, 42, 43, 48, 35, 38, 47, .. ClassShops, 504, 505];
     const int AttendanceShop = 60;
     /// <summary>Of the trader for equipment against players the guide of the client only names this older shop, of whose goods this server knows none, not those of version 2.1.</summary>
-    const int ArenaGuide = 17;
+    const int ArenaGuide = 17, SealGuide = 263; // the second one is the neighbour's
 
     static int FactionOf(Dictionary<string, Table> t, int shop) => t["reputation"].Values.OfType<Table>().Where(r => Sub(r, "shop_id")?.ContainsValue((long)shop) == true).Select(r => Int(r, "ID")).FirstOrDefault();
 
@@ -1430,8 +1431,9 @@ static partial class Content
     {
         var guide = t["helper_guide"].Values.OfType<Table>().Where(g => Int(g, "shop_id") > 0).ToLookup(g => Int(g, "shop_id"), g => int.TryParse(Unwrapped(Str(g, "shop_npc")), out int npc) ? npc : 0);
         var places = GuidePlaces(t);
-        return [.. FactionShops.Append(AttendanceShop).Append(ArenaGuide).SelectMany(shop => places.Keys.Where(p => p.Tid == guide[shop].FirstOrDefault()).Take(1)
-            .Select(p => (shop == ArenaGuide ? ArenaShops.ForWrits : shop, p.Tid, p.Map, shop == AttendanceShop ? CloudriseReborn.Shops.Attendance : shop == ArenaGuide ? CloudriseReborn.Shops.Writ : 0)))];
+        return [.. FactionShops.Append(AttendanceShop).Append(ArenaGuide).Append(SealGuide).SelectMany(shop => places.Keys.Where(p => p.Tid == guide[shop].FirstOrDefault()).Take(1)
+            .Select(p => (shop switch { ArenaGuide => ArenaShops.ForWrits, SealGuide => ArenaShops.ForSeals, _ => shop }, p.Tid, p.Map,
+                shop switch { AttendanceShop => CloudriseReborn.Shops.Attendance, ArenaGuide => ArenaShops.CurrencyOf(ArenaShops.ForWrits), SealGuide => ArenaShops.CurrencyOf(ArenaShops.ForSeals), _ => 0 })))];
     }
 
     /// <summary>Their merchants, as the guide in the client knows them: who, where, for which currency.</summary>

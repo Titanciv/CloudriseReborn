@@ -244,6 +244,7 @@ sealed partial class Bag
 
     // What only this line of the server keeps lies below -200, so that it never meets what main adds.
     const int CharmPlace = -201;
+    const int ArenaWeek = -210, ArenaSeals = -211, ArenaDay = -212;
     /// <summary>The rewards of the wardrobe that were taken: the sum and the thing.</summary>
     public IEnumerable<(int Sum, int Item)> CharmTaken => _claims.Where(c => c.Key is { Map: 0, Mode: CharmPlace }).Select(c => (c.Key.Source, (int)c.Value));
     public bool HasCharm(int sum) => _claims.ContainsKey((0, CharmPlace, sum));
@@ -263,6 +264,11 @@ sealed partial class Bag
         _claims.TryRemove((0, TitlePlace, title), out _);
         foreach (var worn in _claims.Where(c => c.Key is { Map: 0, Mode: TitleWorn } && c.Value == title)) _claims.TryRemove(worn);
     }
+    /// <summary>Seals of the arena in this week, and the victories of this day together with friends, both for each kind of arena.</summary>
+    public long SealsWon(int search, long week) => _claims.GetValueOrDefault((0, ArenaWeek, search)) == week ? _claims.GetValueOrDefault((0, ArenaSeals, search)) : 0;
+    public void WinSeals(int search, long week, long count) { long sum = SealsWon(search, week) + count; _claims[(0, ArenaWeek, search)] = week; _claims[(0, ArenaSeals, search)] = sum; }
+    public int WonWithFriends(int search, long day) => Counted((0, ArenaDay, search), day);
+    public void WinWithFriends(int search, long day) => CountOne((0, ArenaDay, search), day);
     public int TitleAt(int place) => (int)_claims.GetValueOrDefault((0, TitleWorn, place));
     public void WearTitle(int place, int title) { if (title != 0) _claims[(0, TitleWorn, place)] = title; else _claims.TryRemove((0, TitleWorn, place), out _); }
     public void Miss(int tier, long count) { if (count > 0) _claims[(0, tier, 0)] = count; else _claims.TryRemove((0, tier, 0), out _); }
@@ -882,6 +888,17 @@ sealed partial class Bag
             count -= n;
         }
         return true;
+    }
+
+    /// <summary>飞钱珮: each half of the token is worth nothing alone. The client says that the two turn into a hundred silver by themselves as soon as somebody has both.</summary>
+    public const int FirstHalf = 33554491, OtherHalf = Matches.HalfToken, BothHalves = 100;
+    /// <summary>Returns how many pairs there were.</summary>
+    public int JoinHalves()
+    {
+        int pairs = Math.Min(Count(FirstHalf), Count(OtherHalf));
+        if (pairs < 1 || !Remove(FirstHalf, pairs) || !Remove(OtherHalf, pairs)) return 0;
+        Pay((long)pairs * BothHalves);
+        return pairs;
     }
 
     /// <summary>Uses up some of one stack of the bag.</summary>

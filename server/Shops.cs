@@ -48,16 +48,16 @@ static class Shops
     public const int Smith = -5;
     // The client names no price in these currencies, so they are our own. Worth of one Dew coin, of which the bounties give 5 to 20 each,
     // against 80 to 700 of the others for one world boss.
-    static double Worth(int currency) => currency switch { DreamSand => 20, Writ => 10, Token => 2, SandalNote => 1.3, Attendance => 0.2, _ => 1 };
+    static double Worth(int currency) => currency switch { DreamSand => 20, Writ or Matches.Seal => 10, Token => 2, SandalNote => 1.3, Attendance => 0.2, _ => 1 };
     public const int DewCoin = 33554449, SandalNote = 33554450, Token = 33554490, DreamSand = 33554511;
     /// <summary>From the boxes of the calendar.</summary>
     public const int Attendance = 33554533;
     /// <summary>Writ of the Continents, which the original gave for fights against players. The one the activities of version 2.1 name.</summary>
     public const int Writ = 33554600;
 
-    static int[] Arena => ArenaShops.All;
-    static readonly string[] ArenaNames = ["Equipment for money (item level 235)", "Equipment for writs (240 to 245)", "Advanced equipment for writs (255)", "Jewellery for writs (245 to 255)"];
-    static bool IsArena(int shop) => Array.IndexOf(Arena, shop) >= 0;
+    /// <summary>The shops of one of the two traders for equipment against players, with what he calls them. Empty for every other shop.</summary>
+    static (int Shop, string Name)[] Family(int shop) => ArenaShops.Traders.FirstOrDefault(t => t.Any(s => s.Shop == shop)) ?? [];
+    static bool IsArena(int shop) => Family(shop).Length > 0;
     // Our own prices, no source names any. The original let somebody earn a few thousand writs a week.
     static bool ForDuels(int tid) => Equips.Of(tid) is { Pvp: true };
     static int EquipmentWrits(int tid) => (tid >> 24 == 5 ? 2400 : 1200) * (Equips.Of(tid)!.Level >= 255 ? 2 : 1);
@@ -114,7 +114,7 @@ static class Shops
         if (m.Id == Guild) { await c.Send(stop, Guilds.Open, uid); return true; }
         if (m.Id == Smith) { await c.Send(stop, Forge.Open, uid); return true; }
         if (m.Id == GuildBank) return false; // Game opens it, it needs to know the guild
-        if (IsArena(m.Id)) { await AskArena(c, uid, stop); return true; }
+        if (Family(m.Id) is { Length: > 0 } several) { await AskArena(c, uid, several, stop); return true; }
         if (m.Id == Auction) { if (Config.Now.Auction.Enabled) await c.Send(stop, AuctionHouse.Open, uid); return true; }
         await Present(c, bag, uid, m.Id, m.Shop, stop);
         return true;
@@ -128,18 +128,18 @@ static class Shops
     /// One trader with several shops asks which it shall be, like the warehouse keeper. How the original led there is not in the client.
     /// Whoever clicks again without an answer gets one shop after the other, so that nobody is kept from any of them.
     /// </summary>
-    static async Task AskArena(Connection c, long trader, CancellationToken stop)
+    static async Task AskArena(Connection c, long trader, (int Shop, string Name)[] shops, CancellationToken stop)
     {
         if (c.Keeper is { } asked && asked.Uid == trader && Environment.TickCount64 - asked.At < SharedBank.Patience)
         {
-            int next = c.ArenaTurn++ % Arena.Length;
-            await ShowArena(c, trader, Arena[next], stop);
+            int next = c.ArenaTurn++ % shops.Length;
+            await ShowArena(c, trader, shops[next].Shop, stop);
             c.Keeper = (trader, Environment.TickCount64); // the next click goes on
             return;
         }
         (c.Keeper, c.ArenaTurn) = ((trader, Environment.TickCount64), 0);
         await c.Send(stop, SharedBank.Choice, "What would you like to see?", new LuaTable(),
-            new LuaTable([.. Arena.Select((shop, i) => (object?)new LuaTable().Set("text", ArenaNames[i]).Set("data", (long)shop))]), "npc", trader);
+            new LuaTable([.. shops.Select(s => (object?)new LuaTable().Set("text", s.Name).Set("data", (long)s.Shop))]), "npc", trader);
     }
 
     /// <summary>True if this answer was for a trader with several shops.</summary>
@@ -147,7 +147,7 @@ static class Shops
     {
         if (Of(c.Place, trader) is not { } m || !IsArena(m.Id)) return false;
         c.Keeper = null;
-        if (answer is > 0 and <= int.MaxValue && IsArena((int)answer)) await ShowArena(c, trader, (int)answer, stop);
+        if (Family(m.Id).Any(s => s.Shop == answer)) await ShowArena(c, trader, (int)answer, stop);
         return true;
     }
 
@@ -197,7 +197,7 @@ static class Shops
 
     /// <summary>Whether the player stands at this merchant. The client sends NPC and shop with everything it does there.</summary>
     static Shop? Visited(Connection c, long? uid, long? shop) => uid is { } u && Of(c.Place, u) is { } m && Near(c.Place, m.Npc)
-        ? m.Id == shop ? m.Shop : IsArena(m.Id) && shop is > 0 and <= int.MaxValue && IsArena((int)shop) ? Find((int)shop) : null : null;
+        ? m.Id == shop ? m.Shop : Family(m.Id).Any(s => s.Shop == shop) ? Find((int)shop) : null : null;
 
     /// <summary>The factor for the price of repairs at this merchant, null if the player is not there or it repairs nothing.</summary>
     public static double? RepairAt(Connection c, long? uid, long? shop) => Visited(c, uid, shop) is { Repair: > 0 } s ? s.Repair : null;
@@ -267,11 +267,18 @@ static class Shops
 }
 
 /// <summary>
-/// The shops of the Writ of the Continents Trader. The client marks them as those of version 2.1. The first takes money, as the original did since
-/// December 2018, the others writs. Apart from <see cref="Shops"/>, because the export needs them before there are any shops to load.
+/// The shops of the Writ of the Continents Trader and of his neighbour, who takes the seals of the arena. The client marks them as those of version 2.1. The first takes money, as the original did
+/// since December 2018. Apart from <see cref="Shops"/>, because the export needs them before there are any shops to load.
 /// </summary>
 static class ArenaShops
 {
-    public const int ForMoney = 1316, ForWrits = 1317;
-    public static readonly int[] All = [ForMoney, ForWrits, 1318, 1319];
+    public const int ForMoney = 1316, ForWrits = 1317, ForSeals = 1320;
+    public static readonly (int Shop, string Name)[][] Traders =
+    [
+        [(ForMoney, "Equipment for money (item level 235)"), (ForWrits, "Equipment for writs (240 to 245)"), (1318, "Advanced equipment for writs (255)"), (1319, "Jewellery for writs (245 to 255)")],
+        [(ForSeals, "Equipment for seals of the arena"), (1321, "Advanced equipment for seals of the arena")],
+    ];
+    public static readonly int[] All = [.. Traders.SelectMany(t => t).Select(s => s.Shop)];
+    /// <summary>What a shop takes, 0 for money.</summary>
+    public static int CurrencyOf(int shop) => shop == ForMoney ? 0 : shop >= ForSeals ? Matches.Seal : Shops.Writ;
 }

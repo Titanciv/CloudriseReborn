@@ -6,7 +6,7 @@ sealed partial class Game
     readonly Finder _finder;
     const string ByChance = "by chance"; // what a copy remembers if the search has chosen the dungeon
 
-    bool FinderMessage(Connection c, int msg, object?[] a) => msg is Finder.Join or Finder.Cancel or Finder.Answer or Finder.Ask or Finder.Roles && _finder.Handle(c, msg, a);
+    bool FinderMessage(Connection c, int msg, object?[] a) => msg is Finder.Join or Finder.Cancel or Finder.Answer or Finder.Ask or Finder.Roles && (ArenaMessage(c, msg, a) || _finder.Handle(c, msg, a));
 
     /// <summary>Everybody has accepted: one group for all, then one after the other into the same copy. The first one is the leader.</summary>
     async Task EnterTogether(Finder.Found group)

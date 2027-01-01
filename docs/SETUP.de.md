@@ -115,6 +115,10 @@ aus dem Spiel.
 Kuriositäten, Spielzeug und Bücher liegen überall in der Welt versteckt. Mit `onMap` unter `collections` zeigt die Karte sie schon, bevor jemand sie
 gefunden hat. Voreingestellt ist `false`, wie im Original: Der Kompass weist aus der Nähe auf sie hin, und die Karte zeigt nur, was eine Figur gefunden hat.
 
+Die Arena, also Kämpfe zweier Gruppen, steht unter `arena`: ob sie den ganzen Tag offen ist, wie viele Runden eine Gruppe gewinnen muss, wie lange eine Runde
+und das Herunterzählen dauern, wie lange jemand auf weitere Spieler wartet, bevor ein kleinerer Kampf beginnt, und ein Faktor für die Siegel eines Siegs. Die
+Ränge und die Siegel selbst kommen aus dem Spiel, die Runden und Zeiten sind Regeln dieses Servers.
+
 `skillsByLevel` bestimmt, wann die Fähigkeiten einer Klasse kommen: mit `true` nach und nach mit der Stufe der Figur und mit manchen Aufträgen, wie im
 Original. Mit `false`, der Voreinstellung, sind alle von Anfang an da.
 

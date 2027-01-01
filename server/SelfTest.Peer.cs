@@ -31,6 +31,7 @@ static partial class SelfTest
         const long RowsChange = 523; // what the passives change comes at any moment, the tests of the programs look at it without a client
         public bool WithLight; // and which light a map has
         public bool WithGleaming; // and the gleaming spots in the water
+        public bool WithScores; // and the scores of the arena
         public bool WithHidden; // and what lies hidden on a map, with the list of what is found
         public LuaTable? Found; // which hidden things it was last told to have found
 
@@ -100,6 +101,7 @@ static partial class SelfTest
                             Found = Pickle.Unpack(p[(head >> 12 == 12 ? 11 : 12)..])[0] as LuaTable;
                             continue;
                         }
+                        if (LastType == World.SyncUpdate && p.Length >= 10 && (BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(8)) & 0xFFF) == Matches.Score && !WithScores) continue;
                         if (!WithHidden && LastType == 0 && p is [_, 3 or 4, ..] && Id(p) == World.InvokeClient && Pickle.Unpack(p) is [_, "TREASURE", ..]) continue;
                         // The compass is on where something lies hidden
                         if (!WithHidden && LastType == 0 && p is [_, 3 or 4, ..] && Id(p) == Buffs.Begin && Pickle.Unpack(p) is { Length: 12 } began && Equals(began[10], (long)Treasures.Sensing)) { _sensing.Add(began[11]!); continue; }

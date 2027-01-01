@@ -65,7 +65,7 @@ static class Sides
     public static (string Weekly, string Daily) Counters(int side) => side == Red ? ("\0\0PVPSelf.SYDTWeekKill", "\0\0PVPSelf.SYDTDailyKillJMG") : ("\0\0PVPSelf.TXJWeekKill", "\0\0PVPSelf.TXJDailyKillJMG");
 
     /// <summary>Whether players may fight on this map at all: the open world without the maps the host has taken out, never inside a copy or at home.</summary>
-    public static bool IsOpen(Place at) => Rules.Enabled && at.Copy is null && at.Map != HomeRules.Map && !Dungeons.All.ContainsKey(at.Map) && !Rules.Peaceful.Contains(at.Map);
+    public static bool IsOpen(Place at) => at.Copy?.Match is not null || Rules.Enabled && at.Copy is null && at.Map != HomeRules.Map && !Dungeons.All.ContainsKey(at.Map) && !Rules.Peaceful.Contains(at.Map);
 
     /// <summary>What two players on an open map are to each other, as the client works it out: -1 enemies, 0 nothing, 1 friends. Whoever does not fight is a friend of all others who do not.</summary>
     public static int Relation(int side, bool fights, int other, bool theyFight) =>

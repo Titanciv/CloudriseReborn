@@ -114,6 +114,10 @@ come and how many spots of a kind a map has. These are rules of this server. Rec
 Curios, toys and books lie hidden all over the world. With `onMap` under `collections` the map shows them before they are found. The default is `false`, as in
 the original: the compass points at them from nearby, and the map only marks what a character has found.
 
+The arena, fights of two teams, is set under `arena`: whether it is open all day, how many rounds a team has to win, how long a round and the countdown
+take, how long somebody waits for more players before a smaller match begins, and a factor for the seals a victory gives. The ranks and the seals themselves
+come from the game, the rounds and times are rules of this server.
+
 `skillsByLevel` decides when the skills of a class come: with `true` one after the other with the level of the character and with some quests, as in
 the original. With `false`, the default, all of them are there from the start.
 

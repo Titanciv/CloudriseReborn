@@ -139,6 +139,7 @@ sealed partial class Game
     {
         if (c.Items is not { } bag || c.Selected is not { } actor) return;
         await MallNews(c, stop);
+        if (bag.JoinHalves() > 0) Store(c, ItemKey, bag.Save());
         var news = bag.News();
         bool pieces = bag.PiecesChanged();
         if (news.Length == 0 && !pieces && !bag.MoneyChanged && !bag.WornChanged && !bag.SetsChanged && !bag.ExpChanged) return;

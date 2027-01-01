@@ -12,10 +12,10 @@ Every session reads this page, so it stays short and says only what is true now.
 | Dungeons, raids | 31 maps with 108 bosses, each with its own [fight](03-Systems/Bosses.md) on every difficulty (`bosses/`, for a server without programs `bosses/plain`). A bot walked through all of them to 100 percent and out again. |
 | Story | The [main story](03-Systems/Quests.md) can be played with all classes from the first map to level 73, 94 biographies as well. Quests play their short talks without a window. Four scenes never play. |
 | World | Bounties, world bosses, reputation, treasure maps, hunt for spirits, daily and weekly activities, crafting, housing. New since 1 January: [fishing](03-Systems/Fishing.md), [Heroic Events](03-Systems/Heroic-Events.md), exploring, [385 hidden things](03-Systems/Collections.md#hidden-in-the-world) to collect, the functions of the [General page](03-Systems/General-Page.md), ores and herbs [all over the maps](03-Systems/Crafting.md) |
-| Together | Groups and raids with a search, trade, mail, auction, guilds, duels, friends, reports and mutes. The red and the blue side fight in the open world, guilds can join one ([PvP](03-Systems/PvP.md#the-two-sides), unseen). Missing: arenas and battlefields. |
+| Together | Groups and raids with a search, trade, mail, auction, guilds, duels, friends, reports and mutes. The red and the blue side fight in the open world, guilds can join one, and teams fight in the [arena](03-Systems/PvP.md#the-arena) for a score and equipment (both unseen). Missing: battlefields and war bands. |
 | For the host | Window of the [game master](03-Systems/GameMaster.md) with dungeons of one's own, shop pages, game pack for a server without the game |
 
-Content export 152, database step 27.
+Content export 153, database step 27.
 
 ## How sure that is
 
@@ -25,7 +25,7 @@ Content export 152, database step 27.
 
 ## Next
 
-1. An evening of play: K78 to K93, D68 to D96, W65 to W75, S54, S55, B13, B53, T07, T10 to T12, T14, T18, T19, T22, T31, T35, T36, T39, T51. Start with one dungeon and one raid somebody knows well.
+1. An evening of play: K78 to K93, D68 to D96, W65 to W75, S54, S55, B13, B53, T07, T10 to T12, T14, T18, T19, T22, T31, T35, T36, T39, T44, T51. Start with one dungeon and one raid somebody knows well.
 2. New [findings](10-Findings/README.md).
 3. Raids: parts that run by themselves once somebody finds the right name, buff or helper. What is missing stands as `note` in the files of `bosses/`.
 4. The rest of the [task board](05-Development/Task-Board.md).

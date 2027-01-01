@@ -4,6 +4,12 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- New: **The arena is open** Fight three against three or five against five, climb the ranks and trade your seals for equipment.
+  - PVP-003: sign up in the client's own window for fights between players or with `!arena`, alone or as a group. Searches, maps, ranks and prizes from the client (`arena_queue`, `pvprank`, `pvp5v5rank`, `addons/PVPEnter`), practice of a group among itself included. New settings under `arena`.
+  - Two halves of a token (33554491 from daily dungeons, 33554492 from the arena) turn into 100 silver by themselves, as their text says.
+  - Our own: best of three rounds, smaller matches after 30 seconds, open all day, where the teams begin. Zhong Zu (NPC 2071) sells shops 1320 and 1321 for seals, prices are estimates.
+  - Export 153. New group `kampfplatz` of the self-test with 30 checks. No real client yet (T44).
+
 - Improved: **Hidden things lie on the right floor** In places with several levels above each other they no longer end up far above or below you.
   - COL-002: of 69 places with more than one floor, 23 had another one than the people around them, some of them 150 m higher. `Content.Hidden.cs` takes the floor of whoever stands within 60 m. Export 152.
 

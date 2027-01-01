@@ -15,6 +15,7 @@ sealed partial class Game
         ("story", "!story: asks whether to go to the next part of a quest no road leads to, or out of there again. Every player may use this one"),
         ("compass", "!compass: use the treasure compass. At a Dragonstar it surveys your treasure maps of this place. Every player may use this one"),
         ("biography", "!biography: back to the place of the running biography if no travel point leads there. Every player may use this one"),
+        ("arena", "!arena: sign up for a fight of two teams, three against three, or off again. !arena 5 is five against five, !arena practice now is for your own group. A leader signs up everybody. Add now to begin with fewer players. !arena top shows the best fighters, !leave gives a match up. Every player may use these. Administrators: !arena map N for the next matches"),
         ("side", "!side: choose the red or the blue side for fights between players, or see your own. !side leave: out of it again. Every player may use these. Administrators: !side red, blue, on or off at any time"),
         ("hints", "!hints off: no more hints for beginners. !hints on: all of them again. Every player may use these"),
         ("warnings", "!warnings on: large lines say what to do against the skills of a boss. !warnings off: none of them. Every player may use these"),
@@ -100,7 +101,7 @@ sealed partial class Game
 
     async Task Command(Connection c, string line, CancellationToken stop)
     {
-        if (await GuildCommand(c, line, stop) || await LeaveCommand(c, line, stop) || await CompassCommand(c, line, stop) || await StoryCommand(c, line, stop) || await SideCommand(c, line, stop) || await BiographyCommand(c, line, stop) || await AstralCommand(c, line, stop) || await HintCommand(c, line, stop) || await WarningCommand(c, line, stop) || await TrialCommand(c, line, stop) || await ResidenceCommand(c, line, stop)) return;
+        if (await GuildCommand(c, line, stop) || await LeaveCommand(c, line, stop) || await CompassCommand(c, line, stop) || await StoryCommand(c, line, stop) || await SideCommand(c, line, stop) || await ArenaCommand(c, line, stop) || await BiographyCommand(c, line, stop) || await AstralCommand(c, line, stop) || await HintCommand(c, line, stop) || await WarningCommand(c, line, stop) || await TrialCommand(c, line, stop) || await ResidenceCommand(c, line, stop)) return;
         if (!MayCommand(c)) { c.Log("Command refused, the account is not an administrator"); return; }
         if (!c.InWorld || c.Selected is null || line.Length > 500) return;
         var w = line[1..].Split(' ', StringSplitOptions.RemoveEmptyEntries);

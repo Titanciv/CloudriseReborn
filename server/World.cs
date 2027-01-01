@@ -572,6 +572,15 @@ static class World
     public static byte[] Variants(long id, LuaTable places) { var p = new Props(); p.Add(Combat.Variant, places); return Update(id, p); }
 
     /// <summary>How fast somebody runs, 1 is normal. The client also takes the speed of the moves from it, an NPC without it slides. Below 0.6 it walks.</summary>
+    /// <summary>The scores of the arena, and that the window for fights between players may be opened (prop_switch_pvp_arena and _battle).</summary>
+    public static byte[] Arena(long id, int small, int large)
+    {
+        var p = new Props();
+        foreach (var (property, score) in new[] { (Matches.Score, small), (Matches.LargeScore, large) }) { p.Add(property, (long)score); p.Add(property + 1, (long)score); }
+        p.Add(Matches.MayArena, 1);
+        p.Add(Matches.MayBattle, 1);
+        return Update(id, p);
+    }
     public static byte[] Pace(long id, double speed) { var p = new Props(); p.Add(1325, (long)Math.Round(speed * 100)); return Update(id, p); } // prop_move_speed
 
     /// <summary>Whether the player may fly at all: prop_switch_fly.</summary>

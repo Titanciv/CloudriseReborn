@@ -207,5 +207,18 @@
         "stayTheWeek": true,
         // How many days a guild has to wait before its leader can choose a side again, or give one up again.
         "guildDays": 60
+    },
+    // The arena, fights of two teams: three against three and five against five. Players sign up in the window for fights between players or with !arena.
+    // "allDay": at any time, the original was open from eleven to one o'clock and for five against five only at the weekend.
+    // "rounds": how many a team has to win. "waitSeconds": how long the last one who signed up waits for more before a smaller match begins.
+    // "seals": a factor for the seals of a victory and the most of a week, 1 is as in the original.
+    "arena": {
+        "enabled": true,
+        "allDay": true,
+        "rounds": 2,
+        "roundSeconds": 300,
+        "countdownSeconds": 10,
+        "waitSeconds": 30,
+        "seals": 1
     }
 }

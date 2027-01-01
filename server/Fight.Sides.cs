@@ -41,7 +41,9 @@ sealed partial class Fight
     /// <summary>-1 enemies, 0 nothing to do with each other, 1 friends. As the client works it out, so both always mean the same.</summary>
     int SideBetween(long a, long b)
     {
-        if (a == b || _sides.Count == 0) return 1;
+        if (a == b) return 1;
+        if (_enrolled.Count > 0 && MatchBetween(a, b) is { } match) return match;
+        if (_sides.Count == 0) return 1;
         var (mine, theirs) = (_sides.GetValueOrDefault(a), _sides.GetValueOrDefault(b));
         if (!mine.Fights && !theirs.Fights || where(a) is not { } p || where(b) is not { } q || p.Scene != q.Scene || !Sides.IsOpen(p) || AreMates(a, b)) return 1;
         // Whoever has just arrived or got up again is left alone for a moment, and leaves the others alone. The client does not know that, it only shows no damage.
@@ -52,7 +54,7 @@ sealed partial class Fight
 
     /// <summary>Everybody a player could hit: the other one in a duel, otherwise those of the other side who fight for it.</summary>
     long[] FoesOf(long pid) => FoeOf(pid) is { } foe ? [foe]
-        : _sides.GetValueOrDefault(pid).Fights && where(pid) is { } at ? [.. playersOn(at.Scene).Where(o => !_fallen.ContainsKey(o) && Foes(pid, o))] : [];
+        : (_sides.GetValueOrDefault(pid).Fights || InRunningMatch(pid)) && where(pid) is { } at ? [.. playersOn(at.Scene).Where(o => !_fallen.ContainsKey(o) && Foes(pid, o))] : [];
 
     /// <summary>A player of the other side was hit. For both the skills count as they do against players from now on.</summary>
     void Brawl(long who, long by)

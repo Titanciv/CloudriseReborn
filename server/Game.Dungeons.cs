@@ -268,7 +268,7 @@ sealed partial class Game
     }
 
     /// <summary>Whether the player may stay where it is. Administrators who followed a player may.</summary>
-    static bool Belongs(Connection c, Instance copy) => !copy.Closed && (copy.Map == HomeRules.Map || copy.Owner == OwnerOf(c) || copy.Owner == OwnerOf(Pid(c.Selected!)) || c.Guest == copy);
+    static bool Belongs(Connection c, Instance copy) => !copy.Closed && (copy.Map == HomeRules.Map || copy.Owner == OwnerOf(c) || copy.Owner == OwnerOf(Pid(c.Selected!)) || c.Guest == copy || copy.Match?.Of(Pid(c.Selected!)) is not null);
 
     async Task RunDungeons(CancellationToken stop)
     {

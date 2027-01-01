@@ -23,7 +23,7 @@ static partial class SelfTest
         ThreadPool.GetMinThreads(out int workers, out int ports);
         ThreadPool.SetMinThreads(Math.Max(workers, 64), ports);
         var parts = new List<Task<bool>>();
-        bool Wanted(string name) => part == name || part is not ("allgemein" or "ereignisse" or "angeln" or "spiel" or "lektionen" or "schutz" or "post" or "auktion" or "gilden" or "schmiede" or "dungeons" or "housing" or "sterne" or "dinge" or "fenster" or "bosse" or "biografien" or "geschichten" or "hauptgeschichte" or "fortschritt" or "laterne" or "karten" or "taten" or "lager" or "sammlungen" or "begleiter" or "helfer" or "erkundung" or "sets" or "nachruecken" or "zauber");
+        bool Wanted(string name) => part == name || part is not ("allgemein" or "ereignisse" or "angeln" or "spiel" or "lektionen" or "schutz" or "post" or "auktion" or "gilden" or "schmiede" or "kampfplatz" or "dungeons" or "housing" or "sterne" or "dinge" or "fenster" or "bosse" or "biografien" or "geschichten" or "hauptgeschichte" or "fortschritt" or "laterne" or "karten" or "taten" or "lager" or "sammlungen" or "begleiter" or "helfer" or "erkundung" or "sets" or "nachruecken" or "zauber");
         if (Wanted("spiel")) parts.Add(Apart(Playing));
         if (Wanted("schutz")) parts.Add(Apart(Protection));
         if (Wanted("post")) parts.Add(Apart(Post));
@@ -46,6 +46,7 @@ static partial class SelfTest
         if (Wanted("lektionen")) parts.Add(Apart(LessonPart));
         if (Wanted("taten")) parts.Add(Apart(ActivityPart));
         if (Wanted("sammlungen")) parts.Add(Apart(CollectionPart));
+        if (Wanted("kampfplatz")) parts.Add(Apart(ArenaPart));
         if (Wanted("begleiter")) parts.Add(Apart(PearlPart));
         if (Wanted("helfer")) parts.Add(Apart(AllyPart));
         if (Wanted("lager")) parts.Add(Apart(SharedBankPart));

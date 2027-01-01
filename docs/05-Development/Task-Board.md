@@ -62,6 +62,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 4 | 2 | [VND-001](Tasks/VND-001.md) · Build the merchants that are still missing | review | — | B09, B11, B12 |
 | 4 | 3 | [ACT-003](Tasks/ACT-003.md) · Collect daily sign-in rewards | review | — | T27 |
 | 4 | 3 | [EQP-005](Tasks/EQP-005.md) · Save and switch equipment sets | review | — | T59 |
+| 5 | 1 | [PVP-003](Tasks/PVP-003.md) · Enter arenas and earn currency | review | [PVP-001](Tasks/PVP-001.md) | T44 |
 | 5 | 2 | [CMP-001](Tasks/CMP-001.md) · Join a faction and fight in the open world | review | [PVP-001](Tasks/PVP-001.md) | T56, S54 |
 | 6 | 1 | [ACH-001](Tasks/ACH-001.md) · Build achievements | review | — | W14, W68 |
 | 6 | 1 | [COL-001](Tasks/COL-001.md) · Build collections | review | — | W72, W21 |
@@ -96,7 +97,6 @@ No tasks.
 | 2 | 1 | [BAL-001](Tasks/BAL-001.md) · Balance damage, healing and enemy difficulty | backlog | [CMB-003](Tasks/CMB-003.md) | T04, K19, K13, D09 |
 | 2 | 1 | [PRG-001](Tasks/PRG-001.md) · Play from character creation to endgame without admin help | backlog | — | T05, W01, W11, W12, W13 |
 | 2 | 1 | [QST-001](Tasks/QST-001.md) · Verify quest offers on both maps | backlog | — | W02 |
-| 5 | 1 | [PVP-003](Tasks/PVP-003.md) · Enter arenas and earn currency | backlog | [PVP-001](Tasks/PVP-001.md) | T44 |
 | 5 | 2 | [GLD-001](Tasks/GLD-001.md) · Run guild activities and boss fights | backlog | — | T40, S04, S05 |
 | 5 | 2 | [PVP-002](Tasks/PVP-002.md) · Fight team duels | backlog | [PVP-001](Tasks/PVP-001.md) | T43, S08 |
 | 5 | 2 | [PVP-004](Tasks/PVP-004.md) · Queue for battlegrounds | backlog | [PVP-003](Tasks/PVP-003.md) | T45 |

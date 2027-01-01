@@ -49,7 +49,7 @@ sealed partial class Game
                 if (c is null) return;
                 c.Log("The character fell");
                 _ = Fallen(c, pid, death);
-                if (defeated) _ = WearOut(c);
+                if (defeated && c.Place.Copy?.Match is null) _ = WearOut(c);
                 if (defeated && c.Place.Copy is { } inside && Dungeons.All.ContainsKey(inside.Book)) c.Happened.Enqueue(Achievements.DungeonFall);
             },
             pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Stats ?? PartnerOf(pid)?.Outfit.Stats ?? _fight?.AllyOf(pid)?.Stats ?? Stats.Bare; },
@@ -168,7 +168,7 @@ sealed partial class Game
     readonly SharedBank _shared;
     readonly AuctionHouse _auction;
     readonly Cooldowns _cooldowns = new();
-    public Task RunWorld(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunReports(stop));
+    public Task RunWorld(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMatches(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunReports(stop));
 
     readonly HashSet<Task> _playing = [];
 

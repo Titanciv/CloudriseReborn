@@ -129,7 +129,7 @@ static partial class SelfTest
         var trader = Shops.On(14).Single(m => m.Npc.Tid == 2073).Npc;
         Expect(trader is { X: 3315, Y: 9039, From: "guide" } && Math.Abs(Floor.At(14, trader.X, trader.Y, trader.Z) - trader.Z) < 100, "Writs: the trader stands at the original place");
         int[] levels = [235, 240, 245, 255];
-        var gear = ArenaShops.All.ToDictionary(s => s, s => Shops.GoodsOf(s).Where(g => Equips.Of(g) is not null).ToArray());
+        var gear = ArenaShops.Traders[0].Select(s => s.Shop).ToDictionary(s => s, s => Shops.GoodsOf(s).Where(g => Equips.Of(g) is not null).ToArray());
         Program.Log($"Writs: {string.Join(", ", gear.Select(g => $"shop {g.Key} has {g.Value.Length} pieces of {Shops.GoodsOf(g.Key).Length} goods"))}");
         Expect(gear.Values.SelectMany(g => g).All(g => Equips.Of(g) is { Pvp: true } k && levels.Contains(k.Level) && Equips.Draw(g).Basic.Length > 0) && gear[1316].Length == 78 && gear[1317].Length == 181 && gear[1318].Length == 172 && gear[1319].Length == 24, "Writs: all pieces of version 2.1 are there and have values");
         for (int v = 0; v < 10; v++)
@@ -153,6 +153,23 @@ static partial class SelfTest
         Expect(Changed(await Buy(1317, piece)) && !Changed(await Buy(1317, piece)), "Writs: one piece for its price");
         await Ask(115, 0, "!money 100000");
         Expect(Changed(await Buy(1316, cheap)), "Writs: the first shop takes money");
+
+        // His neighbour takes the seals of the arena
+        var (first, second) = (ArenaShops.Traders[1][0].Shop, ArenaShops.Traders[1][1].Shop);
+        if (!Shops.On(14).Any(m => m.Npc.Tid == 2071)) { Program.Log("Seals: these tables do not have the trader for the arena"); return; }
+        var other = Shops.On(14).Single(m => m.Npc.Tid == 2071).Npc;
+        var pieces = new[] { first, second }.ToDictionary(s => s, s => Shops.GoodsOf(s).Where(g => Equips.Of(g) is not null).ToArray());
+        Program.Log($"Seals: {string.Join(", ", pieces.Select(g => $"shop {g.Key} has {g.Value.Length} pieces of {Shops.GoodsOf(g.Key).Length} goods, levels {string.Join(" ", g.Value.Select(i => Equips.Of(i)!.Level).Distinct().Order())}"))}");
+        Expect(other is { X: 2949, Y: 9043, From: "guide" } && pieces.Values.All(g => g.Length > 0 && g.All(i => Equips.Of(i) is { Pvp: true })), "Seals: the neighbour stands beside him and sells equipment against players");
+        await c.Send(0xFF, Pickle.Pack(115, 0, $"!npc {other.Tid}")); await Get(772); await c.Send(3, new byte[21]); await Get(546);
+        Expect((await Ask(11, other.Uid)).Single(m => Equals(m[0], (long)SharedBank.Choice)) is [_, string, LuaTable, LuaTable { Array.Count: 2 }, "npc", ..], "Seals: he asks which of his two shops it shall be");
+        int wanted = pieces[first].MinBy(g => Shops.CoinPrice(g, Matches.Seal));
+        rows = Goods(await Ask(SharedBank.Chosen, "npc", first, null, null), first);
+        Expect(rows.Single(g => Equals(g["tid"], (long)wanted)) is var dear && Equals(dear["currency1_tid"], (long)Matches.Seal) && Equals(dear["price"], 0L), "Seals: his prices are in seals");
+        Task<List<object?[]>> Trade() => Ask(29, other.Uid, first, (long)Array.IndexOf(Shops.GoodsOf(first), wanted) + 1, 1, -1, new LuaTable());
+        Expect(!Changed(await Trade()), "Seals: nothing without them");
+        for (int left = Shops.CoinPrice(wanted, Matches.Seal); left > 0; left -= 1000) await Ask(115, 0, $"!item {Matches.Seal} {Math.Min(left, 1000)}");
+        Expect(Changed(await Trade()), "Seals: one piece for its price");
     }
 
     /// <summary>Every class can go from the first equipment to the best one of the dungeons without a gift, in every slot and with what each step needs.</summary>

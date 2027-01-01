@@ -3,7 +3,7 @@ id: SYS-VENDORS
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: e7bd00afa6800671d356b9af22a5b0aae16e27bb380d7723ff1d44260a944b20
+source_digest: 0b6eaa4acfed8f432c49da86efe09bab0ff9df68642c7a7ad22a2b721c4302b3
 review_interval_days: 30
 sources: [server/Shops.cs, server/Game.Shops.cs, server/SelfTest.Coins.cs]
 tests: [B05, B09, B10, B11, B12, W02]
@@ -72,14 +72,16 @@ Sixteen merchants sell for money to those with enough [reputation](Reputation.md
 | 1317 | 181 pieces of 240 and 245 | writs |
 | 1318 | 172 pieces of 255 | writs |
 | 1319 | 24 pieces of jewellery of 245 and 255 | writs |
+| 1320, 1321 | what his neighbour sells for the arena | seals |
 
 - Currency: 十洲令 33554600, the one that the activities of this client give. Battlegrounds, the war of the factions and PvP quests gave it. The server has none of them, so nothing gives writs yet, see [PVP-004](../05-Development/Tasks/PVP-004.md).
+- His neighbour 钟族 (Zhong Zu, NPC 2071) at 2949, 9043 is the Garden of Blades Trader. He takes the seal of the [arena](PvP.md#the-arena), 璇光印 33554601, which the window of the arena promises for a victory. His shops carry the same mark of version 2.1.
 - That the first shop takes money follows a [Chinese patch of December 2018](http://gjol.wangyuan.com/2018/12/20/006491.shtml).
-- Estimates: all prices. Money: 30,000 for a weapon or its companion piece, 15,000 for the rest. Writs: 2,400 and 1,200, twice that for level 255. `merchants.prices` multiplies them.
+- Estimates: all prices. Money: 30,000 for a weapon or its companion piece, 15,000 for the rest. Writs and seals: 2,400 and 1,200, twice that for level 255. `merchants.prices` multiplies them.
 - The original also asked for a PvP tier. That is waived, the server has none.
 - The question which shop to open is our own way, as with the [shared storage](Inventory.md#shared-storage).
 - Compared with equipment of dungeons of the same level these pieces have about 60 percent of the main values. The rest is protection and power against players, which duels do not count yet.
-- Not built: his neighbour 2071, the Garden of Blades Trader (shops 1320 and 1321), takes seals from the arena, see [PVP-003](../05-Development/Tasks/PVP-003.md). Shop 17 has nothing the server knows.
+- Shop 17 has nothing the server knows.
 
 Public sources: [patch notes 1.1](https://forum.solo.gameforge.com/forum/thread/2260-patch-notes-the-forbidden-court/) and [2.0](https://forum.solo.gameforge.com/forum/thread/2889-patch-notes-the-firestone-legacy/) for the levels, [PvP modes](https://fayiette.com/pre-release/solo-pvp-modes/) for where writs came from. None names a price.
 

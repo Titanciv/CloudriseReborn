@@ -167,6 +167,11 @@ sealed partial class Game
         {
             (loser, winner) = (_online.GetValueOrDefault(who), _online.GetValueOrDefault(by));
             if (loser is null || winner is null) return;
+            if (loser.Place.Copy?.Match is { } match)
+            {
+                NoteDefeat(match, loser, winner);
+                return;
+            }
             foreach (long pid in helped) _online.GetValueOrDefault(pid)?.Victories.Enqueue(loser.Place.Map); // everybody who has hit him counts it
         }
         Say(loser, $"{NameOf(winner)} of {Sides.Plain(SideOf(winner))} has defeated you.");

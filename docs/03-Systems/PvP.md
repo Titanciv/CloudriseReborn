@@ -3,16 +3,40 @@ id: SYS-PVP
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 0aa982615b1bce0cfe519b86d1a220fe7a1fcac9bca441b14b768976f9c0f37c
+source_digest: e71f69168ae65eaadbccb2c5a813813411f1c9459824d52743c41d120763826b
 review_interval_days: 30
-sources: [server/Game.Duel.cs, server/Fight.Duel.cs, server/Sides.cs, server/Game.Sides.cs, server/Fight.Sides.cs, server/Fight.cs, server/Combat.cs]
-tests: [K08, S08, S54, T56]
+sources: [server/Game.Duel.cs, server/Fight.Duel.cs, server/Matches.cs, server/Game.Matches.cs, server/Fight.Matches.cs, server/Content.Arena.cs, server/Sides.cs, server/Game.Sides.cs, server/Fight.Sides.cs, server/Fight.cs, server/Combat.cs]
+tests: [K08, S08, S54, T44, T56]
 ---
 # PvP
 
 Duels are built. The entry in the menu of another player asks him, after ten seconds both can hit each other until one would fall. He keeps the last bit of health and has lost. Leaving the circle for five seconds or the map loses too, after five minutes nobody has won. Others can neither help nor hit the two.
 
-Skills, healing and shields have 40% of their strength in a duel and one hit takes at most 12% of the health. Both numbers are custom rules, the original ones are not in the client. What the programs of skills and passives do differently between players counts in a duel (`IsRival`, property 24): shorter holds, less damage, passives that only help against monsters. Arena and battlefield are open: `Foes` decides who is whose enemy and is the place to start, then arena_queue 262, pvprank and pvp5v5rank. K08 is a prerequisite visibility check only.
+Skills, healing and shields have 40% of their strength in a duel and one hit takes at most 12% of the health. Both numbers are custom rules, the original ones are not in the client. What the programs of skills and passives do differently between players counts in a duel (`IsRival`, property 24): shorter holds, less damage, passives that only help against monsters. [Arena](#the-arena) and the [two sides](#the-two-sides) use the same numbers. Battlefields are open: `Foes` decides who is an enemy.
+
+## The arena
+
+铭锋论剑 is three against three, 青锋小试 five against five. `Matches` holds the rules, `Game.Matches.cs` the way of a match, `Fight.Matches.cs` who may hit whom. Self-test only, [T44](../CLIENT-TESTS.md).
+
+From the client:
+
+- **The window** for fights between players (`addons/PVPEnter`) with its buttons for one player, for a group and for practice, the question whether one comes, and the loading screen with the faces of both teams. They use the messages of the [finder](../04-Protocol/Finder.md#the-arena). A player needs level 37.
+- **The maps and the size of a team** (`arena_queue` 2, 3 and 194 for practice). Four maps of each kind are in use: 1902, 1907, 1908, 1909 and 1904, 1914, 1917, 1915. For the others the ends are not known yet.
+- **The score and the ranks** (`pvprank`, `pvp5v5rank`): how much a victory and a defeat can move it in each step, what healers get on top, and where nobody falls back. In the first two steps a defeat costs nothing. The properties 199 and 201 carry it, `data/arena-record.json` keeps it.
+- **What it gives**: 80 to 92 seals (33554601) for a victory, by rank, up to 2,600 to 3,000 a week, fewer for five against five. A group of two gets 50 more and one of three 80, three times a day. Everybody gets 20 hearts (33554468) and 40 halves of a token (33554492), whoever wins. The other halves (33554491) come from the daily dungeons. As the text of the token says, one of each turns into 100 silver as soon as both are in the bag (`Bag.JoinHalves`). Zhong Zu on Cloudrise takes the [seals](Vendors.md#equipment-against-players).
+- **Practice**: a group fights among itself, the first half against the second, without score and prize.
+
+Our own, because the client does not say it:
+
+- Two rounds to win, five minutes each, then more players standing or more health decides. Everybody begins a round with all of his health, energy and skills. Both teams are out of their groups during the match, each has one of its own: the client takes a group for friends.
+- Where the teams begin. Most of these maps have a room at both ends, the places follow from the net of the ground.
+- The formula around the numbers of the ranks is the usual one: the less a victory was expected, the more it counts. Everybody begins at 1,000, where the client starts its war bands.
+- A match begins with fewer players once nobody new has come for 30 seconds (`arena.waitSeconds`), even one against one. Opponents are not chosen by score, there are too few players for that. Groups of two may sign up together for three against three, the original wanted one or three.
+- Open all day (`arena.allDay`). The original opened from eleven to one o'clock, five against five only at the weekend.
+
+The page of the client will likely say that the season is over and nothing is given: its last season ended in 2023. The server gives everything all the same.
+
+Not built: battlefields, war bands (战旅) with their ranking, the table of a match with damage and healing (the engine keeps it, its message is not known) and the weekly reward for hearts.
 
 ## The two sides
 

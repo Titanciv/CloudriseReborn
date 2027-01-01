@@ -758,7 +758,12 @@ sealed partial class Fight(Action<int, long, int, byte[]> frameToViewers, Action
             if (_hidden.Contains(owner)) frames.Add((World.SyncUpdate, World.Stealth(owner, true)));
             if (_bonds.TryGetValue(owner, out var bond)) frames.Add((World.ScriptFrame, Pickle.Pack(bond.Told)));
             if (FoeOf(owner) is { } foe) frames.Add((World.SyncUpdate, World.Duels(owner, foe)));
-            if (_sides.GetValueOrDefault(owner).Fights) frames.Add((World.SyncUpdate, World.FightsForSide(owner, true)));
+            if (_enrolled.TryGetValue(owner, out var team))
+            {
+                frames.Add((World.SyncUpdate, World.TakesSide(owner, LooksLike(team.Team))));
+                if (_openMatches.Contains(team.Match)) frames.Add((World.SyncUpdate, World.FightsForSide(owner, true)));
+            }
+            else if (_sides.GetValueOrDefault(owner).Fights) frames.Add((World.SyncUpdate, World.FightsForSide(owner, true)));
             if (_fallen.ContainsKey(owner)) frames.Add((World.SyncUpdate, World.Health(owner, IsAlly(owner) ? 0.001 : 0, false)));
             else if (_players.TryGetValue(owner, out var p)) frames.Add((World.SyncUpdate, World.Health(owner, p.Part, true)));
             if (_enemies.TryGetValue(owner, out var enemy) && ThreatsOf(enemy) is { } threats) frames.Add((World.ScriptFrame, threats));
