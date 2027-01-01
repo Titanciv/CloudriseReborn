@@ -7,6 +7,8 @@ using Table = Dictionary<object, object?>;
 /// <summary>Fishing: where there is water, what bites, and places for the gleaming spots that can be reached from the shore.</summary>
 static partial class Content
 {
+    static IReadOnlyDictionary<int, Fishing.Water> _waters = new Dictionary<int, Fishing.Water>();
+
     static void WriteFishing(Source from)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -18,6 +20,7 @@ static partial class Content
         {
             if (Optional($"The water of map {m.Map}", null, () => from.HeightsOf(m.Map) is { } heights ? Fishing.Water.From(heights.Water(Fishing.Water.Square, m.Near)) : null) is { Runs: > 0 } water) lock (waters) waters[m.Map] = water;
         });
+        _waters = waters;
         File.WriteAllBytes(Path.Combine(_dir, Fishing.Water.File), Fishing.Water.Write(waters.Select(w => (w.Key, w.Value))));
         var content = FishingContent(from, waters);
         Write("fishing.json", content, true);

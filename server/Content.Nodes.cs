@@ -26,6 +26,11 @@ static partial class Content
         return chosen;
     }
 
+    const double Wades = 80, Deep = 4000;
+
+    /// <summary>The ground of lakes and of the sea is part of the net too: whoever stands there is under water.</summary>
+    static bool IsUnderWater(int map, float[] at) => _waters.GetValueOrDefault(map)?.At(at[0], at[1], at[2] + Deep / 2, Deep / 2) is { } surface && surface - at[2] > Wades;
+
     /// <summary>What one can walk to from the travel points of a map. Without the net of the map: where its enemies live.</summary>
     static List<float[]> GroundAround(Source from, int map, IReadOnlyCollection<float[]> stations)
     {

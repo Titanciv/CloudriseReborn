@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **Ores and herbs stay dry** None of them grows under water any more.
+  - 21 of about 750 places were below the surface of a lake or river. Export 154. B53.
+
 - Fixed: **Rewards in the weekly window** Activities we cannot play yet show at least what the client promises for them.
   - Game of Eternity, Land of Emerald Clouds, Hidden Treasure and the arena. Export 154. W76.
 

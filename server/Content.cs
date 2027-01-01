@@ -187,6 +187,7 @@ static partial class Content
         WriteAreas(from);
         WriteMounts(from);
         WriteGestures(from);
+        WriteFishing(from); // before the ores and herbs, which do not grow under water
         WriteCrafting(from);
         WriteCooking(from);
         WriteDungeons(from);
@@ -196,7 +197,6 @@ static partial class Content
         WriteSpirits(from);
         WriteTreasures(from);
         WriteEvents(from); // after the quests, which know the levels, and before the floor
-        WriteFishing(from);
         WriteChoreography(from);
         WriteVoices(from);
         WriteBuffNames(from); // after the fight, which knows the buffs
@@ -499,7 +499,7 @@ static partial class Content
             if (yields.TryGetValue(map, out var nodes))
             {
                 var stops = from.Stations.Values.Where(s => s.Map == map).Select(s => (float[])[(float)s.X, (float)s.Y, (float)s.Z]).Append(at).ToArray();
-                var spots = SpreadNodes(map, GroundAround(from, map, stops), stops, taken, nodes.Count * Crafting.MostNodes);
+                var spots = SpreadNodes(map, [.. GroundAround(from, map, stops).Where(p => !IsUnderWater(map, p))], stops, taken, nodes.Count * Crafting.MostNodes);
                 var turns = new Random(map);
                 foreach (var (i, node) in nodes.Keys.Index())
                 {
