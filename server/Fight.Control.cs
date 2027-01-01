@@ -17,6 +17,7 @@ sealed partial class Fight
         (Asleep, 270, [Stunned]), (AsleepToo, 271, [Stunned]), (2048, 272, [Silenced, Bound]), (4096, 273, [Silenced, Bound]), (8192, 274, []), (16384, 275, []),
     ];
     const int Asleep = 512, AsleepToo = 1024;
+    static bool StopsSkills(int control) => Holds.Any(h => (control & h.Kind) != 0 && (h.Takes.Contains(Stunned) || h.Takes.Contains(Silenced)));
     readonly Dictionary<long, Dictionary<int, long>> _held = []; // as the clients know it
 
     /// <summary>The buffs that hold somebody have changed. The clients hear of it, and whoever is held from now on stops what he is doing.</summary>

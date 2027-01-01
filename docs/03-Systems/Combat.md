@@ -69,7 +69,7 @@ The character window shows the values of the moment (`TellMight`). The part of a
 
 ## Breaking off what an enemy prepares
 
-Every class except the healers has a skill whose effect has `is_counter`, some enemies have one too. It works on a cast with a bar and `cast_can_be_counter`, on a channel with `channeling_can_be_countered`, and between `flaw_start_time` and `flaw_end_time`, which 150 skills of enemies have. `counter_level` says how many such blows it takes, property 280 forbids it. The enemy flinches and goes on a second later, a player cannot use skills for four seconds (1090010). The group reads who it was (`Fight.Counter`).
+Every class except the healers has a skill whose effect has `is_counter`, some enemies have one too. It works on a cast with a bar and `cast_can_be_counter`, on a channel with `channeling_can_be_countered`, and between `flaw_start_time` and `flaw_end_time`, which 150 skills of enemies have. `counter_level` says how many such blows it takes, property 280 forbids it. The enemy flinches and goes on a second later, a player cannot use skills for four seconds (1090010). The group reads who it was (`Fight.Counter`). What holds an enemy only breaks its skill off if it takes skills away, as a stun does. Being slowed or rooted does not (`StopsSkills`).
 
 Where the area of a skill lies comes from `target_require` of its effect: 2 is around the target, 1 at a chosen place, 3 at the attacker. The target must be within the range of the skill. Without a target the area lies at the attacker. A row of boxes that a program sends towards the target is one box as long as the range.
 

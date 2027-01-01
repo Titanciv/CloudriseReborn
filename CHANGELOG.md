@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Fixed: **Slowing a boss does not stop its skills** Only what takes skills away interrupts what an enemy prepares.
+  - `StopsSkills` in `Fight.Control.cs`. Shunwang was slowed by his own ice and broke off.
+
 - Improved: **Yemo City** The water around the last fight hurts where you stand in it, the film of Wu Yeyu waits for her, and the bar of Yi Jiatuo stays red until he is beaten.
   - Two more basins as polygons. Scene 04 only for the secret enemy. The line of the week is done with the last of the three. D97.
 

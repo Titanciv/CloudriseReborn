@@ -508,7 +508,7 @@ sealed partial class Fight
         if (e is not null && buffs.FirstOrDefault(b => b.Buff == Combat.Taunt) is { } taunt && MasterOf(from) is var by && where(by) is not null) Provoke(e, by, taunt.Lasts); // a boss as well
         if (firm && buffs.Where(b => Combat.BuffOf(b.Buff) is { Control: not 0 }).ToArray() is { Length: > 0 } holds)
         {
-            Break(e!, from);
+            if (holds.Any(b => StopsSkills(Combat.BuffOf(b.Buff)!.Control))) Break(e!, from); // who is only slower or rooted goes on with his skill
             foreach (var b in holds) Buffs.Refused?.Invoke(owner, b.Buff, from, Buffs.Unstopped);
             // With its shell it cannot be held, but that costs the shell as much as an attack of that length.
             if (dents) Dent(e!, holds.Sum(b => Math.Clamp(b.Lasts > 0 ? b.Lasts : Combat.BuffOf(b.Buff)!.Time, 0, 6000)) / 10.0);

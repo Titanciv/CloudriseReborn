@@ -585,7 +585,17 @@ static partial class SelfTest
             Expect(await Soon(() => boss.SingsUntil > 0, 9000), "Senses: it prepares");
             await Task.Delay(1000, stop);
             Expect(came.IsEmpty, "Senses: nothing falls before it is stopped");
-            fight.BreakForTest(boss);
+            const int Slows = 1041073, Roots = 1041011, Freezes = 1041013;
+            if (Combat.BuffOf(Slows) is { Control: 1 } && Combat.BuffOf(Roots) is { Control: 8 } && Combat.BuffOf(Freezes) is { Control: 4 })
+            {
+                fight.Bestow(boss.Npc.Uid, 1, Slows);
+                fight.Bestow(boss.Npc.Uid, 1, Roots);
+                await Task.Delay(100, stop);
+                Expect(came.IsEmpty && boss.SingsUntil > Environment.TickCount64, "Senses: whoever only slows or roots it does not stop it");
+                fight.Bestow(boss.Npc.Uid, 1, Freezes);
+                Expect(boss.SingsUntil == 0, "Senses: whoever freezes it does");
+            }
+            else fight.BreakForTest(boss);
             Expect(await Soon(() => came.Count == 1, 9000) && fight.StacksForTest(boss.Npc.Uid, 2014) == 1, "Senses: stopped it loses its head");
             var head = came.First().Npc;
             Expect(await Soon(() => Math.Abs(boss.Npc.X - head.X) + Math.Abs(boss.Npc.Y - head.Y) < 600, 9000), "Senses: and runs to it");
