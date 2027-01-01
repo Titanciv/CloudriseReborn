@@ -72,6 +72,7 @@ static partial class Content
     const int HiddenBox = 2520;
     /// <summary>From here on the closest ground one can walk to says little about the height of a place, and from there on nothing at all.</summary>
     const double FarOff = 1_500, TooFar = 30_000;
+    const double WithinSight = 6_000, Storeys = 300;
 
     static IEnumerable<(int Id, int Map, double X, double Y, string Height)> Hiding()
     {
@@ -99,6 +100,7 @@ static partial class Content
             var stations = from.Stations.Values.Where(s => s.Map == here.Key).Select(s => (float[])[(float)s.X, (float)s.Y, (float)s.Z]).ToArray();
             float[][] ground = [.. GroundAround(from, here.Key, stations)];
             if (ground.Length == 0) ground = stations;
+            float[][] folk = [.. from.Folk.GetValueOrDefault(here.Key, []), .. stations];
             var heights = from.HeightsOf(here.Key);
             foreach (var (id, map, x, y, height) in here)
             {
@@ -106,6 +108,9 @@ static partial class Content
                 double Away(float[] p) => Math.Sqrt((p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y));
                 if (ground.MinBy(Away) is not { } at) { Program.Log($"Hidden thing {id}: no ground on map {map}"); continue; }
                 double off = Away(at);
+                // Where one floor lies above another, the one is meant on which somebody stands nearby
+                if (folk.Where(p => Away(p) < WithinSight).MinBy(Away) is { } somebody && ground.Where(p => Away(p) <= off + Storeys).MinBy(p => Math.Abs(p[2] - somebody[2])) is { } other
+                    && Math.Abs(other[2] - at[2]) > Storeys) at = other;
                 if (off > FarOff) far.Add($"{id} on map {map} by {off / 100:0} m");
                 float[]? perch = null;
                 try { if (heights is not null) perch = PerchOf(heights, x, y, at[2], height, off > FarOff); }

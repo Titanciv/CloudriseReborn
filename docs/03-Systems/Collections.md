@@ -3,7 +3,7 @@ id: SYS-COLLECTIONS
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 27f5410e80e9fd442a91a10a748d7d29814430d2a5430aa2733f43772ae7118b
+source_digest: 6f581d137fcca3afae36cd50208954b7292afc09bada0ee01bb353fe9daa033c
 review_interval_days: 30
 sources: [server/Collectibles.cs, server/Game.Collectibles.cs, server/Content.Collectibles.cs, server/Content.Hidden.cs]
 tests: [W72, W75, T22]
@@ -46,7 +46,7 @@ On arrival a character gets what its finished quests would have given, if the it
 
 ## Estimates
 
-- The hidden places come from a list of 2020 with whole metres (gbyhn.com.tw). For the twelve that a Chinese wiki names as well, both agree to two metres. Nobody has compared them in the client yet. In the installed game 337 lie right at their place. Maps 10, 13 and 99 have no readable heights, so the 47 there lie where an enemy or a traveller stands, mostly within 100 m and up to 270. One on map 10 is left out. Where several floors lie above each other the chosen one can be wrong.
+- The hidden places come from a list of 2020 with whole metres (gbyhn.com.tw). For the twelve that a Chinese wiki names as well, both agree to two metres. Nobody has compared them in the client yet. In the installed game 337 lie right at their place. Maps 10, 13 and 99 have no readable heights, so the 47 there lie where an enemy or a traveller stands, mostly within 100 m and up to 270. One on map 10 is left out. Where floors lie above each other (69 places) the one is taken on which somebody stands within 60 m, otherwise the closest on the map.
 - Everybody has the compass from the start. In the original a chain of quests gave it (2646 to 1420), and its text describes the sign at the top of the screen and the sound.
 - The reach is taken from the treasure maps, the 100 metres from how far one sees players.
 - Three classes (6, 7 and 9) have no quest for the mirror and own it from the start.

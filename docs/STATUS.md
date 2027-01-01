@@ -15,7 +15,7 @@ Every session reads this page, so it stays short and says only what is true now.
 | Together | Groups and raids with a search, trade, mail, auction, guilds, duels, friends, reports and mutes. The red and the blue side fight in the open world, guilds can join one ([PvP](03-Systems/PvP.md#the-two-sides), unseen). Missing: arenas and battlefields. |
 | For the host | Window of the [game master](03-Systems/GameMaster.md) with dungeons of one's own, shop pages, game pack for a server without the game |
 
-Content export 151, database step 27.
+Content export 152, database step 27.
 
 ## How sure that is
 

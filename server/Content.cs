@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 151; // raise it when the exported files change, then they are created again
+    public const int Version = 152; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -137,6 +137,8 @@ static partial class Content
         readonly Dictionary<int, Ground?> _grounds = [];
         public readonly Dictionary<int, List<float[]>> Homes = []; // where enemies stand, by map
         public void Lives(int map, float[] at) => (Homes.TryGetValue(map, out var here) ? here : Homes[map] = []).Add(at);
+        public readonly Dictionary<int, List<float[]>> Folk = []; // where people stand whose place the client knows, by map
+        public void Stands(int map, float[] at) => (Folk.TryGetValue(map, out var here) ? here : Folk[map] = []).Add(at);
 
         string HeightsAt(int map) => $"asset/hmaps/{Str(Sub(Tables["scene"], (long)map), "map")}/";
         /// <summary>The exact heights of a map, read part by part. Not kept here, they are large.</summary>
@@ -1035,7 +1037,7 @@ static partial class Content
                 if (!from.Merchants.TryGetValue(map, out var sold)) from.Merchants[map] = sold = [];
                 sold[npc] = Treasures.Shop;
             }
-        }, from.Lives, out var quests));
+        }, from.Lives, from.Stands, out var quests));
         WriteBiographies(from, quests);
         WriteFriendship(from.Tables, quests);
         WriteReputations(from, quests.Keys.ToHashSet());
@@ -1867,7 +1869,7 @@ static partial class Content
     /// on the server, those where the client says whom or which place each step leads to.
     /// NPCs stand where the cutscenes of the quests show them; actor template 1 is the player.
     /// </summary>
-    static object QuestContent(Dictionary<string, Table> t, Story.Scene[] story, Func<int, Ground?> groundOf, Func<int, float[]?> stationOf, Action<Action<int, int, float[]>, Func<int, int[]>> merchants, Action<int, float[]> lives,
+    static object QuestContent(Dictionary<string, Table> t, Story.Scene[] story, Func<int, Ground?> groundOf, Func<int, float[]?> stationOf, Action<Action<int, int, float[]>, Func<int, int[]>> merchants, Action<int, float[]> lives, Action<int, float[]> stands,
         out SortedDictionary<int, Quests.Quest> loaded)
     {
         var names = t["quest_name"].Values.OfType<Table>().ToDictionary(q => Int(q, "ID"));
@@ -1986,8 +1988,10 @@ static partial class Content
             if (tid <= 1 || Sub(t["new_npcs"], (long)tid) is not { } all) return;
             if (tid == LeavesMap && t.GetValueOrDefault("dungeons")?.ContainsKey((long)map) == true) return; // the portal behind the last boss, see Dungeons.GateOf
             if (!npcs.TryGetValue(map, out var here)) npcs[map] = here = [];
-            if (here.TryAdd(tid, new { place = at, from = source ?? From(map, tid), template = LookOf(all) }))
-                (people.TryGetValue(map, out var known) ? known : people[map] = []).Add(at);
+            string how = source ?? From(map, tid);
+            if (!here.TryAdd(tid, new { place = at, from = how, template = LookOf(all) })) return;
+            (people.TryGetValue(map, out var known) ? known : people[map] = []).Add(at);
+            if (how != "guess") stands(map, at);
         }
         foreach (int id in StartQuests)
             foreach (var ((map, tid), places) in actors)

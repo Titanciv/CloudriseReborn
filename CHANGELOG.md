@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **Hidden things lie on the right floor** In places with several levels above each other they no longer end up far above or below you.
+  - COL-002: of 69 places with more than one floor, 23 had another one than the people around them, some of them 150 m higher. `Content.Hidden.cs` takes the floor of whoever stands within 60 m. Export 152.
+
 - Improved: **Checked with the real game** The newest version read a real installation for the first time and passed its checks.
   - Self-test of eaa73e9 on Windows with export 151: 4928 checks passed. The check of the two sides waited two seconds for the faction mode, whose skill 1000152 takes ten, and waits up to fifteen now.
 
