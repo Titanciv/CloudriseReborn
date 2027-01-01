@@ -235,6 +235,31 @@ static partial class SelfTest
             Expect(marks?[3L << 32 | Small] is 31L, $"Ziele: alle fünf Zeilen der Instanz sind für diese Woche abgehakt ({(marks is null ? "-" : Pickle.Dump(marks))})");
         }
 
+        // Three of Yemo City fight one after the other. Their line is done with the last of them, before that his bar would turn grey in the middle of it
+        if (agenda && Agenda.All.Lines.GetValueOrDefault(1028)?.GetValueOrDefault(2) is { Length: >= 3 })
+        {
+            await Say(a, 115, 0, "!leave");
+            await Arrive(a);
+            await Say(a, 115, 0, "!dungeon 1028 2");
+            var yemo = await Arrive(a);
+            await Say(a, 303, true); // its first cutscene
+            var done = new List<long>();
+            foreach (int tid in new[] { 7790, 7791, 7792 })
+            {
+                for (int i = 0; i < 200 && !game.FightForTest.On((int)yemo.Copy).Any(e => e.Npc.Tid == tid); i++) await Task.Delay(50, all);
+                Beat(yemo.Copy, e => e.Npc.Tid == tid);
+                for (int i = 0; i < 6; i++)
+                {
+                    var here = game.PlaceForTest(pidA)!;
+                    await Say(a, 97, new LuaTable().Set("x", here.X).Set("y", here.Y).Set("z", here.Z));
+                    await Until(a);
+                    await Task.Delay(100, all);
+                }
+                done.Add((Agenda.BeatenBy(game.BagForTest(pidA)!)[2L << 32 | 1028] as long? ?? 0) & 4);
+            }
+            Expect(done is [0, 0, 4], $"Ziele: kämpfen mehrere nacheinander, ist ihre Zeile erst mit dem letzten abgehakt ({string.Join(", ", done)})");
+        }
+
         // Nobody finds the missing ones: they come to the last arena, until it is done
         foreach (var p in new[] { a, b }) { await Say(p, 115, 0, "!leave"); await Arrive(p); }
         await Say(a, Go(Small, 1));

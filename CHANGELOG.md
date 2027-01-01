@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **Yemo City** The water around the last fight hurts where you stand in it, the film of Wu Yeyu waits for her, and the bar of Yi Jiatuo stays red until he is beaten.
+  - Two more basins as polygons. Scene 04 only for the secret enemy. The line of the week is done with the last of the three. D97.
+
 - Improved: **Frostbitten Path** Each part has its own enemies again, and the patrols of the water spirits come together.
   - `Kin` and `Alarms` in `Dungeons.cs`, after what the owner remembers.
 

@@ -54,6 +54,11 @@ static partial class SelfTest
         Expect(await Until(() => fight.StacksOf(one, Fight.YinWater) == 1 && fight.LifeOf(one) < 0.9) && fight.StacksOf(other, Fight.YinWater) == 0 && fight.LifeOf(other) == 1, $"Orte: das Wasser der Yin-Quelle zehrt am Leben, auf dem Trockenen nicht ({fight.LifeOf(one):0.00}, {fight.LifeOf(other):0.00})");
         first = At(-6500, -13500, 5740);
         Expect(await Until(() => fight.StacksOf(one, Fight.YinWater) == 0), "Orte: wer herauskommt, ist es los");
+        // The basin on the way down, where the owner stood in it and beside it
+        first = At(919, -10869, 6170);
+        Expect(await Until(() => fight.StacksOf(one, Fight.YinWater) == 1), "Orte: auch im Becken auf dem Weg dorthin");
+        first = At(600, -10530, 6190);
+        Expect(await Until(() => fight.StacksOf(one, Fight.YinWater) == 0), "Orte: an seinem Rand ist es trocken");
         await end.CancelAsync();
         await running;
         if (Library.Open() is { } library) await YinSpring(library, stop);

@@ -121,6 +121,8 @@ The client lists twelve bosses without saying where they stand, all for the diff
 
 ## Bosses who take turns
 
+The line of the week is done with the last of them. The client paints the bar of a boss grey once the line of its `prop_npc_progress` is marked in property 458 (`addons/ImportantNpcBars`): he has nothing left to give this week. Before 2027-01-01 the first of the three marked it, so Yi Jiatuo came with a grey bar.
+
 The last three of Yemo City fight one after another (`Dungeons.Turns`): Yi Siwen, Mona, Yi Jiatuo, each 2.5 seconds after the one before has fallen. The programs name them sboss1 to sboss3, guides of the Chinese version speak of three fights in a row. On extreme the one who is next stands at the side (7818, 7819, called act_sboss2_7 and act_sboss3_7) and casts when the fighter's skill tells it (4210240, 4210241, 4210252). The chest and the portal come after the last one. On extreme Yi Jiatuo takes in the pools of sboss2 and sboss3 (4210254), 15 % more damage for each. Mona has gone by then, so an unseen stand-in carries her name.
 
 ## The closed fight

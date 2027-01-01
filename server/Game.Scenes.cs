@@ -36,7 +36,7 @@ sealed partial class Game
             // The evil sword awakens, she escapes. Everybody wakes up in front of the palace, with the chest beside him (the owner, 30 December 2026)
             new("cg_d55_02", 0, Wakes: [23855, 2924, 8518, 225], Chest: [23600, 2680, 8522, 45]),
             new("cg_d55_03", 1, [23855, 2924, 8518], 1500, true),  // in front of the palace
-            new("cg_d55_04", 2),                                   // Wu Yeyu changes, the dragon falls
+            Hidden(1028, "cg_d55_04"),                             // Wu Yeyu changes, the dragon falls: only for who meets her as the secret enemy (the owner, 1 January 2027)
         ],
         [1033] = [new("cs_d54_02", 1, [-22943, -3729, 156619], 3000), Before(1033, 1, "cs_d54_01"), After(1, "cg_d54_03"), Before(1033, 2, "cg_d54_02"), Before(1033, 3, "cg_d54_01")],
         [1034] = [Arriving(1034, "cs_d47_01"), Before(1034, 0, "cs_d47_03_zn"), Before(1034, 1, "cs_d47_02_zn"), After(2, "cg_d47_01"), Before(1034, 3, "cg_d47_02"), After(3, "cg_d47_03")],

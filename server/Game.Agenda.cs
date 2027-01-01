@@ -30,6 +30,8 @@ sealed partial class Game
         if (c.Place.Copy is not { } copy || !Dungeons.All.TryGetValue(copy.Book, out var dungeon)) return;
         bool Here(Dungeons.Stop s) => s.Bosses.Any(b => b.Tid == tid);
         if ((Dungeons.StopsOf(copy.Book, copy.Difficulty).FirstOrDefault(Here) ?? (dungeon.Finale(copy.Difficulty) is { } secret && Here(secret) ? secret : null)) is not { } fight) return;
+        // Some fight one after the other (Yi Siwen, Mona and Yi Jiatuo). Only the last of them makes the line: the client paints the bar of a boss grey whose line is done, he has nothing left to give
+        if (Array.IndexOf(dungeon.Stops, fight) is var stand and >= 0 ? IsAlive(copy, stand) : IsHiddenAlive(copy)) return;
         await LineDone(c, copy, Agenda.LineOf(copy.Book, copy.Difficulty, fight), stop);
     }
 
