@@ -27,6 +27,14 @@ static partial class SelfTest
             if (map == 1001) Expect(bands.Length > 9 && bands.All(b => b.Count() == 3 && b.First() is var first && first.Walks!.Round.BeginsAt([first.X, first.Y, first.Z])), $"Streifen: {bands.Length} Gruppen auf Frostbitten Path");
         }
 
+        if (Dungeons.All.GetValueOrDefault(1001) is { } path)
+        {
+            int[] Kinds(int stop) => [.. path.Stops[stop].Ordinary.Select(k => k["tid"].GetInt32()).Order()];
+            var calling = Dungeons.Enemies(1001, path.Modes.Keys.Min(), 3, 3).Where(n => n.Walks is { Round.Alarm: > 0 }).ToArray();
+            Expect(Kinds(0).SequenceEqual([9000, 9014]) && Kinds(1).All(k => k is 9002 or 9003 or 9011) && Kinds(2).All(k => k is 9004 or 9005 or 9006 or 9021) && calling.Length >= 9 && calling.All(n => n.Tid is 9012 or 9013),
+                $"Streifen: auf Frostbitten Path erst die Wiesel, dann die Toten, dann die Frösche, und im Sumpf {calling.Length}, die einander rufen");
+        }
+
         const long pid = 91;
         const int Map = 990;
         var copy = new Instance(1_000_990, Map, 1, "test", new Place(Map, 0, 0, 0, 0));
@@ -51,6 +59,11 @@ static partial class SelfTest
         Expect(await Until(() => one.Attackers.Count == 0 && two.Attackers.Count == 0 && one.Aim == 0 && two.Aim == 0, 8000), "Streifen: ist er weg, lassen sie ab");
         at = at with { X = 200, Y = -300 };
         Expect(await Until(() => Near(one, 450, 450), 15_000) && Near(two, 570, 530), $"Streifen: und gehen dort weiter, wo sie waren ({left:0}, {two.Npc.X:0} {two.Npc.Y:0})");
+        // Some ways are an alarm for each other
+        Enemy Caller(long uid, long band, int alarm) => fight.Add(new(990_051, uid, 0, 0, 10, 0, []) { Size = 1000, Level = Levels.Last, Walks = new(rounds[0] with { Alarm = alarm }, band, 0, 0) }, Map, copy.Uid);
+        var (struck, hears, deaf) = (Caller(990_303, 78, 5), Caller(990_304, 79, 5), Caller(990_305, 80, 0));
+        fight.Provoke(struck, pid);
+        Expect(await Until(() => struck.Attackers.Contains(pid) && hears.Attackers.Contains(pid), 2000) && deaf.Attackers.Count == 0, "Streifen: wer eine aus dem Sumpf angreift, hat alle von dort gegen sich, und sonst niemanden");
         await end.CancelAsync();
         await running;
     }

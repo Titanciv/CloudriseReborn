@@ -115,6 +115,8 @@ static class Dungeons
     public sealed record Round(bool Circle, float[][] Points, int[] Waits)
     {
         public int[] Kinds { get; init; } = [];
+        /// <summary>Patrols with the same number here help each other: whoever attacks one of them has all of them. 0 for those who only have their own group.</summary>
+        public int Alarm { get; init; }
         public bool BeginsAt(float[] spot) => Math.Abs(Points[0][0] - spot[0]) < 300 && Math.Abs(Points[0][1] - spot[1]) < 300 && Math.Abs(Points[0][2] - spot[2]) < 300;
     }
     /// <summary>One of a patrol: its way, the number of the group, and how far beside the way he walks.</summary>
@@ -123,7 +125,31 @@ static class Dungeons
     public sealed record Guide(int Map, float[] Place, Dictionary<string, JsonElement> Template, int To, float[] Arrive);
     public sealed record File(SortedDictionary<int, Dungeon> Dungeons, Dictionary<string, JsonElement> Gate, Dictionary<string, JsonElement> Exit) { public Guide[] Guides { get; init; } = []; public Chance[] Chances { get; init; } = []; }
 
-    static readonly File Data = Content.Load<File>("dungeons.json");
+    /// <summary>
+    /// Who belongs to which part of a dungeon, where somebody remembers it. The client only says who is in there at all. Frostbitten Path: weasels at the beginning, the dead around Gui
+    /// Langjun, frogs before Gua Dazhuang (the owner, 1 January 2027).
+    /// </summary>
+    static readonly Dictionary<int, int[][]> Kin = new() { [1001] = [[9000, 9014], [9002, 9003, 9011], [9004, 9005, 9006, 9021]] };
+    /// <summary>Patrols that are an alarm for each other, by one of their kinds: the spirits in the swamp of Frostbitten Path (the owner, 1 January 2027).</summary>
+    static readonly Dictionary<int, int[]> Alarms = new() { [1001] = [9012, 9013] };
+
+    static File Remembered(File file)
+    {
+        foreach (var (map, d) in file.Dungeons.ToArray())
+        {
+            var (kin, alarm) = (Kin.GetValueOrDefault(map), Alarms.GetValueOrDefault(map));
+            if (kin is null && alarm is null) continue;
+            Dictionary<string, JsonElement>[] Of(int stop) => kin?.ElementAtOrDefault(stop) is { } own && d.Ordinary.Where(k => own.Contains(TidOf(k))).ToArray() is { Length: > 0 } there ? there : d.Stops[stop].Ordinary;
+            file.Dungeons[map] = d with
+            {
+                Stops = [.. d.Stops.Select((s, i) => s with { Ordinary = Of(i) })],
+                Rounds = [.. d.Rounds.Select(r => alarm is not null && r.Kinds.Any(alarm.Contains) ? r with { Alarm = alarm[0] } : r)],
+            };
+        }
+        return file;
+    }
+
+    static readonly File Data = Remembered(Content.Load<File>("dungeons.json"));
     public static IReadOnlyDictionary<int, Dungeon> All => Data.Dungeons;
     /// <summary>One of the large ones for several groups.</summary>
     public static bool IsRaid(int map) => All.TryGetValue(map, out var d) && d.Raid;

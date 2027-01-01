@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **Frostbitten Path** Each part has its own enemies again, and the patrols of the water spirits come together.
+  - `Kin` and `Alarms` in `Dungeons.cs`, after what the owner remembers.
+
 - Improved: **Ores and herbs stay dry** None of them grows under water any more.
   - 21 of about 750 places were below the surface of a lake or river. Export 154. B53.
 

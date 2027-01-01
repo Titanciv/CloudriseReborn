@@ -3,7 +3,8 @@ namespace CloudriseReborn;
 /// <summary>
 /// Enemies on patrol. The client knows the ways on which somebody walked in the original, how long he waited at each point and whether he walked in a circle or there and back (path_infos,
 /// see <see cref="Dungeons.Round"/>). The group that stands where such a way begins walks along it as long as nobody fights it, all in step: whoever is behind is waited for. One who is
-/// attacked has the whole group with him. They come back to where the fight took them off, and go on from there.
+/// attacked has the whole group with him, and on a few ways all the other groups there too (<see cref="Dungeons.Round.Alarm"/>). They come back to where the fight took them off, and go on
+/// from there.
 /// </summary>
 sealed partial class Fight
 {
@@ -19,6 +20,8 @@ sealed partial class Fight
         bool _back;          // on the way back
         readonly Dictionary<(long, int), (double X, double Y, double Z)> _spots = [];
 
+        public int Alarm => round.Alarm;
+        public Enemy? Struck => All.Find(e => !e.Dead && e.Attackers.Count > 0);
         public bool Rested(long now) => now - Waits >= round.Waits[To];
 
         /// <summary>Each goes as far beside the way as he stood at its beginning. Where there is no room for that he goes on the way itself.</summary>
@@ -59,8 +62,9 @@ sealed partial class Fight
         {
             band.All.RemoveAll(e => e.Dead || _enemies.GetValueOrDefault(e.Npc.Uid) != e);
             if (band.All.Count == 0) { _squads.Remove(number); continue; }
-            if (Rally(band, now) || !walk) continue;
             var first = band.All[0];
+            var call = band.Alarm == 0 ? null : _squads.Values.Where(o => o.Alarm == band.Alarm && o.All.Exists(e => e.Scene == first.Scene)).Select(o => o.Struck).FirstOrDefault(e => e is not null);
+            if (Rally(band, call, now) || !walk) continue;
             if (!playersOn(first.Scene).Any(pid => where(pid) is { } at && at.Scene == first.Scene && Way(first.Npc, at.X, at.Y) < PatrolSeen)) continue;
             foreach (var e in band.All) e.Home = e.Home with { X = e.Npc.X, Y = e.Npc.Y, Z = e.Npc.Z, Face = e.Npc.Face }; // a fight takes place where they are
             bool IsThere(Enemy e) => band.SpotOf(e) is var spot && Way(e.Npc, spot.X, spot.Y) < PatrolNear;
@@ -76,9 +80,9 @@ sealed partial class Fight
     }
 
     /// <summary>Whoever attacks one of them has all of them against him. True while they have something else to do than to walk.</summary>
-    static bool Rally(Squad band, long now)
+    static bool Rally(Squad band, Enemy? call, long now)
     {
-        if (band.All.Find(e => e.Attackers.Count > 0) is { } struck)
+        if ((band.Struck ?? call) is { } struck)
         {
             foreach (var e in band.All)
                 if (e.Attackers.Count == 0 && e.Aim == 0)
