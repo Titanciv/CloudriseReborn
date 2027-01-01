@@ -8,7 +8,7 @@ static partial class SelfTest
     /// <summary>The Undead Daoist and his two slaves, with the shipped files and the programs of the client. The programs know the three by their names, and only then one leads to the other.</summary>
     static async Task Slaves()
     {
-        const int Hunted = 3333312, Guarded = 3333313, Fuel = 3333335, Spray = 3500031, Flame = 3500030;
+        const int Hunted = 3333312, Guarded = 3333313, Fuel = 3333335, Spray = 3500031, Flame = 3500030, Touch = 3500029;
         string? folder = null;
         for (var up = new DirectoryInfo(AppContext.BaseDirectory); up is not null && folder is null; up = up.Parent)
             if (Directory.Exists(Path.Combine(up.FullName, "bosses")) && Directory.GetFiles(Path.Combine(up.FullName, "bosses"), "1010-197-*.json").Length > 0) folder = up.FullName;
@@ -19,7 +19,7 @@ static partial class SelfTest
         var place = new Place(1010, 400, 0, 0, 0) { Copy = new Instance(771, 1010, 2, "test", new(5, 0, 0, 0, 0)) };
         var casts = new ConcurrentQueue<(long Who, int Skill)>();
         var fight = new Fight((_, _, type, frame) => { if (type == World.MoveCombat) casts.Enqueue((BinaryPrimitives.ReadInt64LittleEndian(frame), BinaryPrimitives.ReadInt32LittleEndian(frame.AsSpan(31)))); },
-            (_, _, _) => { }, (_, _) => { }, pid => pid == 1 ? place : null, (_, _, _) => { }, _ => new Stats(1, Levels.First, []), _ => null, (_, _, _) => { }, (_, _, _) => { }, _ => [1]);
+            (_, _, _) => { }, (_, _) => { }, pid => pid == 1 ? place : null, (_, _, _) => { }, _ => new Stats(1, Levels.First, []), _ => null, (_, _, _) => { }, (_, _, _) => { }, _ => [1]) { ShellReturns = 300 };
         fight.UsePrograms(true, library, enemies: true);
         var came = new ConcurrentQueue<Enemy>();
         fight.Returned += came.Enqueue;
@@ -39,6 +39,15 @@ static partial class SelfTest
         Expect(await Until(() => new[] { boss.Npc.Uid, Who(183), Who(185) }.Any(w => fight.HasBuffForTest(w, Guarded))), "Sklaven: der Schutz des Daoisten geht an einen der drei");
         Expect(await Until(() => fight.HasBuffForTest(1, Hunted)), "Sklaven: wen seine dunkle Kugel trifft, den jagt der dunkle");
         Expect(await Until(() => casts.Any(c => c.Who == Who(185) && c.Skill == Flame)), "Sklaven: nach drei Pfützen bricht das Feuer aus");
+        Expect(await Until(() => casts.SkipWhile(c => c.Skill != Flame).Any(c => c.Who == Who(185) && c.Skill == Touch)), "Sklaven: danach kämpft der feurige weiter, er bleibt nicht stehen");
+        foreach (int tid in new[] { 183, 185 })
+        {
+            var slave = came.First(h => h.Npc.Tid == tid);
+            Expect(slave is { MostShell: > 0, ShellBroken: false }, $"Sklaven: {tid} hat eine goldene Hülle");
+            fight.DentForTest(slave, slave.MostShell);
+            Expect(slave.ShellBroken, $"Sklaven: {tid} liegt am Boden, wenn sie bricht");
+            Expect(await Until(() => !slave.ShellBroken), $"Sklaven: {tid} steht mit einer neuen wieder auf");
+        }
         end.Cancel();
         await running.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None).ContinueWith(_ => { }, CancellationToken.None);
     }

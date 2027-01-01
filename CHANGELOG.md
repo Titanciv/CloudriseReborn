@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Fixed: **The slaves of the Undead Daoist fight on** Both have a golden shell of their own, and the fiery one no longer stands still after its flames.
+  - A program that gave a helper a skill made a puppet of it, whatever it could do by itself. New field `shelled` in the files of `bosses/`. K95.
+
 - Fixed: **Slowing a boss does not stop its skills** Only what takes skills away interrupts what an enemy prepares.
   - `StopsSkills` in `Fight.Control.cs`. Shunwang was slowed by his own ice and broke off.
 

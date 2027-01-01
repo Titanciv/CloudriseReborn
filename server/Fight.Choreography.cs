@@ -356,6 +356,7 @@ sealed partial class Fight
             helper.Seen[58] = false; // nobody can select it
             helper.NextAct = Environment.TickCount64;
         }
+        if (helper.Role is { Shelled: true }) helper.Shell = helper.MostShell = ShellEach;
         if (unseen) helper.Airy = helper.Puppet = helper.Unseen = true;
         if (helper.Role is { Height: > 0 and var height })
         {

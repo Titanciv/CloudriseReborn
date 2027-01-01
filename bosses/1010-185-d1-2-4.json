@@ -3,6 +3,7 @@
   "name": "Slave of Fire",
   "names": ["XiaoHongTongXue"],
   "basic": 3500029,
+  "shelled": true,
   "modes": [1, 2, 4],
   "note": "Skills follow the dungeon journal and the programs of the client. After three of the dark puddles it releases Berserker Flame (3500030) by itself. For one who fights beside a boss.",
   "phases": [

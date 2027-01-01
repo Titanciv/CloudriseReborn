@@ -2,6 +2,7 @@
   "boss": 183,
   "name": "Slave of Darkness",
   "names": ["XiaoHeiTongXue"],
+  "shelled": true,
   "modes": [1, 2, 4],
   "note": "Skills follow the dungeon journal and the programs of the client, times from warning files of players. For one who fights beside a boss.",
   "phases": [

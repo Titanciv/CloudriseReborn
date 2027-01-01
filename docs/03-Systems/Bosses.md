@@ -329,7 +329,9 @@ Files since 2026-12-31 for the Firestarter Grave Guardian, the Stone-Faced Divin
 
 ## Golden shell
 
-Bosses and practice posts carry a shell of 3000 per player in the instance (custom rule). Each hit removes what the effect's table row says, 40 without a value. At zero the boss drops its skill, lies for eight seconds, refills and gets up. Steps due meanwhile are postponed by the same time. Being stunned or interrupted meanwhile does not keep the shell away, it has its own counter.
+Bosses and practice posts carry a shell of 3000 per player in the instance (custom rule). Each hit removes what the effect's table row says, 40 without a value. At zero the boss drops its skill, lies for eight seconds, refills and gets up. Steps due meanwhile are postponed by the same time. Being stunned or interrupted meanwhile does not keep the shell away, it has its own counter. A helper that fights beside its boss has one too if its file says `shelled`, as the two slaves of the Undead Daoist do.
+
+The Undead Daoist (197) fights with a Slave of Fire (185) and one of Darkness (183). The dark one leaves puddles, the fiery one takes them up and breaks out in flames with the third (effect 890080, skill 3500030). Until 2027-01-01 any program that gave a helper a skill made a puppet of it, so the fiery one stood still after its first flames. Helpers with a usual attack or skills of their own (`Fights`) go on by themselves now.
 
 ## Generic behavior
 

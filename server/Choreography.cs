@@ -48,6 +48,10 @@ static class Choreography
         public Dictionary<int, int> ShelteredBy { get; init; } = [];
         /// <summary>For a helper the programs need again: the buff it carries when players have taken all its health. It lies there until a program gives it health.</summary>
         public int Shatters { get; init; }
+        /// <summary>For a helper that fights like a boss: it has a golden shell of its own, and lies on the ground when that breaks.</summary>
+        public bool Shelled { get; init; }
+        /// <summary>It fights by itself: it has a usual attack, or skills it repeats.</summary>
+        public bool Fights => Basic > 0 || Phases.Any(p => p.Basic > 0 || p.Steps.Any(s => s.Skill > 0 && s.Every > 0));
         /// <summary>For a helper that somebody can pick up: the buff of the player who carries it.</summary>
         public int Carried { get; init; }
         /// <summary>For helpers that do nothing but walk to somebody: a soul on its way back, a ghost behind a player.</summary>

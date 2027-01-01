@@ -210,7 +210,7 @@ sealed partial class Fight
             bool aside = Library.Row("skill", skill)?["instant_skill"] is { } instant && Lua.True(instant) && instant is not 0L;
             if (who.Enemy is { } own && !aside)
             {
-                if (own.CalledBy != 0) own.Puppet = true;
+                if (own.CalledBy != 0 && own.Role is not { Fights: true }) own.Puppet = true; // one that fights beside the boss goes on by itself afterwards
                 if (whom != own.Npc.Uid) who.LookAt(aim);
                 F.Stand(own, Environment.TickCount64);
                 own.NextAct = Math.Max(own.NextAct, Environment.TickCount64 + attack.Lasts + 200);
@@ -398,6 +398,7 @@ sealed partial class Fight
             foreach (var (what, property) in new[] { ("prop_npc_selectable", 58), ("prop_npc_hover", 59), ("prop_npc_show_bar", 67), ("prop_npc_show_name", 68) }) if (No(what)) helper.Seen[property] = false;
             helper.Airy = No("prop_npc_selectable");
             helper.Role = Choreography.Of(tid, boss.Npc.Fights);
+            if (helper.Role is { Shelled: true }) helper.Shell = helper.MostShell = ShellEach;
             if (helper.Role is { Airy: true }) (helper.Airy, helper.Seen[58]) = (true, false);
             if (helper.Role is { Carried: > 0 }) helper.Seen[51] = true; // the clients offer to use it
             helper.Puppet = helper.Airy || Combat.AttacksOf(tid).Length == 0;
