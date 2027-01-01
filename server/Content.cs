@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 150; // raise it when the exported files change, then they are created again
+    public const int Version = 151; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -103,7 +103,7 @@ static partial class Content
         ["strengthen_cost"] = 7, ["strengthen_bonus"] = 3, ["enchant_prop_table"] = 5, ["gem_enchant_lv_max"] = 12,
         ["player_course_lv"] = 3, ["tutorials"] = 2, ["recruitment"] = 3, ["reputation"] = 3, ["npcorg"] = 2, ["repute_levelup"] = 2, ["quest_chapter"] = 5,
         ["exteriors"] = 4, ["portraits"] = 2, ["title"] = 4, ["achieve_list"] = 5, ["achieve_tree"] = 2,
-        ["collection"] = 5, ["medicine"] = 3, ["emotion_act"] = 3, ["model_binds_client"] = 2, ["model_binds_action_client"] = 2, ["monster_action"] = 4,
+        ["collection"] = 5, ["treasure"] = 6, ["medicine"] = 3, ["emotion_act"] = 3, ["model_binds_client"] = 2, ["model_binds_action_client"] = 2, ["monster_action"] = 4,
         ["guild_lv"] = 3, ["guild_ability"] = 5, ["guild_quest"] = 4, ["guild_quest_progress"] = 4,
         ["submaps"] = 3, ["areas"] = 3, ["path_infos"] = 5,
         ["dungeons"] = 3, ["dungeon_process"] = 2, ["lv_templates"] = 2, ["pubquest_target"] = 2, ["catalog_boss_list"] = 3, ["arena_queue"] = 3, ["catalog_skill_list"] = 3, ["world_boss"] = 2, ["daily_practice"] = 3, ["chiyujinling_bosses"] = 7, ["jambu_bosses"] = 7, ["areaquest"] = 4,

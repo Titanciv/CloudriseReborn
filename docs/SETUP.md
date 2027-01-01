@@ -111,6 +111,9 @@ no longer match its numbers.
 Gathering is set under `crafting`: how long it takes, how much it gives, when the same player can use a spot again, how often the rarer finds
 come and how many spots of a kind a map has. These are rules of this server. Recipes, materials and prices come from the game.
 
+Curios, toys and books lie hidden all over the world. With `onMap` under `collections` the map shows them before they are found. The default is `false`, as in
+the original: the compass points at them from nearby, and the map only marks what a character has found.
+
 `skillsByLevel` decides when the skills of a class come: with `true` one after the other with the level of the character and with some quests, as in
 the original. With `false`, the default, all of them are there from the start.
 

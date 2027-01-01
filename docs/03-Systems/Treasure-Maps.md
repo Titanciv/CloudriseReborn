@@ -3,7 +3,7 @@ id: SYS-TREASURE-MAPS
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: 6c47a3e678eb5e66d06e42fc8d0cc3b964e21c6c476253e7f12f2f22979df33e
+source_digest: b7e9e25e7ed9ad1eee82d5cbc2fcd728e4320cc54e643f5641f5fdb4cbdd27dc
 review_interval_days: 30
 sources: [server/Treasures.cs, server/Game.Treasures.cs, server/Content.Treasures.cs]
 tests: [T11]
@@ -20,7 +20,7 @@ The Natural History Academy (博物学会, faction 49) sells treasure maps. The 
 4. Click the chest within 3.5 m. Digging takes three seconds and works once, then map, square and chest are gone.
 5. Sell the finds to the academy for its coins (博物币 33554441) and reputation, or use the tokens for better maps.
 
-Away from a Dragonstar the compass only switches its pointing on and off (buff 454). A reset moves a surveyed map to another spot, only on its own map and five times a day until 6:00. A map can also be discarded.
+Away from a Dragonstar the compass only switches its pointing on and off (buff 454), and that stays after the next login. It also points at [what lies hidden](Collections.md#hidden-in-the-world) in the world. A reset moves a surveyed map to another spot, only on its own map and five times a day until 6:00. A map can also be discarded.
 
 | Map | Leads to | Price |
 |---|---|---|

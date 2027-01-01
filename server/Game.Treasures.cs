@@ -92,6 +92,7 @@ sealed partial class Game
             await Tell(c, "To survey your treasure maps of this place use the compass at a Dragonstar.", stop);
         }
         c.CompassOff = !_fight.Sense(pid, null);
+        Keep(c, Treasures.SwitchKey, c.CompassOff ? false : null); // it stays that way after the next login
     }
 
     /// <summary>The player clicks the chest of a map. False if it is none.</summary>

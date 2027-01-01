@@ -31,6 +31,8 @@ static partial class SelfTest
         const long RowsChange = 523; // what the passives change comes at any moment, the tests of the programs look at it without a client
         public bool WithLight; // and which light a map has
         public bool WithGleaming; // and the gleaming spots in the water
+        public bool WithHidden; // and what lies hidden on a map, with the list of what is found
+        public LuaTable? Found; // which hidden things it was last told to have found
 
         public async Task Start()
         {
@@ -70,6 +72,7 @@ static partial class SelfTest
         public LuaTable? Parts; // which parts of the first map it was last told to show or hide
         public readonly HashSet<long> Around = []; // who is there for this client: players, NPCs and enemies
         long _own;
+        readonly HashSet<object> _sensing = [];
         public async Task<byte[]> Next()
         {
             while (true)
@@ -91,6 +94,16 @@ static partial class SelfTest
                         }
                         if (LastType == World.SyncLeave) for (int i = 0; i + 8 <= p.Length; i += 8) Around.Remove(BinaryPrimitives.ReadInt64LittleEndian(p.AsSpan(i)));
                         if (!WithGleaming && LastType is (World.SyncEnter or World.SyncEnterFinish) && p.Length >= 8 && Fishing.IndexOf(BinaryPrimitives.ReadInt64LittleEndian(p)) >= 0) continue;
+                        if (!WithHidden && LastType is (World.SyncEnter or World.SyncEnterFinish or World.SyncLeave) && p.Length >= 8 && Collectibles.HiddenOf(BinaryPrimitives.ReadInt64LittleEndian(p)) > 0) continue;
+                        if (LastType == World.SyncUpdate && p.Length >= 11 && (BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(8)) is var head && (head & 0xFFF) == Collectibles.FoundProperty))
+                        {
+                            Found = Pickle.Unpack(p[(head >> 12 == 12 ? 11 : 12)..])[0] as LuaTable;
+                            continue;
+                        }
+                        if (!WithHidden && LastType == 0 && p is [_, 3 or 4, ..] && Id(p) == World.InvokeClient && Pickle.Unpack(p) is [_, "TREASURE", ..]) continue;
+                        // The compass is on where something lies hidden
+                        if (!WithHidden && LastType == 0 && p is [_, 3 or 4, ..] && Id(p) == Buffs.Begin && Pickle.Unpack(p) is { Length: 12 } began && Equals(began[10], (long)Treasures.Sensing)) { _sensing.Add(began[11]!); continue; }
+                        if (_sensing.Count > 0 && LastType == 0 && p is [_, 3 or 4, ..] && Id(p) == Buffs.End && Pickle.Unpack(p).Any(v => v is not null && _sensing.Contains(v))) continue;
                         // What is told of an enemy as soon as it stands there: the number over it, whether it can be pushed, and its level and health once more
                         if (!WithPlates && LastType == World.SyncUpdate && p.Length >= 10 && BinaryPrimitives.ReadInt64LittleEndian(p) > 100_000 && (BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(8)) & 0xFFF) is 86 or World.PushProof or 9) continue;
                         if (!WithCharm && LastType == World.SyncUpdate && p.Length >= 10 && (BinaryPrimitives.ReadUInt16LittleEndian(p.AsSpan(8)) & 0xFFF) == Charm.Sum) continue;

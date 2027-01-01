@@ -16,14 +16,22 @@ static class Collectibles
         public int LevelAt(long experience) => Math.Max(1, Demand.Count(d => d <= experience));
     }
 
-    /// <summary>One that lies hidden in the world, and what it looks like.</summary>
-    public sealed record Find(int Map, float[] Place, int Tid, Dictionary<string, JsonElement> Template);
+    /// <summary>
+    /// Something that lies hidden in the world, by its number in the client's table "treasure": where, what it looks like and what it gives. Collection: 0 if it gives none. Feeds: there are
+    /// several of its kind, and each after the first one is worth so much experience of the collection. Items: number, count, 1 if it is bound. Shown: the client marks it on its map from the start.
+    /// </summary>
+    public sealed record Find(int Map, float[] Place, int Tid, Dictionary<string, JsonElement> Template, string Name = "", int Collection = 0, int Feeds = 0, int Money = 0, int[][]? Items = null,
+        int Time = 3000, bool Shown = false);
     /// <summary>Taught: the quests that give one without an item, any of them does.</summary>
     public sealed record File(SortedDictionary<int, Entry> All, SortedDictionary<int, Find> Hidden, SortedDictionary<int, int[]> Taught);
 
     static readonly Lazy<File> Data = new(() => Content.Load<File>("collections.json"));
     public static IReadOnlyDictionary<int, Entry> All => Data.Value.All;
     public static IReadOnlyDictionary<int, Find> Hidden => Data.Value.Hidden;
+    static readonly Lazy<ILookup<int, int>> OnMaps = new(() => Data.Value.Hidden.ToLookup(h => h.Value.Map, h => h.Key)), ByCollection = new(() => Data.Value.Hidden.ToLookup(h => h.Value.Collection, h => h.Key));
+    /// <summary>The numbers of what lies hidden on a map, and of what gives a collection.</summary>
+    public static IEnumerable<int> HiddenOn(int map) => OnMaps.Value[map];
+    public static IEnumerable<int> HiddenWith(int collection) => collection > 0 ? ByCollection.Value[collection] : [];
     public static IReadOnlyDictionary<int, int[]> Taught => Data.Value.Taught;
 
     /// <summary>Curios, toys, books, tools. The others of the client are music, cards, mounts, gestures and the like.</summary>
@@ -47,10 +55,15 @@ static class Collectibles
 
     // The one who can take a hidden thing is the only one who is told of it.
     const long FirstUid = 8_950_000;
-    /// <summary>How the client knows what the compass points at: 1 is something hidden.</summary>
+    /// <summary>The client knows the figures of its table and points the compass at them. Anything else needs a note: 1 is something hidden.</summary>
     public const string Mark = "compass#1";
+    const int Box = 2520;
+    /// <summary>prop_… 446, what the character has found: the client leaves that out when it shows treasures. Also where the settings of the character keep it.</summary>
+    public const int FoundProperty = 446;
+    public const long FoundKey = FoundProperty;
+    public static long UidOf(int thing) => FirstUid + thing;
     public static int HiddenOf(long uid) => uid is > FirstUid and < FirstUid + 50_000 && Hidden.ContainsKey((int)(uid - FirstUid)) ? (int)(uid - FirstUid) : 0;
-    public static Quests.Npc ThingOf(int id) => Hidden[id] is var f ? new(f.Tid, FirstUid + id, f.Place[0], f.Place[1], f.Place[2], 0, f.Template) { Mark = Mark } : throw new InvalidOperationException();
+    public static Quests.Npc ThingOf(int id) => Hidden[id] is var f ? new(f.Tid, FirstUid + id, f.Place[0], f.Place[1], f.Place[2], 0, f.Template) { Mark = f.Tid == Box ? Mark : "" } : throw new InvalidOperationException();
 
     /// <summary>The items a quest gives that hold a collection, by collection.</summary>
     static readonly Lazy<ILookup<int, (int Quest, int Item)>> Gifts = new(() =>
@@ -86,6 +99,15 @@ static class Collectibles
         public bool Fits(int id) => All.TryGetValue(id, out var e) && e.Fits(vocation);
         public Owned? Get(int id) => !All.TryGetValue(id, out var e) ? null : e.Shared ? wallet.Collection(id) : _own.TryGetValue(id, out var o) ? o : null;
         public bool Has(int id) => Get(id) is not null;
+
+        /// <summary>The hidden things this character has found, by their numbers.</summary>
+        public HashSet<int> Found { get; } = [];
+        /// <summary>Whoever has the collection already has no use for the place any more.</summary>
+        public bool HasFound(int thing) => Found.Contains(thing) || Hidden.TryGetValue(thing, out var h) && h is { Collection: > 0, Feeds: 0 } && Has(h.Collection);
+        /// <summary>Whether a hidden thing is there for this character at all.</summary>
+        public bool CanFind(int thing) => Hidden.TryGetValue(thing, out var h) && (h.Collection == 0 || Fits(h.Collection));
+        public bool Seeks(int thing) => CanFind(thing) && !HasFound(thing);
+        public LuaTable SaveFound() => new([.. Found.Order().Select(f => (object?)(long)f)]);
         void Put(int id, Owned o) { if (All[id].Shared) wallet.PutCollection(id, o); else _own[id] = o; }
 
         /// <summary>False if it is there already or not for this class.</summary>
@@ -135,9 +157,10 @@ static class Collectibles
         public IEnumerable<object?> List() => Ids.Select(id => (object?)new LuaTable((long)id, Record(id)));
 
         public LuaTable Save() => new([.. _own.Select(o => (object?)new LuaTable(o.Value.Row(o.Key)))]);
-        public static State From(Wallet wallet, LuaTable? saved, int vocation)
+        public static State From(Wallet wallet, LuaTable? saved, int vocation, LuaTable? found = null)
         {
             var s = new State(wallet, vocation);
+            s.Found.UnionWith((found?.Array ?? []).OfType<long>().Where(f => f is > 0 and < 50_000).Select(f => (int)f));
             foreach (var row in saved?.Array ?? []) if (Owned.From(row) is var (id, o)) s._own[id] = o;
             return s;
         }

@@ -53,8 +53,9 @@ sealed partial class Game
         [(TreasureScript, "MarkTreasureMap")] = MarkTreasureButton,
         [(TreasureScript, "ResetTreasureMap")] = ResetTreasureButton,
         [(TreasureScript, "DiscardTreasureMap")] = DiscardTreasureButton,
-        [(TreasureHover, "OnTreasureHover")] = async (c, v, stop) => v is [long uid, ..] && (await TreasureTalk(c, uid, stop) || await HiddenTalk(c, uid, stop) || true),
-        [(TreasureHover, "OnTreasureInit")] = (_, _, _) => Task.FromResult(true),
+        // The client sends this for a right click on everything one can take or use (prop_npc_right_interactable), also for what a quest is about: the same as talking to it
+        [(TreasureHover, "OnTreasureHover")] = async (c, v, stop) => v is [long uid, ..] && (await QuestMessage(c, 11, [uid], stop) || true),
+        [(TreasureHover, "OnTreasureInit")] = ThingsButton,
         [(HomeScript, "PlayerTransport")] = HomeTravelButton,
         [("scripts/activities/guide.lua", "AcceptGuideQuest")] = AcceptHomeGuide,
         [(HomeScript, "PlayerWaterSoil")] = WaterButton,

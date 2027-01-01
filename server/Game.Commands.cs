@@ -45,7 +45,7 @@ sealed partial class Game
         ("fly", "!fly (on or off) (player): allow flying without the quest, off takes that back"),
         ("lantern", "!lantern (on, off or a spirit's ID) (player): give the Underworld Lantern without its quest, take that back, or travel to a spirit"),
         ("event", "!event: the Heroic Events that are open here. !event ID: open one and travel there. !event end: end all of this map"),
-        ("collection", "!collection ID (player): give a collection, e.g. one a biography asks for. !collection find ID: travel to a hidden one"),
+        ("collection", "!collection ID (player): give a collection, e.g. one a biography asks for. !collection find (ID): travel to the closest hidden thing you lack, or to that of a collection. !collection map: your map shows everything hidden, or only what you have found"),
         ("treasure", "!treasure N (player): a treasure map of this place, N from 1 to 5. !treasure go: next to a surveyed one of this place"),
         ("pet", "!pet all, NUMBER or off (player): looks for the companion. Without a word it lists them"),
         ("unlock", "!unlock (player): everything a quest unlocks counts as unlocked, flying and levels of skills. !fly off takes it back"),
@@ -409,14 +409,18 @@ sealed partial class Game
             }
             case "collection":
             {
-                bool find = w.ElementAtOrDefault(1) == "find";
-                if (!Number(find ? 2 : 1, out int id) || !Collectibles.All.TryGetValue(id, out var entry)) { await Usage("collection"); break; }
-                if (find)
+                if (w.Length < 2) { await Usage("collection"); break; }
+                if (w[1] == "map")
                 {
-                    if (Collectibles.Hidden.TryGetValue(id, out var spot)) await GoTo(c, new(spot.Map, spot.Place[0] - 200, spot.Place[1], spot.Place[2], 0), stop);
-                    else await Say("Hidden collections: " + string.Join(", ", Collectibles.Hidden.Select(h => $"{h.Key} on map {h.Value.Map}")));
+                    c.AllThings = !c.AllThings;
+                    TellThings(c);
+                    await Say($"{Collectibles.HiddenOn(c.Place.Map).Count()} things lie hidden on this map, you have found {Collectibles.HiddenOn(c.Place.Map).Count(t => c.Collected?.HasFound(t) == true)}. The map shows {(c.AllThings ? "all of them" : "what you have found")} now.");
                     break;
                 }
+                bool find = w[1] == "find";
+                if (find && w.Length == 2) { await FindCommand(c, null, Say, stop); break; }
+                if (!Number(find ? 2 : 1, out int id) || !Collectibles.All.TryGetValue(id, out var entry)) { await Usage("collection"); break; }
+                if (find) { await FindCommand(c, id, Say, stop); break; }
                 await OnTarget(c, From(2), stop, async t =>
                 {
                     if (t.Collected?.Add(id) != true) { await Say($"{NameOf(t)} has {entry.Name} already or cannot use it"); return; }

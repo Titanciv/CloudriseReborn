@@ -510,6 +510,14 @@ static class World
     public static byte[] Fights(long id, long mastery) { var p = new Props(); p.Add(Combat.Mastery, mastery); return Update(id, p); }
     /// <summary>What the compass adds to the resets of treasure maps a day and to the maps of one place.</summary>
     public static byte[] Compass(long id, int resets, int limit) { var p = new Props(); p.Add(866, resets); p.Add(868, limit); return Update(id, p); }
+    /// <summary>What an own character has found of the things hidden in the world, by their numbers.</summary>
+    public static byte[] Found(long id, IEnumerable<int> things)
+    {
+        var (p, found) = (new Props(), new LuaTable());
+        foreach (int thing in things) found.Set((long)thing, true);
+        p.Add(Collectibles.FoundProperty, found);
+        return Update(id, p);
+    }
     public static byte[] Purse(long id, long money) { var p = new Props(); p.Add(369, money); return Update(id, p); }
     public static byte[] Life(long id, int level, int exp) { var p = new Props(); p.Add(405, level); p.Add(406, exp); return Update(id, p); } // prop_sys_life_lv, _exp
 

@@ -90,6 +90,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 4 | 3 | [ACT-003](Tasks/ACT-003.md) · Collect daily sign-in rewards | review | — | T27 |
 | 6 | 1 | [ACH-001](Tasks/ACH-001.md) · Build achievements | review | — | W14, W68 |
 | 6 | 1 | [COL-001](Tasks/COL-001.md) · Build collections | review | — | W72, W21 |
+| 6 | 2 | [COL-002](Tasks/COL-002.md) · Hide the collectibles all over the world | review | [COL-001](Tasks/COL-001.md) | W75 |
 | 6 | 2 | [FRI-001](Tasks/FRI-001.md) · Build friendship with the masters | review | — | W14, W19 |
 | 6 | 2 | [TTL-001](Tasks/TTL-001.md) · Unlock and display titles | review | — | T31 |
 | 6 | 3 | [ACT-002](Tasks/ACT-002.md) · Show upcoming activities and reset times | backlog | [ACT-001](Tasks/ACT-001.md) | T26 |

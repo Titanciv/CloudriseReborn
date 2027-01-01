@@ -68,6 +68,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 6 | 1 | [FSH-001](Tasks/FSH-001.md) · Catch fish through the fishing interaction | review | — | T18 |
 | 6 | 1 | [GEN-001](Tasks/GEN-001.md) · Make the functions of the General page work | review | — | W74, S55 |
 | 6 | 2 | [BIO-001](Tasks/BIO-001.md) · Apply the missing conditions to biographies | review | [REP-001](Tasks/REP-001.md), [COL-001](Tasks/COL-001.md), [ACH-001](Tasks/ACH-001.md), [FRI-001](Tasks/FRI-001.md), [ONL-001](Tasks/ONL-001.md) | W14, W21 |
+| 6 | 2 | [COL-002](Tasks/COL-002.md) · Hide the collectibles all over the world | review | [COL-001](Tasks/COL-001.md) | W75 |
 | 6 | 2 | [DYE-001](Tasks/DYE-001.md) · Dye clothing with crafted pigments | review | [FSH-001](Tasks/FSH-001.md) | T21 |
 | 6 | 2 | [EXP-002](Tasks/EXP-002.md) · Show exploration progress and area rewards | review | — | T12 |
 | 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | review | — | T14 |

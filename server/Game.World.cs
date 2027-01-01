@@ -45,6 +45,7 @@ sealed partial class Game
                         if (await Quests.Arrive(c, active, stop)) await SaveQuests(c, stop);
                         CallRivals(c);
                         await LookAround(c, stop);
+                        WatchThings(c);
                         await WatchTitles(c, stop);
                         await WatchMausoleum(c, stop);
                         await WatchStory(c, stop);

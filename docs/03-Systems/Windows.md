@@ -3,7 +3,7 @@ id: SYS-WINDOWS
 type: system
 implementation: partial
 reviewed_at: 2027-01-01
-source_digest: c1686d1eabc5f0c56ad11e935444768045ec84f57a0fb04aa73a76ec99d78912
+source_digest: b285e9e6de2c5b569b495d1004c7c09b425dbc46c3370dc4e3fc02d074983850
 review_interval_days: 30
 sources: [server/Game.Windows.cs, server/Gestures.cs, server/Fight.Gestures.cs, server/GuildRules.cs, server/Cards.cs, server/Visible.cs, server/Daylight.cs, server/Game.Daylight.cs, server/Agenda.cs, server/Game.Agenda.cs, server/SignIn.cs, server/Game.SignIn.cs, server/Game.Gear.cs, server/Shouts.cs, server/Game.Shouts.cs, server/Fight.Shouts.cs, server/Content.Shouts.cs, server/SelfTest.Shouts.cs, server/Achievements.cs, server/Game.Achievements.cs, server/Content.Achievements.cs, server/SelfTest.Achievements.cs, server/SelfTest.Exploring.cs, server/Titles.cs, server/Game.Titles.cs, server/Content.Titles.cs]
 tests: [K07, K93, S10, T12, T27, T31, W23, W58, W59, W60, W61, W62, W65, W66, W67, W68]

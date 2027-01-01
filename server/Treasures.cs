@@ -37,6 +37,8 @@ static class Treasures
     public const int Shop = 36, Coin = 33554441, Faction = 49;
     /// <summary>The compass, a "collection" of the client. The buff lets its compass on the screen point at what is near.</summary>
     public const int Compass = 1508, Sensing = 454, ChestTid = 5964;
+    /// <summary>Where the settings of the character keep that its compass is off. Ours, no property of the client has such a number.</summary>
+    public const long SwitchKey = 1_000_000 + Sensing;
     /// <summary>How the client knows what the compass points at: 2 is the chest of a map.</summary>
     public const string Mark = "compass#2";
     public static readonly int[] Goods = [.. Kinds.Select(k => k.Item), .. Boxes.Keys];

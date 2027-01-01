@@ -73,6 +73,7 @@ sealed class Connection(TcpClient tcp, Stream net, System.Net.IPAddress from, in
     public Place? Body;             // where the lantern was used, while the player is in the spirit realm
     public Game.LessonRun? Lesson;   // the lesson of the class it takes, see Game.Lessons.cs
     public bool CompassOff;         // the player switched the treasure compass off
+    public bool AllThings;          // !collection map: its map shows everything hidden
     /// <summary>For the cast of a fishing rod, which cannot wait for the bag: bait and room, and the gleaming spots of this map that are left.</summary>
     public volatile Fight.Tackle? Tackle;
     public volatile (int Index, Fishing.Spot Spot)[] Gleaming = [];

@@ -40,13 +40,25 @@ static partial class SelfTest
                     if (!Combat.IsClass(v) || (b.Vocations & 1 << v) == 0 || Collectibles.IsApart(need)) continue;
                     var s = new Quests.State(v) { Level = Levels.Last };
                     var one = Collectibles.State.From(Wallet.From(new()), null, v);
-                    if (!one.Fits(need) || !(need == Collectibles.Brush || Collectibles.Hidden.ContainsKey(need) || gifts.Contains(need) || Collectibles.Earned(s, Bag.From(null, v), false).Contains(need)
+                    if (!one.Fits(need) || !(need == Collectibles.Brush || Collectibles.HiddenWith(need).Any() || gifts.Contains(need) || Collectibles.Earned(s, Bag.From(null, v), false).Contains(need)
                         || Collectibles.Taught.TryGetValue(need, out var quests) && quests.Any(q => Quests.All.TryGetValue(q, out var x) && s.ForMe(x)))) missing.Add($"{id} class {v}: {need}");
                 }
             }
         Expect(asked > 30 && missing.Count == 0, $"Collections: all {asked} the biographies ask for have a source" + string.Concat(missing.Select(m => ", " + m)));
-        var off = Collectibles.Hidden.Where(h => Math.Abs(Floor.At(h.Value.Map, h.Value.Place[0], h.Value.Place[1], h.Value.Place[2]) - h.Value.Place[2]) > 150).Select(h => h.Key).ToArray();
-        Expect(Collectibles.Hidden.Count == 12 && off.Length == 0, "Collections: the hidden ones lie on the ground" + string.Concat(off.Select(o => ", not " + o)));
+        // What lies hidden: every place is on a map one can travel to, and every thing gives something
+        var (things, lost) = (Collectibles.Hidden, new List<string>());
+        foreach (var (id, h) in things)
+            if (!Travel.Maps.ContainsKey(h.Map) || h.Collection == 0 && h.Items is not { Length: > 0 } || h.Collection > 0 && !all.ContainsKey(h.Collection) || h.Feeds > 0 && h.Collection == 0) lost.Add($"{id}");
+        Expect(things.Count > 300 && things.Values.Select(h => h.Map).Distinct().Count() > 20 && lost.Count == 0, $"Collections: {things.Count} things lie hidden, each of them gives something" + string.Concat(lost.Select(l => ", not " + l)));
+        Expect(things.Where(h => h.Value.Feeds > 0).GroupBy(h => h.Value.Collection).All(g => g.Count() <= all[g.Key].Demand.Length), "Collections: there are not more of a kind than its collection has levels");
+        var seeker = Collectibles.State.From(Wallet.From(new()), null, 1);
+        int single = things.First(h => h.Value is { Collection: > 0, Feeds: 0 } && seeker.Fits(h.Value.Collection)).Key, several = things.First(h => h.Value.Feeds > 0 && seeker.Fits(h.Value.Collection)).Key;
+        Expect(seeker.Seeks(single) && seeker.Seeks(several) && !seeker.HasFound(single), "Collections: everything is still to be found at first");
+        seeker.Add(things[single].Collection);
+        seeker.Add(things[several].Collection);
+        Expect(seeker.HasFound(single) && seeker.Seeks(several), "Collections: whoever has the collection has no use for the place, unless there are several that feed it");
+        seeker.Found.Add(several);
+        Expect(!Collectibles.State.From(Wallet.From(new()), null, 1, seeker.SaveFound()).Seeks(several), "Collections: what was found is remembered");
 
         // Levels, for one that grows by itself and one with a button
         var wallet = Wallet.From(new());
@@ -100,8 +112,9 @@ static partial class SelfTest
 
     static async Task CollectionHunt(string dir, Accounts accounts, CancellationToken all)
     {
-        const int Letter = 292, Story = 15, Bark = 1000, BarkItem = 16777615, Page = 134, PageItem = 16777348, NextPage = 16777349;
-        const long Uid = 8_950_000;
+        const int Letter = 292, Story = 15, Twins = 322, Cream = 303, Bark = 1000, BarkItem = 16777615, Page = 134, PageItem = 16777348, NextPage = 16777349;
+        int letter = Collectibles.HiddenWith(Letter).Single();
+        long book = Collectibles.UidOf(letter);
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(all);
         var game = new Game(dir, accounts);
         var listener = new TcpListener(IPAddress.Loopback, 0);
@@ -130,7 +143,7 @@ static partial class SelfTest
         {
             if (accounts.Find(account) is null) accounts.SetPassword(account, "ein gutes Wort", account == "Sammler");
             var (p, tcp, _) = await Enter((IPEndPoint)listener.LocalEndpoint, accounts.Issue(accounts.Find(account)!, IPAddress.Loopback), account, all);
-            p.WithMall = p.WithBiographies = true;
+            p.WithMall = p.WithBiographies = p.WithHidden = true;
             if (pid == 0)
             {
                 await Say(p, 304, new LuaTable().Set("prop_base_name", name).Set("prop_base_vocation", 1).Set("prop_base_skeleton", 1));
@@ -166,20 +179,84 @@ static partial class SelfTest
             await Say(a, 115, 0, $"!collection find {Letter}");
             var there = await Arrive(a);
             Expect(Listed(there, Collectibles.Brush) is { } brush && brush["clv"] is 1L && brush["count"] is 1L && brush["stamp"] is long and > 0, "Collections: the brush is there with level 73, as the client reads it");
-            Expect(a.Around.Contains(Uid + Letter) && ((LuaTable)there.Single(m => Equals(m[0], (long)Biographies.All))[2]!)[(long)Story] is 0L, "Collections: the book lies there, its biography is shut");
+            Expect(a.Around.Contains(book) && ((LuaTable)there.Single(m => Equals(m[0], (long)Biographies.All))[2]!)[(long)Story] is 0L, "Collections: the book lies there, its biography is shut");
             await Do(a, 115, 0, "!summon Zuschauer");
             await Arrive(other);
-            Expect(other.Around.Contains(Uid + Letter) && other.Around.Contains(pid), "Collections: somebody without the book sees one of their own");
+            Expect(other.Around.Contains(book) && other.Around.Contains(pid), "Collections: somebody without the book sees one of their own");
             var player = game.PlayerForTest(otherPid)!; // an administrator may do it from afar
             player.Place = player.Place with { X = player.Place.X - 800 };
-            Expect(await Work(other, 11, Uid + Letter) is null && !player.Collected!.Has(Letter), "Collections: too far away to take it");
-            c.Place = c.Place with { X = Collectibles.Hidden[Letter].Place[0], Y = Collectibles.Hidden[Letter].Place[1], Z = Collectibles.Hidden[Letter].Place[2] };
-            var found = await Work(a, 11, Uid + Letter);
-            Expect(found is not null && found.Any(m => m is [277L, (long)Letter, LuaTable r, 7L] && r["clv"] is 1L) && !a.Around.Contains(Uid + Letter), "Collections: found, the client opens the book, and it is gone from the world");
+            Expect(await Work(other, 11, book) is null && !player.Collected!.Has(Letter), "Collections: too far away to take it");
+            static object?[] Count(List<object?[]> said) => said.Last(m => m is [714L, "TREASURE", "InitPosEnd", ..]);
+            int[] hall = [.. Collectibles.HiddenOn(c.Place.Map)];
+            Expect(Count(there) is [_, _, _, 0L, long of, long hallMap, LuaTable { Hash.Count: 0 }, 0L] && of == hall.Length && hallMap == c.Place.Map && a.Found is { Hash.Count: 0 }, "Collections: the map counts what lies hidden there, and marks nothing before it is found");
+            var found = await Work(a, 11, book);
+            Expect(found is not null && found.Any(m => m is [277L, (long)Letter, LuaTable r, 7L] && r["clv"] is 1L) && !a.Around.Contains(book), "Collections: found, the client opens the book, and it is gone from the world");
             Expect(found!.Any(m => m is [152L, (long)Story, 1L]), "Collections: its biography opens at once");
-            Expect(await Work(a, 11, Uid + Letter) is null, "Collections: only once");
+            Expect(Count(found!) is [_, _, _, 1L, _, _, LuaTable { Hash: [{ Key: long marked, Value: string spot }] }, _] && marked == letter && spot == $"{Collectibles.Hidden[letter].Place[0]:0}#{Collectibles.Hidden[letter].Place[1]:0}" && a.Found?[(long)letter] is true && Hears(found!, $"1 of {hall.Length} found"),
+                "Collections: it is counted and marked on the map");
+            Expect(await Work(a, 11, book) is null, "Collections: only once");
             await Until(other);
-            Expect(other.Around.Contains(Uid + Letter), "Collections: it still lies there for the other one");
+            Expect(other.Around.Contains(book), "Collections: it still lies there for the other one");
+
+            // Two of a kind: the first gives the collection, the second feeds it. They also give money
+            int[] twins = [.. Collectibles.HiddenWith(Twins)];
+            long purse = c.Items!.Money;
+            async Task<List<object?[]>> Dig(int thing)
+            {
+                await Say(a, 115, 0, $"!collection find {Collectibles.Hidden[thing].Collection}");
+                var said = await Arrive(a);
+                Expect(a.Around.Contains(Collectibles.UidOf(thing)), $"Collections: {Collectibles.Hidden[thing].Name} lies there");
+                said.AddRange(await Work(a, 467, "scripts/system_modules/treasure/treasure.lua", "OnTreasureHover", Collectibles.UidOf(thing)) ?? []);
+                return said;
+            }
+            int near = twins.OrderBy(t => t).First();
+            var one = await Dig(near);
+            Expect(one.Any(m => m is [277L, (long)Twins, LuaTable, _]) && c.Collected!.Get(Twins) is { Level: 1, Experience: 0 }, "Collections: the first of two gives the collection");
+            int far = twins.Single(t => t != near);
+            var two = await Dig(far);
+            Expect(!two.Any(m => m is [277L, (long)Twins, ..]) && two.Any(m => m is [558L, (long)Twins, ..]) && c.Collected!.Get(Twins) is { Experience: 1 } && c.Collected.Raise(Twins), "Collections: the second feeds it, and the next level can be taken");
+            Expect(c.Items.Money == purse + twins.Sum(t => Config.Now.Money(Collectibles.Hidden[t].Money)) && twins.All(t => c.Collected.Found.Contains(t)), "Collections: both give their money and are remembered");
+            // And one that gives a coin of the treasure hunters
+            int cream = Collectibles.HiddenWith(Cream).Single(), coins = c.Items.Count(Treasures.Coin);
+            await Dig(cream);
+            Expect(c.Items.Count(Treasures.Coin) == coins + 1, "Collections: another one gives a coin for the merchant of the treasure hunters");
+
+            // Only from nearby, and gone again from afar
+            int seen = Collectibles.HiddenOn(c.Place.Map).Where(c.Collected.Seeks).First();
+            var at = Collectibles.Hidden[seen].Place;
+            async Task Stand(double away)
+            {
+                c.Place = c.Place with { X = at[0] + away, Y = at[1], Z = at[2] };
+                game.WatchThingsForTest(c);
+                await Until(a);
+            }
+            await Stand(20_000);
+            bool hidden = !a.Around.Contains(Collectibles.UidOf(seen));
+            await Stand(9_000);
+            bool shown = a.Around.Contains(Collectibles.UidOf(seen));
+            await Stand(11_000);
+            bool stays = a.Around.Contains(Collectibles.UidOf(seen));
+            await Stand(13_000);
+            Expect(hidden && shown && stays && !a.Around.Contains(Collectibles.UidOf(seen)), "Collections: a hidden thing shows from 100 metres on and goes beyond 120");
+
+            // A right click on somebody else is the same as talking to him: the client sends it for everything one can use
+            bool same = false;
+            foreach (var n in Quests.On(c.Place.Map).Take(60))
+            {
+                c.Place = c.Place with { X = n.X + 100, Y = n.Y, Z = n.Z };
+                long[] Ids(List<object?[]> said) => [.. said.Select(m => m[0]).OfType<long>()];
+                if (Ids(await Do(a, 11, n.Uid)) is not { Length: > 0 } talk) continue;
+                same = Ids(await Do(a, 467, "scripts/system_modules/treasure/treasure.lua", "OnTreasureHover", n.Uid)).SequenceEqual(talk);
+                break;
+            }
+            Expect(same, "Collections: a right click on somebody else is the same as talking to him");
+
+            // The compass is on by itself. Whoever switches it off keeps it off
+            Expect(game.WearsForTest(pid, Treasures.Sensing) && !c.CompassOff, "Collections: the compass points at them by itself");
+            await Do(a, 85, Treasures.Compass);
+            Expect(!game.WearsForTest(pid, Treasures.Sensing) && c.CompassOff, "Collections: the compass can be switched off");
+            Expect(Count(await Do(a, 115, 0, "!collection map")) is [_, _, _, _, long every, _, LuaTable { Hash.Count: var marks }, _] && marks == every, "Collections: the command marks all of this map");
+            await Do(a, 115, 0, "!collection map");
 
             // From an item, once
             async Task<List<object?[]>> Use(int tid)
@@ -226,7 +303,9 @@ static partial class SelfTest
             var (again, tcpAgain, _) = await Join("Sammler", "Sammler", pid);
             using var closing = tcpAgain;
             var back = await Arrive(again);
-            Expect(Listed(back, Letter) is not null && Listed(back, Page)!["clv"] is 2L && Listed(back, button)!["clv"] is 2L && Listed(back, Collectibles.Mirror) is not null && !again.Around.Contains(Uid + Letter)
+            Expect(twins.All(t => again.Found?[(long)t] is true) && again.Found?[(long)letter] is true, "Collections: what was found is known after a new login");
+            Expect(!game.WearsForTest(pid, Treasures.Sensing), "Collections: and the compass is still off");
+            Expect(Listed(back, Letter) is not null && Listed(back, Page)!["clv"] is 2L && Listed(back, button)!["clv"] is 2L && Listed(back, Collectibles.Mirror) is not null && !again.Around.Contains(book)
                 && ((LuaTable)back.Single(m => Equals(m[0], (long)Biographies.All))[2]!)[(long)Story] is 1L, "Collections: all of it is there after a new login");
         }
         stop.Cancel();

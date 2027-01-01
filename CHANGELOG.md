@@ -4,6 +4,12 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- New: **Hundreds of things to find all over the world** Curios, toys and books lie hidden again, your compass points at them and sounds when you are close.
+  - COL-002: 385 rows of the client table `treasure` on 25 maps with their own figures and rewards. Places from a public player list of 2020, matched by map and name. Twelve of them were known before and agree to two metres.
+  - Seen from 100 m on and only by whoever lacks them, taken in five seconds. Several of a kind feed one collection. Messages 467 treasure.lua, 714 TREASURE.InitPosEnd and property 446: the map counts them and marks what is found. `collections.onMap` shows all of them.
+  - A right click on anything one can use (467 OnTreasureHover) now counts like talking to it. Before, objects of quests that the client handles this way did not answer.
+  - The compass switches itself on where something is left to find, and a character who switched it off keeps it off. `!collection find` and `!collection map` help with testing. Export 151, exact heights from the client where it has them. No real client yet (W75).
+
 - Improved: **Haste of the Bard has a guard** A check now notices if Autumn Water stops hitting more often with haste.
   - Nothing changes in the game. `SelfTest.Haste.cs` casts skill 1043102 with the program of the client and haste of 0, 30 and 90 percent: 3 blows, 4 with passive 1040028, then 14 and 19. The group `spiel` passed on the cloud tables with 1354 checks.
 

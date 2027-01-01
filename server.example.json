@@ -80,6 +80,12 @@
         "reputationRecipes": true
     },
 
+    // Things that lie hidden in the world: curios, toys and books. The compass of the player points at them from nearby and sounds when they are close.
+    //   onMap: the map shows them before they are found. Otherwise it only marks those the player has found.
+    "collections": {
+        "onMap": false
+    },
+
     // How fast guilds grow. experience and tokens: factors, 1 is as the game shows it. dailyExperience: the most a guild gets in a day, the client shows 5000.
     "guild": {
         "experience": 1,

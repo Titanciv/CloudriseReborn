@@ -3,20 +3,9 @@ using Table = System.Collections.Generic.Dictionary<object, object?>;
 
 namespace CloudriseReborn;
 
-/// <summary>The collections of the client, which items hold them, and where the hidden ones lie that the biographies ask for.</summary>
+/// <summary>The collections of the client and which items hold them. Those that lie hidden in the world are in Content.Hidden.cs.</summary>
 static partial class Content
 {
-    /// <summary>
-    /// Where players found them, in metres as the map of the client shows them (wiki.biligame.com/gjqtwiki, the page of each collection). The client only names the
-    /// place in words (LimitDesc of the biographies, notes of the books), and both agree. The height is that of the closest ground one can walk to.
-    /// </summary>
-    static readonly (int Id, int Map, int X, int Y)[] HiddenThings =
-    [
-        (27, 14, -30, 115), (142, 2, 53, 23), (143, 3004, -62, -140), (144, 3005, 590, -236), (292, 3001, -18, 16), (355, 17, -166, -319),
-        (503, 13, 14, 324), (505, 13, -66, 68), (726, 22, -93, -435), (728, 22, -153, -358), (1023, 3000, 137, 12), (1248, 14, 150, 82),
-    ];
-    /// <summary>A box the client's compass points at, for those without a figure of their own name.</summary>
-    const int HiddenBox = 2520;
     /// <summary>The last step of the quests about the assassins, and the token they give (影煞追魂令).</summary>
     const int AssassinToken = 1348, AssassinQuest = 3629;
 
@@ -47,24 +36,7 @@ static partial class Content
             all[id] = new(Unwrapped(Str(levels[0], "name")), Int(x, "klass"), [.. levels.Select(l => Int(l, "exp_demand"))], Int(x, "vocation_restriction"), x.GetValueOrDefault("share") is true, x.GetValueOrDefault("auto_level_up") is true);
         }
 
-        var figures = t["new_npcs"].Values.OfType<Table>().Where(n => Int(n, "prop_npc_right_interactable") == 1).ToLookup(n => Unwrapped(Str(n, "prop_base_name")), n => Int(n, "ID"));
-        var hidden = new SortedDictionary<int, Collectibles.Find>();
-        foreach (var (id, map, mx, my) in HiddenThings)
-        {
-            if (!all.TryGetValue(id, out var entry)) { Program.Log($"Collection {id} is not in the client"); continue; }
-            double x = mx * 100, y = my * 100;
-            double Away(float[] p) => Math.Sqrt((p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y));
-            var stations = from.Stations.Values.Where(s => s.Map == map).Select(s => (float[])[(float)s.X, (float)s.Y, (float)s.Z]).ToArray();
-            var ground = stations.SelectMany(s => from.GroundOf(map)?.Around(s, 200_000).Select(r => r.At) ?? []).ToArray();
-            // Without the net of the map: where an enemy stands or somebody arrives
-            if (ground.Length == 0) ground = [.. from.Homes.GetValueOrDefault(map, []), .. stations];
-            if (ground.MinBy(Away) is not { } at) { Program.Log($"Collection {id}: no ground on map {map}"); continue; }
-            int tid = figures[entry.Name].Order().FirstOrDefault(HiddenBox);
-            var figure = Sub(t["new_npcs"], (long)tid) ?? [];
-            hidden[id] = new(map, [at[0], at[1], at[2]], tid, NpcFields.Where(figure.ContainsKey).ToDictionary(f => f, f => JsonSerializer.SerializeToElement(figure[f])));
-            Program.Log($"Collection {id} on map {map}: {Away(at) / 100:0} m from where players found it");
-        }
-
+        var hidden = HiddenThings(from, all);
         var taught = new SortedDictionary<int, int[]>
         {
             // One for each class, named after the mirror

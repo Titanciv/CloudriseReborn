@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace CloudriseReborn;
 
 /// <summary>Collections in the game: from items, quests and hidden places. Read from modules/item/collection and addons/Collection/Treasure.</summary>
@@ -9,7 +11,8 @@ sealed partial class Game
     /// <summary>Whether a character has a collection, also one of those with a file of their own.</summary>
     internal static bool HasCollection(Connection c, int id) => id is Treasures.Compass or WorldBosses.Seal || (id == Spirits.Lantern ? HasLantern(c) : c.Collected?.Has(id) == true);
 
-    static Collectibles.State CollectionsOf(Wallet wallet, LuaTable actor) => Collectibles.State.From(wallet, actor[IStorage.CollectionKey] as LuaTable, actor["prop_base_vocation"] is long v and >= 0 and < 31 ? (int)v : 0);
+    static Collectibles.State CollectionsOf(Wallet wallet, LuaTable actor) => Collectibles.State.From(wallet, actor[IStorage.CollectionKey] as LuaTable, actor["prop_base_vocation"] is long v and >= 0 and < 31 ? (int)v : 0,
+        (actor[IStorage.PreferenceKey] as LuaTable)?[Collectibles.FoundKey] as LuaTable);
 
     /// <summary>In one go with the item that is gone, so neither is there twice after a crash.</summary>
     void SaveCollections(Connection c)
@@ -47,14 +50,17 @@ sealed partial class Game
     /// <summary>Listed: the whole list follows, so only the others of the account hear of it.</summary>
     async Task TellCollected(Connection c, int id, int reason, CancellationToken stop, bool listed = false)
     {
-        if (!listed) await c.Send(stop, CollectionNew, id, c.Collected!.Record(id), reason);
-        HideThing(c, id);
+        if (!listed)
+        {
+            await c.Send(stop, CollectionNew, id, c.Collected!.Record(id), reason);
+            HideThings(c, id);
+        }
         await Achieve(c, d => d.Reach(Achievements.Collected(id), 1), stop);
         if (id == Collectibles.Pearl && !listed) await Relearn(c, stop); // on arrival that comes later
         foreach (var o in Sharing(c, id))
         {
             o.Post(World.ScriptFrame, Pickle.Pack(CollectionNew, id, o.Collected!.Record(id), 0));
-            HideThing(o, id);
+            HideThings(o, id);
         }
     }
 
@@ -100,17 +106,75 @@ sealed partial class Game
 
     // ---- hidden in the world ----
 
-    /// <summary>What lies hidden on this map and is not collected yet. The compass points at it once the player switches it on, so nobody gets its buff unasked.</summary>
+    /// <summary>
+    /// On arrival: what the player has found of this map, and what lies close by. The compass points at it, and sounds when it is near, unless the player switched it off. The same goes for the
+    /// chests of treasure maps.
+    /// </summary>
     void PresentThings(Connection c)
     {
-        if (c.Place.Copy is not null || c.Collected is not { } own) return;
-        foreach (var (id, at) in Collectibles.Hidden)
-            if (at.Map == c.Place.Map && own.Fits(id) && !own.Has(id)) Present(c, Collectibles.ThingOf(id));
+        if (c.Collected is not { } own) return;
+        TellFound(c);
+        WatchThings(c);
+        if (c.Place.Copy is null && !c.CompassOff && Collectibles.HiddenOn(c.Place.Map).Any(own.Seeks)) _fight.Sense(Pid(c.Selected!), true);
     }
 
-    static void HideThing(Connection c, int id)
+    /// <summary>
+    /// Every half second while the player walks. Only who lacks a hidden thing sees it, and only from nearby: the compass of the client points at everything it knows of, however far away.
+    /// </summary>
+    void WatchThings(Connection c)
     {
-        if (Collectibles.Hidden.ContainsKey(id) && Collectibles.ThingOf(id).Uid is var uid && c.Hide(uid)) c.Post(World.SyncLeave, World.Leave([uid]));
+        if (c.Place.Copy is not null || c.Collected is not { } own) return;
+        foreach (int id in Collectibles.HiddenOn(c.Place.Map))
+        {
+            var (at, uid) = (Collectibles.Hidden[id].Place, Collectibles.UidOf(id));
+            double far = Math.Sqrt(Math.Pow(at[0] - c.Place.X, 2) + Math.Pow(at[1] - c.Place.Y, 2));
+            if (c.Sees(uid)) { if (far > HideBeyond) PutAway(c, uid); }
+            else if (far < ShowAt && own.Seeks(id)) Present(c, Collectibles.ThingOf(id));
+        }
+    }
+
+    internal void WatchThingsForTest(Connection c) => WatchThings(c);
+    internal bool WearsForTest(long pid, int buff) => _fight.Wears(pid).Any(b => b.Tid == buff);
+
+    static void PutAway(Connection c, long uid) { if (c.Hide(uid)) c.Post(World.SyncLeave, World.Leave([uid])); }
+
+    /// <summary>The client asks for its map (OnTreasureInit).</summary>
+    Task<bool> ThingsButton(Connection c, object?[] values, CancellationToken stop)
+    {
+        if (c.InWorld && values is [long map, ..] && map == c.Place.Map && c.Watch.Treasure.Take()) TellThings(c);
+        return Task.FromResult(true);
+    }
+
+    /// <summary>What the player has found, first as a property: the client looks there before it shows something hidden.</summary>
+    void TellFound(Connection c)
+    {
+        if (c.Collected is not { } own) return;
+        c.Post(World.SyncUpdate, World.Found(Pid(c.Selected!), Collectibles.Hidden.Keys.Where(own.HasFound)));
+        TellThings(c);
+    }
+
+    /// <summary>
+    /// How many things lie hidden on this map, how many of them are found, and where those lie: the client marks them on the map and counts above it. What is not found stays off the map, except for
+    /// the few the client always shows, with "onMap" in server.json, and after !collection map.
+    /// </summary>
+    static void TellThings(Connection c)
+    {
+        if (c.Place.Copy is not null || c.Collected is not { } own) return;
+        int[] here = [.. Collectibles.HiddenOn(c.Place.Map).Where(own.CanFind)];
+        if (here.Length == 0) return;
+        bool all = Config.Now.Collections.OnMap || c.AllThings;
+        var places = new LuaTable();
+        foreach (int id in here)
+            if (Collectibles.Hidden[id] is var h && (all || h.Shown || own.HasFound(id))) places.Set((long)id, string.Create(CultureInfo.InvariantCulture, $"{h.Place[0]:0}#{h.Place[1]:0}"));
+        c.Post(World.ScriptFrame, Pickle.Pack(World.InvokeClient, "TREASURE", "InitPosEnd", here.Count(own.HasFound), here.Length, c.Place.Map, places, here.Count(id => Collectibles.Hidden[id].Shown)));
+    }
+
+    /// <summary>A collection has come from somewhere: what lies hidden with it is not there for this player any more.</summary>
+    void HideThings(Connection c, int collection)
+    {
+        if (c.Collected is not { } own || Collectibles.HiddenWith(collection).ToArray() is not { Length: > 0 } things) return;
+        foreach (int id in things) if (!own.Seeks(id)) PutAway(c, Collectibles.UidOf(id));
+        TellFound(c);
     }
 
     /// <summary>The player clicks something hidden. False if it is nothing of that kind.</summary>
@@ -118,18 +182,50 @@ sealed partial class Game
     {
         if (Collectibles.HiddenOf(uid) is not (> 0 and var id)) return false;
         var at = Collectibles.Hidden[id];
-        bool Open() => Holds(c) && c.Place.Copy is null && c.Place.Map == at.Map && c.Collected is { } own && own.Fits(id) && !own.Has(id);
+        bool Open() => Holds(c) && c.Place.Copy is null && c.Place.Map == at.Map && c.Collected?.Seeks(id) == true;
         bool Close() => Math.Pow(at.Place[0] - c.Place.X, 2) + Math.Pow(at.Place[1] - c.Place.Y, 2) < DigReach * DigReach && Math.Abs(at.Place[2] - c.Place.Z) < 300;
         if (!Open() || !Allowed(c, Close(), "hidden thing too far away")) return true;
-        await Cast(c, DigTime, "Searching", async () =>
+        await Cast(c, at.Time, "Searching", async () =>
         {
-            if (!Open() || !Allowed(c, Close(), "hidden thing too far away") || !c.Collected!.Add(id)) return false;
-            SaveCollections(c);
-            await TellCollected(c, id, Collectibles.All[id].Kind == Collectibles.Book ? OpensBook : 0, CancellationToken.None);
-            c.Log($"Found collection {id} on map {at.Map}");
+            if (!Open() || c.Items is not { } bag || !Allowed(c, Close(), "hidden thing too far away")) return false;
+            var own = c.Collected!;
+            bool had = at.Collection > 0 && own.Has(at.Collection);
+            using (_store.Together())
+            {
+                own.Found.Add(id);
+                Keep(c, Collectibles.FoundKey, own.SaveFound());
+                if (at.Collection > 0) own.Take(new(1, 0, 0, [], Collection: at.Collection, CollectionExperience: at.Feeds)); // the second and later ones of a kind feed it
+                if (at.Money > 0) bag.Pay(Config.Now.Money(at.Money));
+                foreach (var gift in at.Items ?? []) if (Items.Of(gift[0]) is not null && Fitting(bag, gift[0], gift[1]) is > 0 and var fits) bag.Give(gift[0], fits);
+                SaveCollections(c);
+            }
+            if (at.Collection > 0 && !had) await TellCollected(c, at.Collection, Collectibles.All[at.Collection].Kind == Collectibles.Book ? OpensBook : 0, CancellationToken.None);
+            else
+            {
+                if (at.Collection > 0) await TellGrown(c, at.Collection, CancellationToken.None);
+                TellFound(c);
+            }
+            PutAway(c, uid);
+            await ItemNews(c, CancellationToken.None);
+            int[] here = [.. Collectibles.HiddenOn(at.Map).Where(own.CanFind)];
+            await Tell(c, $"Hidden things on this map: {here.Count(own.HasFound)} of {here.Length} found.", CancellationToken.None);
+            c.Log($"Found hidden thing {id} ({at.Name}) on map {at.Map}{(at.Collection > 0 ? $", collection {at.Collection}" : "")}");
             if (c.Quests is { } s) await Biographies.Refresh(c, s, CancellationToken.None);
             return true;
         }, stop);
         return true;
+    }
+
+    /// <summary>!collection find and !collection map, for whoever tests.</summary>
+    async Task FindCommand(Connection c, int? collection, Func<string, Task> say, CancellationToken stop)
+    {
+        if (c.Collected is not { } own) return;
+        var left = collection is { } id ? Collectibles.HiddenWith(id).ToArray() : [.. Collectibles.Hidden.Keys.Where(own.Seeks)];
+        double Way(int thing) => Collectibles.Hidden[thing] is var h && h.Map != c.Place.Map ? 1e9 + h.Map : Math.Pow(h.Place[0] - c.Place.X, 2) + Math.Pow(h.Place[1] - c.Place.Y, 2);
+        if (left.Length == 0) { await say(collection is null ? "You have found everything that is hidden." : "This collection does not lie hidden anywhere."); return; }
+        int next = left.OrderBy(t => own.Seeks(t) ? 0 : 1).ThenBy(Way).First();
+        var at = Collectibles.Hidden[next];
+        await say($"Hidden thing {next}, {at.Name}, on map {at.Map}{(own.Seeks(next) ? "" : ". You have it already, so it is not there for you")}");
+        await GoTo(c, new(at.Map, at.Place[0], at.Place[1], at.Place[2], 0), stop);
     }
 }
