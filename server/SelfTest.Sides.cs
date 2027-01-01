@@ -121,7 +121,7 @@ static partial class SelfTest
             Expect(!Has((await Ask(a, "OnPlayerClickCamp", With("nCamp", 2))).Frames, World.TakesSide(pidA, Sides.Blue)), "Seiten: wechseln geht nicht einfach so");
             Expect((await send(a, [115, 0, "!side"])).Said.Any(m => m.Any(x => x is string s && s.Contains("the red side"))), "Seiten: !side sagt, wo man ist");
             (_, frames) = await send(a, [85, Sides.Buttons[0]]);
-            for (int i = 0; i < 40 && !Has(frames, World.FightsForSide(pidA, true)); i++) { await Task.Delay(50); frames.AddRange((await send(a, [115, 0, ""])).Frames); }
+            for (int i = 0; i < 300 && !Has(frames, World.FightsForSide(pidA, true)); i++) { await Task.Delay(50); frames.AddRange((await send(a, [115, 0, ""])).Frames); }
             Expect(Has(frames, World.FightsForSide(pidA, true)), "Seiten: der Knopf schaltet den Kampf ein");
             Expect(!Has((await send(b, [85, Sides.Buttons[0]])).Frames, World.FightsForSide(pidB, true)), "Seiten: wer keine hat, kann nichts einschalten");
             Expect(!Has((await Ask(b, "OnPlayerClickCamp", With("nCamp", 2))).Frames, World.TakesSide(pidA, Sides.None)), "Seiten: der andere wählt blau");

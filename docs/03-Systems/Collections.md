@@ -46,7 +46,7 @@ On arrival a character gets what its finished quests would have given, if the it
 
 ## Estimates
 
-- The hidden places come from a list of 2020 with whole metres (gbyhn.com.tw). For the twelve that a Chinese wiki names as well, both agree to two metres. Nobody has compared them in the client yet. A few lie far from any ground the net of the map knows, on maps 10, 13, 15 to 17, 19, 99, 2526 and 3000: there the heights decide, and a place without one is left out. The export names them.
+- The hidden places come from a list of 2020 with whole metres (gbyhn.com.tw). For the twelve that a Chinese wiki names as well, both agree to two metres. Nobody has compared them in the client yet. In the installed game 337 lie right at their place. Maps 10, 13 and 99 have no readable heights, so the 47 there lie where an enemy or a traveller stands, mostly within 100 m and up to 270. One on map 10 is left out. Where several floors lie above each other the chosen one can be wrong.
 - Everybody has the compass from the start. In the original a chain of quests gave it (2646 to 1420), and its text describes the sign at the top of the screen and the sound.
 - The reach is taken from the treasure maps, the 100 metres from how far one sees players.
 - Three classes (6, 7 and 9) have no quest for the mirror and own it from the start.

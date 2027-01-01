@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **Checked with the real game** The newest version read a real installation for the first time and passed its checks.
+  - Self-test of eaa73e9 on Windows with export 151: 4928 checks passed. The check of the two sides waited two seconds for the faction mode, whose skill 1000152 takes ten, and waits up to fifteen now.
+
 - New: **Hundreds of things to find all over the world** Curios, toys and books lie hidden again, your compass points at them and sounds when you are close.
   - COL-002: 385 rows of the client table `treasure` on 25 maps with their own figures and rewards. Places from a public player list of 2020, matched by map and name. Twelve of them were known before and agree to two metres.
   - Seen from 100 m on and only by whoever lacks them, taken in five seconds. Several of a kind feed one collection. Messages 467 treasure.lua, 714 TREASURE.InitPosEnd and property 446: the map counts them and marks what is found. `collections.onMap` shows all of them.

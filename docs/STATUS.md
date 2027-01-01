@@ -20,16 +20,15 @@ Content export 151, database step 27.
 ## How sure that is
 
 - **Seen in the game** is only what [client tests](CLIENT-TESTS.md) call `client-verified` or `partial`. The last evening of play was on 2026-12-30 with export 119. Three players on three PCs played together for two hours on 2026-12-29.
-- **The whole self-test with the installed game** passed last on 2026-12-31 with export 125, all 3825 checks (commit f762ab3). Everything since then, exports 126 to 151, passed part by part on tables made for it, except one check of the set bonuses, whose rows are not among them. They have never read a real installation.
+- **The whole self-test with the installed game** ran last on 2027-01-01 with export 151 (commit eaa73e9): 4928 checks passed, and one that gave the button for the faction mode two seconds instead of the ten its cast takes. That check waits longer now.
 - **Not in the client, so guessed**: chances and amounts of loot, prices and reputation of many merchants, energy per blow, order and times of most raid fights, enemies between the bosses of raids, where ores and herbs grow. The pages say so at each place. [Findings](10-Findings/README.md) about these help most.
 
 ## Next
 
-1. The complete self-test on Windows with the installed game and an empty data folder. If an export fails there, repair that first.
-2. An evening of play: K78 to K93, D68 to D96, W65 to W75, S54, S55, B13, B53, T07, T10 to T12, T14, T18, T19, T22, T31, T35, T36, T39, T51. Start with one dungeon and one raid somebody knows well.
-3. New [findings](10-Findings/README.md).
-4. Raids: parts that run by themselves once somebody finds the right name, buff or helper. What is missing stands as `note` in the files of `bosses/`.
-5. The rest of the [task board](05-Development/Task-Board.md).
+1. An evening of play: K78 to K93, D68 to D96, W65 to W75, S54, S55, B13, B53, T07, T10 to T12, T14, T18, T19, T22, T31, T35, T36, T39, T51. Start with one dungeon and one raid somebody knows well.
+2. New [findings](10-Findings/README.md).
+3. Raids: parts that run by themselves once somebody finds the right name, buff or helper. What is missing stands as `note` in the files of `bosses/`.
+4. The rest of the [task board](05-Development/Task-Board.md).
 
 ## Known faults and gaps
 
