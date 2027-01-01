@@ -113,4 +113,44 @@ static partial class SelfTest
         Expect(await Until(() => fight.LifeOf(pid) > 0.7) && Math.Abs(fight.LifeOf(pid) - 0.76) < 0.01, $"Heilung: sie kann kritisch sein und gibt dann mehr ({fight.LifeOf(pid)})");
         lock (hits) Expect(hits.Any(m => Equals(m[0], (object)World.CombatResult) && Equals(m[2], pid) && Equals(m[5], true) && Convert.ToDouble(m[7]) > 0), "Heilung: und alle sehen es");
     }
+
+    /// <summary>
+    /// The Bard's Autumn Water counts its blows by haste itself: three, one more with the passive of the ice, and then one for every three percent of haste, fifteen at most.
+    /// A faster channel alone would only bring the same blows sooner.
+    /// </summary>
+    static async Task AutumnWater(CancellationToken stop)
+    {
+        const int Water = 1043102, Ice = 1040028;
+        const long pid = 78;
+        if (Library.Open() is not { } real || real.Row("passive", Ice) is null || real.Program($"combat/skill/{Water}") is null) { Console.WriteLine("     ohne Programme: die Schläge des Herbstwassers werden übersprungen"); return; }
+        async Task<(int Hits, long Took)> Blows(double haste, bool ice)
+        {
+            Place at = new(5, 0, 0, 0, 0);
+            var purse = new Resources(3, false);
+            purse.Fill();
+            var stats = new Stats(3, Levels.Last, [], new Dictionary<string, double> { ["prop_num_add_cd_accelerate_lv"] = 2400 * haste, ["prop_num_add_con_lv"] = 1e6 });
+            long target = 0;
+            var fight = new Fight((_, _, _, _) => { }, (_, _, _) => { }, (_, _) => { }, id => id == pid ? at : null, (_, _, _) => { }, _ => stats, _ => purse, (_, _, _) => { }, (_, _, _) => { }, _ => [pid]) { AimOf = _ => target };
+            fight.UsePrograms(true, real);
+            fight.Know(pid, new("T", 3, 0, 100, 0, new Dictionary<long, int>(), new LuaTable(), new Dictionary<(int, bool), int>()));
+            fight.Learn(pid, new Perks(ice ? [Ice] : []));
+            var enemy = fight.Add(new(615, 900_078, 300, 0, 0, 180, []) { Size = 1e9, Dummy = true }, 5);
+            target = enemy.Npc.Uid;
+            using var end = CancellationTokenSource.CreateLinkedTokenSource(stop);
+            var running = fight.Run(end.Token);
+            var body = new byte[49];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(body, Water);
+            System.Buffers.Binary.BinaryPrimitives.WriteInt64LittleEndian(body.AsSpan(4), target);
+            fight.Cast(pid, at, new(Water, target, body));
+            await Task.Delay(3000, stop);
+            var done = enemy.Practised.GetValueOrDefault(pid);
+            end.Cancel();
+            await running;
+            fight.UsePrograms(false);
+            return (done?.Hits ?? 0, done is null ? 0 : done.To - done.From);
+        }
+        var all = await Task.WhenAll(Blows(0, false), Blows(0, true), Blows(0.3, true), Blows(0.9, true));
+        int[] hits = [.. all.Select(x => x.Hits)];
+        Expect(hits[0] > 0 && hits[1] == hits[0] + 1 && hits[2] == hits[1] + 10 && hits[3] == hits[1] + 15, $"Tempo: das Herbstwasser der Bardin schlägt mit Tempo öfter zu ({string.Join(", ", all.Select(x => $"{x.Hits} in {x.Took} ms"))})");
+    }
 }

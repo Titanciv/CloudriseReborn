@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **Haste of the Bard has a guard** A check now notices if Autumn Water stops hitting more often with haste.
+  - Nothing changes in the game. `SelfTest.Haste.cs` casts skill 1043102 with the program of the client and haste of 0, 30 and 90 percent: 3 blows, 4 with passive 1040028, then 14 and 19. The group `spiel` passed on the cloud tables with 1354 checks.
+
 - Improved: **Ores and herbs all over the map** They no longer stand in a ring around the travel point but are spread over everything you can walk to.
   - The client lists which ones a map has, not where. `Content.Nodes.cs` spreads them over the net of the ground around the travel points, always the same way, at least 15 m off a travel point and 4 m off people. Up to 30 of each kind, `crafting.nodesPerKind` now goes from 1 to 30 and is 15 (was 3 of at most 6). Export 150.
   - On the tables of the client at hand: six maps from level 37 with 45 to 90 of them, 61 to 142 m to the next one. Without the net of the ground they stand where enemies live, otherwise around the travel point as before. An existing server.json keeps its own number. No real client yet (B53).

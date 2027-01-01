@@ -120,6 +120,7 @@ static partial class SelfTest
             await Programs(stop.Token);
             await Forms(stop.Token);
             await Hurrying(stop.Token);
+            await AutumnWater(stop.Token);
             await Reckoning(stop.Token);
             // No loot by chance in the steps below, they do not expect new items. The group step sets its own.
             Loot.Now = new() { Listed = new(), Common = new(), Field = Loot.FieldRules.Off };

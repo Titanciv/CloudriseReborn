@@ -42,7 +42,7 @@ The original gave everybody passives the skill book does not show when the way o
 
 ## Haste
 
-Haste shortens cooldowns, casts, channels, the ticks of lasting effects and the wait for energy to 1 / (1 + haste) of their time (`Fight.WaitOf`). Rows of the client say which ones: `permit_cd_accelerate` for cooldowns, `ignore_cast_acc` for casts, `duration_effect_*_acc` for ticks, `ie_first_acc` and `ie_interval_acc` for channels. It comes from equipment and from buffs. Ticks go by the haste of the moment. Without skill programs nobody is faster.
+Haste shortens cooldowns, casts, channels, the ticks of lasting effects and the wait for energy to 1 / (1 + haste) of their time (`Fight.WaitOf`). Rows of the client say which ones: `permit_cd_accelerate` for cooldowns, `ignore_cast_acc` for casts, `duration_effect_*_acc` for ticks, `ie_first_acc` and `ie_interval_acc` for channels. It comes from equipment and from buffs. Ticks go by the haste of the moment. Without skill programs nobody is faster. The Bard's Autumn Water (1043102) goes further: her program counts its blows by haste, three at first, one more with passive 1040028, and then one for every three percent, fifteen at most.
 
 ## What a blow takes
 
