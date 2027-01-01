@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 149; // raise it when the exported files change, then they are created again
+    public const int Version = 150; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -404,7 +404,7 @@ static partial class Content
 
     /// <summary>
     /// Recipes, materials, what raw items turn into and what the gathering nodes of a map give: all from the client's tables. Where the
-    /// nodes, crafting tables and trainers stood is not in them: they stand around the travel point of each map, which is our own choice.
+    /// nodes, crafting tables and trainers stood is not in them: tables and trainers stand at the travel point of each map, the nodes all over it, which is our own choice.
     /// </summary>
     static object CraftingContent(Source from)
     {
@@ -465,7 +465,7 @@ static partial class Content
                 }
         }
 
-        // Every map with a travel point gets the crafting table and one trainer, and a few nodes of each kind the client lists for it.
+        // Every map with a travel point gets the crafting table and one trainer, and nodes of each kind the client lists for it.
         var stations = recipes.Values.Select(r => r.Station).Where(n => n > 0).Distinct().Order().ToArray();
         // As few trainers as teach everything that a trainer teaches at all
         var trainers = new List<int>();
@@ -494,8 +494,18 @@ static partial class Content
             foreach (var (i, tid) in stations.Concat(trainers).Index()) Put(tid, 700, 10 + 40 * i);
             Put(Cooking.Kitchen, 650, 200);
             if (yields.TryGetValue(map, out var nodes))
+            {
+                var stops = from.Stations.Values.Where(s => s.Map == map).Select(s => (float[])[(float)s.X, (float)s.Y, (float)s.Z]).Append(at).ToArray();
+                var spots = SpreadNodes(map, GroundAround(from, map, stops), stops, taken, nodes.Count * Crafting.MostNodes);
+                var turns = new Random(map);
                 foreach (var (i, node) in nodes.Keys.Index())
-                    for (int n = 0; n < Crafting.MostNodes; n++) Put(node, 1500 + 500 * n, 360.0 * i / nodes.Count + 25 * n);
+                {
+                    if (Sub(t["new_npcs"], (long)node) is not { } looks) continue;
+                    for (int n = i; n < spots.Count; n += nodes.Count) here.Add(new { tid = node, place = new[] { spots[n][0], spots[n][1], spots[n][2], turns.Next(360) }, template = LookOf(looks) });
+                    // Where nothing is known of the ground: around the travel point
+                    for (int n = 0; spots.Count == 0 && n < 6; n++) Put(node, 1500 + 500 * n, 360.0 * i / nodes.Count + 25 * n);
+                }
+            }
             if (here.Count > 0) stands[map] = here;
         }
         Program.Log($"{recipes.Count} recipes, {materials.Count} materials, gathering nodes on {yields.Keys.Count(stands.ContainsKey)} maps");

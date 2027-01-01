@@ -160,7 +160,7 @@ sealed record Config
         public int GatherAmount { get; init; } = 1;
         public double RegrowSeconds { get; init; } = 60; // until the same player can use the same node again
         public double RarePercent { get; init; } = 5;
-        public int NodesPerKind { get; init; } = 3;
+        public int NodesPerKind { get; init; } = 15;
         public bool ReputationRecipes { get; init; } = true; // merchants sell the scrolls the original gave for reputation
     }
 
@@ -276,7 +276,7 @@ sealed record Config
         Need(Rates is not null && new[] { Rates.Experience, Rates.Money, Rates.Drops }.All(r => r is >= 0 and <= 100), "rates must be between 0 and 100");
         Need(Shop is not null && new[] { Shop.StartCoins, Shop.QuestCoins, Shop.EnemyCoins }.All(n => n is >= 0 and <= 1_000_000), "the coins under shop must be between 0 and 1000000");
         Need(Crafting is { GatherSeconds: >= 0 and <= 60, GatherAmount: >= 1 and <= 99, RegrowSeconds: >= 0 and <= 86_400, RarePercent: >= 0 and <= 100, NodesPerKind: >= 1 and <= CloudriseReborn.Crafting.MostNodes },
-            "crafting needs gatherSeconds 0 to 60, gatherAmount 1 to 99, regrowSeconds 0 to 86400, rarePercent 0 to 100 and nodesPerKind 1 to 6");
+            "crafting needs gatherSeconds 0 to 60, gatherAmount 1 to 99, regrowSeconds 0 to 86400, rarePercent 0 to 100 and nodesPerKind 1 to 30");
         Need(Sides is { Level: >= 1 and <= 100, Peaceful: not null, GuildDays: >= 0 and <= 3650 }, "sides needs a level between 1 and 100, a list of peaceful maps and guildDays between 0 and 3650");
         Need(Housing is { FirstPrice: >= 0 and <= 1_000_000_000, NextPrice: >= 0 and <= 1_000_000_000 }, "housing needs firstPrice and nextPrice between 0 and 1000000000");
         Need(Dungeons is { KeepMinutes: >= 1 and <= 1440, LeaveSeconds: >= 0 and <= 3600, MostCopies: >= 1 and <= 5000, Groups: >= 0 and <= 6, GroupSize: >= 1 and <= 5, FinderPlayers: >= 0 and <= 20 }, "dungeons needs keepMinutes 1 to 1440, leaveSeconds 0 to 3600, mostCopies 1 to 5000, groups 0 to 6, groupSize 1 to 5 and finderPlayers 0 to 20");

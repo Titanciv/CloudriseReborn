@@ -14,7 +14,7 @@ Everything that is built but not confirmed in the client, bundled into evenings.
 | Moving, windows and biographies | K01, K02, K06, K07, K55, K93, W08, W14, W52, W53, W55, W56, W59, W60, W61, W62, W63, W64, W65, W66, W67, W68, W69, W70, W71, W72, W73, W74, W15, W16, W18, W19, W21 |
 | Dungeons | D12, D02, D13, D15, D08, D52, D57, D60, W57 |
 | Equipment | B07, B04, B05, B06, B51, B52, T30 |
-| Crafting and shop | B01, B02, B03, B08, W03, W04, W05 |
+| Crafting and shop | B01, B02, B03, B53, B08, W03, W04, W05 |
 
 ## Two players
 

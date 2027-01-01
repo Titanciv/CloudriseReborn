@@ -32,7 +32,7 @@ static class Crafting
     static readonly File Data = Content.Load<File>("crafting.json");
 
     /// <summary>So many places of a kind of node are made for a map, "nodesPerKind" in server.json says how many of them are used.</summary>
-    public const int MostNodes = 6;
+    public const int MostNodes = 30;
     /// <summary>The numbers of our nodes, tables and trainers begin here, away from those of the other NPCs.</summary>
     public const long FirstUid = 3_000_000;
 
