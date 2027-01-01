@@ -59,6 +59,8 @@ static partial class Quests
         public bool Spirit { get; init; }
         /// <summary>Of an event in the open world, see <see cref="HeroicEvents"/>. Once defeated it does not come back.</summary>
         public bool Event { get; init; }
+        /// <summary>Somebody takes it along: ores, herbs, hidden things. A right click does it too.</summary>
+        public bool Loose { get; init; }
         /// <summary>A text the client's scripts read, such as what the compass points at.</summary>
         public string Mark { get; init; } = "";
         /// <summary>How long it stays away after a defeat, 0 for the usual time.</summary>
@@ -113,7 +115,7 @@ static partial class Quests
         foreach (var (map, stands) in Crafting.Stands)
         {
             var here = Npcs.GetValueOrDefault(map, []);
-            Npcs[map] = [.. here, .. stands.Where(s => here.All(n => n.Tid != s.Tid)).Select(s => new Npc(s.Tid, ++craft, s.Place[0], s.Place[1], s.Place[2], s.Place[3], s.Template, From: "guess"))];
+            Npcs[map] = [.. here, .. stands.Where(s => here.All(n => n.Tid != s.Tid)).Select(s => new Npc(s.Tid, ++craft, s.Place[0], s.Place[1], s.Place[2], s.Place[3], s.Template, From: "guess") { Loose = Crafting.IsNode(map, s.Tid) })];
         }
         Givers = All.Where(q => q.Value.AcceptNpc != 0).ToLookup(q => (q.Value.Map, q.Value.AcceptNpc), q => q.Key);
         Speakers = [.. All.Values.SelectMany(q => q.Goals.Where(Spoken).SelectMany(g => g.Tids.Select(t => (g.Map, t))).Append((q.Map, q.AcceptNpc)).Append((q.SubmitMap, q.SubmitNpc)))];

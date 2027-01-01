@@ -216,6 +216,9 @@ static class World
     /// <summary>prop_sys_action_borning: somebody rises from the ground or falls from the sky (asm_common_addi_non_player, npc_born).</summary>
     public const int Rising = 225;
 
+    /// <summary>prop_npc_right_interactable: a right click takes or uses it, the client then sends OnTreasureHover.</summary>
+    public const int RightClick = 52;
+
     /// <summary>prop_sys_avatar_scale: how large it is drawn. The client only knows the model, the server has to say this.</summary>
     const int Size = 216;
     static void AddSize(Props p, Quests.Npc n) { if (n.Scale is var scale && scale != 1) p.Add(Size, scale); }
@@ -247,6 +250,7 @@ static class World
         if (n.Text("prop_npc_weapon_right") is { Length: > 0 } right) p.Add(72, right); // what it holds
         if (n.Text("prop_npc_weapon_left") is { Length: > 0 } left) p.Add(73, left);
         p.Add(51, !enemy);                                  // prop_npc_interactable, also for the quest objects
+        if (!enemy && n.Loose) p.Add(RightClick, true);
         p.Add(58, true); p.Add(59, true);                  // selectable, hover
         p.Add(68, true);                                   // name visible
         p.Add(MayWalk, 1);
@@ -486,6 +490,8 @@ static class World
     public static byte[] Music(long id, string name) { var p = new Props(); p.Add(455, name); return Update(id, p); }
     /// <summary>An item in a line of the chat. The client shows its name and, after a click, its hint.</summary>
     public static string ItemLink(int tid) => $" [link type=\"item\" pid=\"0\" tid=\"{tid}\"] ";
+    /// <summary>A curio, a toy or a book. A click on a book opens it for whoever has it (addons/ChatBox/ChatBoxMsgLine).</summary>
+    public static string CollectionLink(int id) => $" [link type=\"collection\" tid=\"{id}\"] ";
     public static byte[] BladeHearts(long id, int left, int most) { var p = new Props(); p.Add(Rescues, left); p.Add(248, most); return Update(id, p); }
     public static byte[] ShortcutStyle(long id, int style) { var p = new Props(); p.Add(421, style); return Update(id, p); }
     public static byte[] Preference(long id, int property, object value) { var p = new Props(); PlayerPreferences.Write(p, property, value); return Update(id, p); }

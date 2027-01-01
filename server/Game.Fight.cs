@@ -104,6 +104,13 @@ sealed partial class Game
     {
         if (e.Unseen) return;
         to.Show(e.Npc.Uid);
+        if (e.Role is { Carried: > 0 }) // nobody fights it: with the plate of an enemy the client does not offer to pick it up
+        {
+            to.Post(World.SyncEnter, World.EnterNpc(e.Npc));
+            to.Post(World.SyncEnterFinish, World.EnterFinish(e.Npc.Uid));
+            foreach (var (property, value) in e.Seen.ToArray()) to.Post(World.SyncUpdate, World.Look(e.Npc.Uid, property, value));
+            return;
+        }
         // It enters with one point more: the client passes over a value that stays the same, and its health is told once more after the plate
         to.Post(World.SyncEnter, World.EnterNpc(e.Npc, e.Hp / e.MaxHp, e.MaxHp + 1, e.RisesUntil > Environment.TickCount64));
         to.Post(World.SyncEnterFinish, World.EnterFinish(e.Npc.Uid));

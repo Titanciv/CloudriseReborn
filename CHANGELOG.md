@@ -4,6 +4,9 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Fixed: **Right click takes what lies around** Hidden things, books, herbs, ores and the head of Shunwang can be taken with the mouse, and the chat names what you found as a link.
+  - Property 52 (`prop_npc_right_interactable`). Shunwang: a helper that is carried enters like any other thing, without the plate of an enemy. B54.
+
 - Fixed: **The slaves of the Undead Daoist fight on** Both have a golden shell of their own, and the fiery one no longer stands still after its flames.
   - A program that gave a helper a skill made a puppet of it, whatever it could do by itself. New field `shelled` in the files of `bosses/`. K95.
 

@@ -400,7 +400,8 @@ sealed partial class Fight
             helper.Role = Choreography.Of(tid, boss.Npc.Fights);
             if (helper.Role is { Shelled: true }) helper.Shell = helper.MostShell = ShellEach;
             if (helper.Role is { Airy: true }) (helper.Airy, helper.Seen[58]) = (true, false);
-            if (helper.Role is { Carried: > 0 }) helper.Seen[51] = true; // the clients offer to use it
+            // It lies there like any other thing one can take: F and a right click pick it up, see Present
+            if (helper.Role is { Carried: > 0 }) { helper.Seen.Clear(); helper.Seen[51] = helper.Seen[Wire.RightClick] = true; }
             helper.Puppet = helper.Airy || Combat.AttacksOf(tid).Length == 0;
             helper.Attackers.UnionWith(boss.Attackers);
             if (_speaks is BuffAct { Owner: { IsPlayer: true } caught } cage && Buffs.KindOf(cage.Tid) is { Control: not 0 }) helper.Holds = (caught.Uid, cage.Tid);

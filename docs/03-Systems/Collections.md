@@ -34,6 +34,8 @@ The client has a table of everything hidden (`treasure`, 639 rows): the figure, 
 - The map counts them and marks what is found with an open chest. With `collections.onMap` in server.json it shows the others as well.
 - What was found is kept with the settings of the character. Whoever already has a collection does not find it again.
 
+- F and a right click take it. The right click needs property 52 on the figure. The line in the chat is a link to the collection, so that a letter or book can be read at once.
+
 The heights come from the client's own map of heights: on the ground, on the table or cupboard, one or two floors up, or on top of the roof, as the note of the place says. Without that map the thing lies on the closest ground one can walk to.
 
 ## Which ones biographies ask for

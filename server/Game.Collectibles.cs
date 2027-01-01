@@ -209,6 +209,7 @@ sealed partial class Game
             await ItemNews(c, CancellationToken.None);
             int[] here = [.. Collectibles.HiddenOn(at.Map).Where(own.CanFind)];
             await Tell(c, $"Hidden things on this map: {here.Count(own.HasFound)} of {here.Length} found.", CancellationToken.None);
+            if (at.Collection > 0) await Tell(c, $"{World.CollectionLink(at.Collection)} is in your collection now, not in your bag.{(Collectibles.All[at.Collection].Kind == Collectibles.Book ? " Click its name here to read it" : "")}", CancellationToken.None);
             c.Log($"Found hidden thing {id} ({at.Name}) on map {at.Map}{(at.Collection > 0 ? $", collection {at.Collection}" : "")}");
             if (c.Quests is { } s) await Biographies.Refresh(c, s, CancellationToken.None);
             return true;

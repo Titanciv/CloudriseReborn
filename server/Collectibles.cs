@@ -63,7 +63,7 @@ static class Collectibles
     public const long FoundKey = FoundProperty;
     public static long UidOf(int thing) => FirstUid + thing;
     public static int HiddenOf(long uid) => uid is > FirstUid and < FirstUid + 50_000 && Hidden.ContainsKey((int)(uid - FirstUid)) ? (int)(uid - FirstUid) : 0;
-    public static Quests.Npc ThingOf(int id) => Hidden[id] is var f ? new(f.Tid, FirstUid + id, f.Place[0], f.Place[1], f.Place[2], 0, f.Template) { Mark = f.Tid == Box ? Mark : "" } : throw new InvalidOperationException();
+    public static Quests.Npc ThingOf(int id) => Hidden[id] is var f ? new(f.Tid, FirstUid + id, f.Place[0], f.Place[1], f.Place[2], 0, f.Template) { Mark = f.Tid == Box ? Mark : "", Loose = true } : throw new InvalidOperationException();
 
     /// <summary>The items a quest gives that hold a collection, by collection.</summary>
     static readonly Lazy<ILookup<int, (int Quest, int Item)>> Gifts = new(() =>
