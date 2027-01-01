@@ -54,7 +54,7 @@ A tool of this server, not of the original. The tab "Own dungeons" makes a plan 
 | switch | The switch of Chou Prison. All of a part have to be pulled as well before it is over |
 | start, words | Where a part begins and where one comes back to after a defeat, and a text for whoever comes within 15 m |
 
-A part is over when all its enemies have fallen and its switches are pulled. Then its walls open and its portals and chests appear. A boss or a group can also come only when its part begins, which makes waves. Enemies behind a wall or a portal wait until then, like the bosses behind the gate of Chou Prison. Without a portal in the last part one opens where the last enemy stood.
+A part is over when all its enemies have fallen and its switches are pulled. Then its walls open and its portals and chests appear. A boss or a group can also come only when its part begins, which makes waves. Enemies behind a wall or a portal wait until then, like the bosses behind the gate of Chou Prison. Without a portal in the last part one opens where the last enemy stood. If the part has a boss, only the bosses count, ordinary enemies may stay. Without one all of them have to fall.
 
 To build there is one copy for all administrators. Nothing fights there and everything is visible, a change comes and goes for everybody on it and is saved at once. To play each group has a copy (`Site`, `Instance.Site`). On both, everything that belongs to the dungeons of the original is off, because it asks for `Instance.Book` and not for the map: progress, cutscenes, gates, daily tasks, achievements, reputation. NPCs of the map are not shown.
 

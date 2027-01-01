@@ -4,6 +4,8 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-01
 
+- Improved: **Your own dungeons** A part with a boss is over when the boss has fallen, whoever else still stands there.
+
 - Improved: **The selection remembers your character** It stands on the one you played last.
   - First value of 228, kept with the account settings of that character. W76.
 

@@ -149,6 +149,33 @@ static partial class SelfTest
             var leaving = game.Obey(new Game.Wish { Do = "leave", Who = [pid] }, all);
             await Arrive();
             await leaving;
+
+            // Small enemies beside a boss: he decides, nobody has to look for the last of them
+            var second_ = Own("new", Hall, name: "Bau");
+            await Arrive();
+            await second_;
+            var f = game.PlaceForTest(pid)!;
+            await Step(f.X + 600, f.Y, f.Z);
+            await Own("boss", Rat, Mode, from: Hall);
+            await Own("pack", foe, 1, from: Other, count: 2);
+            await Step(f.X + 300, f.Y - 1000, f.Z);
+            await Own("wall");
+            await Step(f.X + 300, f.Y + 1000, f.Z);
+            await Own("wall");
+            await Step(f.X - 900, f.Y, f.Z);
+            await Own("pack", foe, 1, part: 2, from: Other, count: 1);
+            walls.Clear();
+            var playsBau = Own("play", name: "Bau");
+            int bau = await Arrive();
+            await playsBau;
+            bool closed = await Until(() => walls.Count > 0);
+            game.FightForTest.StruckForTest(pid, game.FightForTest.On(bau).Single(x => x.Npc.Boss), 1);
+            Expect(closed && await Until(() => walls.Count == 0) && game.FightForTest.On(bau).Count(x => x.Npc.Tid == foe && !x.Airy) == 3, "Own dungeons: with the boss of a part its walls open, small enemies may be left");
+            var leavingBau = game.Obey(new Game.Wish { Do = "leave", Who = [pid] }, all);
+            await Arrive();
+            await leavingBau;
+            await Own("remove", name: "Bau");
+
             var open = game.GoForTest(game.PlayerForTest(pid)!, Travel.Stations.Values.First(x => x.Shown && !Travel.IsPlayground(x.Map) && !Secluded.Is(x.Map) && x.Map != HomeRules.Map).Place, all);
             await Arrive();
             await open;

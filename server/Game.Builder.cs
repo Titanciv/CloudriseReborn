@@ -159,11 +159,14 @@ sealed partial class Game
     /// <summary>An enemy of such a dungeon has fallen. Helpers a boss has called do not count.</summary>
     void SiteFallen(Instance copy, Enemy enemy) { if (enemy.CalledBy == 0) Proceed(copy, enemy.Home); }
 
+    /// <summary>Whether a part is not over yet: its bosses and its switches decide, as in the dungeons of the original. In a part without a boss it is everybody who fights there.</summary>
     bool StandsIn(Instance copy, int part)
     {
         var here = _fight.On(copy.Uid).Select(e => e.Npc.Uid).ToHashSet();
         var site = copy.Site!;
-        return site.Plan.Pieces.Any(p => p.Part == part && (p.Kind == OwnDungeons.Switch ? !site.Pulled.ContainsKey(p.Id) : site.Stands.TryGetValue(p.Id, out var uids) && uids.Any(here.Contains)));
+        var pieces = site.Plan.Pieces.Where(p => p.Part == part).ToArray();
+        bool led = pieces.Any(p => p.Kind == OwnDungeons.Boss);
+        return pieces.Any(p => p.Kind == OwnDungeons.Switch ? !site.Pulled.ContainsKey(p.Id) : (!led || p.Kind == OwnDungeons.Boss) && site.Stands.TryGetValue(p.Id, out var uids) && uids.Any(here.Contains));
     }
 
     /// <summary>Whether a part is over, and what comes then. Last: where the last enemy or switch stood.</summary>
