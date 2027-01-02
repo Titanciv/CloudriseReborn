@@ -31,6 +31,8 @@ static partial class Quests
         public double Power { get; init; } = 1;
         /// <summary>In a dungeon: how much health somebody with the equipment it is made for has, and for how many players it is made. From that comes how hard it hits, see Fight.Blows.cs. 0 elsewhere, there its level counts.</summary>
         public double Foe { get; init; }
+        /// <summary>How long the original planned the fight with this boss, and how hard he hits a large group. Null: everybody is the same, see <see cref="Measures"/>.</summary>
+        public Measures.Fit? Planned { get; init; }
         /// <summary>The level of equipment it is made for, the number beside the sword on the plate over it, and into how many bars the client divides its health. 0: it shows 1, and one bar.</summary>
         public int MadeFor { get; init; }
         public int Bars { get; init; }

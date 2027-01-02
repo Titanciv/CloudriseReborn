@@ -3,7 +3,9 @@ namespace CloudriseReborn;
 /// <summary>An enemy standing on a map or on a copy of it. All players there see the same one.</summary>
 sealed class Enemy(Quests.Npc npc, int map, int scene)
 {
-    public double MaxHp => Stats.EnemyHealth(Npc.Level) * Npc.Size * For * Times;
+    public double MaxHp => Stats.EnemyHealth(Npc.Level) * Npc.Size * Shares * Times;
+    /// <summary>How many times the health for one player: as often as there are players, or as the original planned it for so many, see Measures.</summary>
+    public double Shares => Npc.Planned?.Health(For) ?? For;
     /// <summary>How many times its usual health, see <see cref="BossHealth"/>.</summary>
     public double Times = npc.Boss ? BossHealth.Of(npc.Tid) : 1;
     public int For = 1; // a boss on a copy: for how many players its health is, see Fight.Fit
@@ -37,7 +39,7 @@ sealed class Enemy(Quests.Npc npc, int map, int scene)
     public readonly HashSet<long> Stoppers = []; // who has tried
     public bool Returns => Scene == Map && CalledBy == 0 && !Npc.Event; // on a copy the defeated stay away until it is reset
     public DateTime Back; // when it returns after its defeat
-    public double Hp = Stats.EnemyHealth(npc.Level) * npc.Size * (npc.Boss ? BossHealth.Of(npc.Tid) : 1);
+    public double Hp = Stats.EnemyHealth(npc.Level) * npc.Size * (npc.Planned?.Health(1) ?? 1) * (npc.Boss ? BossHealth.Of(npc.Tid) : 1); // its whole health for one player, see MaxHp
     public bool Dead => Hp <= 0;
     public long NextAct; // when it does something again, in ticks
     public long RisesUntil; // see Fight.Enter

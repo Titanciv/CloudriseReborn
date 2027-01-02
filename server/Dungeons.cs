@@ -322,6 +322,7 @@ static class Dungeons
         var (health, foe) = Against(mode, difficulty, boss);
         return new(boss.Tid, Interlocked.Increment(ref _nextUid), boss.Place[0], boss.Place[1], boss.Place[2], boss.Place[3], boss.Template, mode.Level)
             { Boss = true, Size = (group ? GroupHealth : AloneHealth) * Config.Now.Bosses.Health * health, Power = group && foe <= 0 ? 1.5 : 1, Foe = foe, Party = mode.Min, Tier = health, Mode = difficulty, Like = mode.Like,
+                Planned = group && foe > 0 && Config.Now.Bosses.Planned ? Measures.Of(boss.Tid, mode.Like != 0 ? mode.Like : difficulty) : null,
                 MadeFor = boss.Levels.GetValueOrDefault(difficulty), Bars = raid ? RaidBars : Bars,
                 Shown = boss.Shown is { } body ? new(body.Tid, Interlocked.Increment(ref _nextUid), body.Place[0], body.Place[1], body.Place[2], body.Place[3], body.Template, mode.Level) { Mode = difficulty } : null };
     }

@@ -26,7 +26,7 @@ sealed partial class Fight
         4001 or 4003 => 1,
         Tanks or TanksToo => e.Npc.Power * (e.Npc.Power > OfHelper ? OnTank : OnAll * HelperOnTank),
         _ => e.Npc.Power * OnAll,
-    };
+    } * (e.Npc.Planned is not { } planned ? 1 : kind is 4000 or 4002 or Tanks or TanksToo ? planned.OnTank(e.For) : planned.OnOthers(e.For));
 
     /// <summary>Tanks take less from the enemies of a dungeon, those who fight close to an enemy a tenth less from all of them (prop_num_eadd_def of their passives).</summary>
     double Guard(long from, long pid) => _enemies.GetValueOrDefault(from) is not { } e ? 1 : (e.Npc.Foe > 0 && IsTank(pid) ? BehindArmour : 1) * (1 - Math.Clamp(Buffs.Sum(pid, Buffs.AgainstWorld), 0, 0.9));

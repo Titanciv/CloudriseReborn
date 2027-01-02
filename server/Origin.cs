@@ -117,6 +117,9 @@ static class Origin
     {
         /// <summary>Between which two numbers somebody is larger or smaller than his model, for those who are.</summary>
         public SortedDictionary<int, double[]> Sizes { get; init; } = [];
+        /// <summary>How each boss was planned, by difficulty and number like the habits, and the curves over the number of players these name.</summary>
+        public SortedDictionary<long, Measures.Measure> Measures { get; init; } = [];
+        public Measures.Crowd[] Crowds { get; init; } = [];
     }
 
     static readonly Lazy<File?> Read = new(() => Content.Bytes(FileName) is null ? null : Content.Load<File>(FileName));
@@ -131,6 +134,8 @@ static class Origin
     public static Plan? Of(int map) => Data?.Maps.GetValueOrDefault(map);
     public static Dictionary<string, JsonElement>? LookOf(int tid) => Data?.Looks.GetValueOrDefault(tid);
     public static double[]? SizeOf(int tid) => Data?.Sizes.GetValueOrDefault(tid);
+    public static (Measures.Measure Own, Measures.Crowd Curves)? MeasureOf(int tid, int mode) =>
+        Data is { } d && d.Measures.TryGetValue(((long)mode << 32) + tid, out var own) && own.Crowd >= 0 && own.Crowd < d.Crowds.Length ? (own, d.Crowds[own.Crowd]) : null;
     /// <summary>A difficulty without a line of its own has that of the one before it, as the table says itself.</summary>
     public static Habit? HabitOf(int tid, int mode)
     {

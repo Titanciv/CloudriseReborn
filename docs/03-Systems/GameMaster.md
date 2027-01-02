@@ -3,7 +3,7 @@ id: SYS-GAMEMASTER
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 5c7f57bea7bfb5c5fa7a1557f79d26c058d02702a3184293405f3abd7177d825
+source_digest: 7321f9500b7120bf1c67cfd88d8e9625659f0d1d67fe8ff90cc3ee3d107bc5cd
 review_interval_days: 30
 sources: [server/Game.Master.cs, server/Game.Window.cs, server/Outfits.cs, server/ShopAdmin.cs, server/Travel.cs, server/BuffNames.cs, server/Sizes.cs, server/OwnDungeons.cs, server/Game.Builder.cs, server/Fight.Lines.cs]
 tests: [W51, W57, W71]
@@ -38,7 +38,7 @@ Rules refuse what the server does not believe an ordinary player (`Allowed`). Th
 
 The tab with the dungeons shows the level of equipment each difficulty is made for and chooses whether equipment counts in full there or only up to that level (`dungeons.fitEquipment`, see [Dungeons](Dungeons.md)). It counts at once, also for those who are inside.
 
-The tab with the rules also switches the limits per day and week for loot off and on (`dungeons.lootLimits`, see [Loot](Loot.md)), like the others until the server stops. The same tab opens the [small games](Modes.md) that never were in the original, such as the Boss-Rush (`modes.ownGames`).
+The tab with the rules also switches the limits per day and week for loot off and on (`dungeons.lootLimits`, see [Loot](Loot.md)), like the others until the server stops. The same tab opens the [small games](Modes.md) that never were in the original, such as the Boss-Rush (`modes.ownGames`). How long bosses last can be switched there too, `bosses.planned` ([Bosses](Bosses.md#how-long-a-fight-was-meant-to-last)).
 
 ## Own dungeons
 

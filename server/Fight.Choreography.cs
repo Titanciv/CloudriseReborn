@@ -333,7 +333,7 @@ sealed partial class Fight
 
     /// <summary>As strong as this difficulty asks for. Health: in percent of the boss, 0 for an ordinary enemy.</summary>
     static Quests.Npc AsHelper(Enemy boss, Quests.Npc npc, double health) =>
-        (health > 0 ? npc with { Size = boss.Npc.Size * boss.For * health / 100, Power = boss.Npc.Power * InPlace } : npc with { Size = npc.Size * boss.For * boss.Npc.Tier, Power = boss.Npc.Foe > 0 ? OfHelper : npc.Power })
+        (health > 0 ? npc with { Size = boss.Npc.Size * boss.Shares * health / 100, Power = boss.Npc.Power * InPlace } : npc with { Size = npc.Size * boss.For * boss.Npc.Tier, Power = boss.Npc.Foe > 0 ? OfHelper : npc.Power })
         with { Foe = boss.Npc.Foe, Party = boss.Npc.Party, Tier = boss.Npc.Tier, MadeFor = boss.Npc.MadeFor };
 
     /// <summary>A helper of the boss comes, exactly there.</summary>

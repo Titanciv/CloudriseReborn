@@ -61,6 +61,7 @@ sealed record Config
     public sealed record BossRules
     {
         public double Health { get; init; } = 1; // factor
+        public bool Planned { get; init; } = true; // each boss lasts as long as the original meant him to, for a server with its tables. False: all have the same health for each player
         public bool ByDifficulty { get; init; } = true; // each form of a dungeon as strong as in the original, by the levels of the client
         public bool World { get; init; } = true; // whether there are bosses in the open world
         public bool Walls { get; init; } = true; // whether a wall of light shows how far the place of a boss fight reaches, see Fight.Arena.cs

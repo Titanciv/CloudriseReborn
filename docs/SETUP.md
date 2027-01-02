@@ -142,7 +142,7 @@ puts together: 0 means the numbers of the game (10, or 20 for the large dungeons
 Enemies are set under `enemies`: `attack` and `stroll` say whether they attack on their own and walk about, `sight` is a factor for how far they see. `elite` (3) and `boss` (10) say how many times the health of an ordinary enemy those have outside of dungeons.
 
 The health of a dungeon boss follows the number of players in the dungeon, from one player on. With equipment far above a dungeon its bosses fall quickly: `fitEquipment` under `dungeons` lets equipment count only up to the level the dungeon is made for. In story it is always like that.
-Bosses are set under `bosses`: `health` is a factor for all of them, `byDifficulty` (on by default) makes each form of a dungeon as strong as in the original, by the level of equipment the tables of the game have for it, `world` turns the bosses of the open world on or off and `returnMinutes` is how long
+Bosses are set under `bosses`: `health` is a factor for all of them, `byDifficulty` (on by default) makes each form of a dungeon as strong as in the original, by the level of equipment the tables of the game have for it, `planned` (on by default) lets each boss last as long as the original meant him to, on a server that has its tables, `world` turns the bosses of the open world on or off and `returnMinutes` is how long
 those stay away after a defeat (20). `music` is played in the fights whose file in `data\bosses` names none, for example `event:/bgm/2_2/bgm_temp_swhx_judabosszhandou`.
 `!music` in the game lists more names. `walls` (on by default) shows a wall of light around the place of a boss fight.
 

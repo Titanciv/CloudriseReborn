@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- Improved: **Boss fights last as long as they were meant to** Long fights are long again and short ones short, no matter how large your group is.
+  - Optional like all tables of the original server. Seconds, share of the possible damage, damage dealers by group size and harder blows for large groups from `npc_numeric` and its templates, for 422 bosses and difficulties. Only relations count, the recording of Wu Yeyu says what they are worth in 2.1. [How long a fight was meant to last](docs/03-Systems/Bosses.md#how-long-a-fight-was-meant-to-last), T04.
+  - `bosses.planned` false is the rule from before. New long measure `staerke` for the damage of the classes.
+
 - New: **Small games** Race through the rings in the sky, collect balls on a run through the clouds or drive hundreds of sailors out of their camps, alone or with others. Type `!play`.
   - One [common frame](docs/03-Systems/Modes.md) for all of them: signing up by command or with the client's own search (`arena_queue`), a copy of the map, countdown, board, places, prizes of the host, way back. A game is one class in one file, with a guide for whoever wants to add one. MIN-002, MIN-004, EVT-001, EVT-002, W82, W84, T47, T48.
   - Board by values of the map (490), large letters and countdown by 714, a bar of other skills by `SetTransFormBar`. Export 157 adds `modes.json`, and `rows-games.bin` with the skills of all games that are still to come.

@@ -3,7 +3,7 @@ id: SYS-BOSSES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 45703760a0ca066e00dfc74ce06919b8edfd86a14c420a41b33916392d1a92db
+source_digest: dc8d6620527c575d00bf01226a6d99b5f3a1daca64284071041558ffbe0cd102
 review_interval_days: 30
 sources: [server/Choreography.cs, server/Fight.Choreography.cs, server/Fight.Zones.cs, server/SelfTest.HeartDemon.cs, server/SelfTest.Plain.cs, server/Fight.Rifts.cs, server/Fight.Senses.cs, server/Fight.Roaming.cs, server/Content.Choreography.cs, server/Fight.Shell.cs, server/Fight.Blows.cs, server/Content.Bosses.cs, server/WorldBosses.cs, server/Fight.Enemies.cs, server/Fight.Arena.cs, server/Arenas.cs, server/Fight.Music.cs, server/Music.cs, server/Voices.cs, server/Game.Dungeons.cs, server/Dungeons.cs]
 tests: [D03, D08, D09, D10, D51, D52, D54, D56, D58, D62, D63, D64, D66, T51]
@@ -342,6 +342,21 @@ The Undead Daoist (197) fights with a Slave of Fire (185) and one of Darkness (1
 The dungeons of the original are made for 5 to 10 players and its raids for 10 to 20, both numbers are in the client's table. The health of a boss followed the group. In a recording of the western version ten players fight Wu Yeyu (1028, second difficulty, strength 50 on his name plate): 2.66 million, 61 times `fight_npc_prop.hp_max_0` of level 50 for each of them, gone after three and a half minutes.
 
 Here a boss has 60 times that value of the level of equipment it is made for, for each player on the copy (custom rule, counted from one player on, the fallen too). Dungeons that also admit a single player use 12. While the boss is whole its health follows the number both ways, once it is hurt only upwards, and the share it has lost stays (`Fight.Fit`). Properties 304 and 300 tell the clients. Helpers get their share of the boss as it is when he calls them. `bosses.health` multiplies everything. How strong the attack of players was at the highest levels is still open, see [EQP-051](../05-Development/Tasks/EQP-051.md).
+
+## How long a fight was meant to last
+
+With the [tables of the original server](Original-Tables.md) a boss no longer has the same for each player. `npc/npc_numeric.tab` and its templates (`npc/numeric_tpl`) say for each of them, by difficulty:
+
+- how many seconds the fight is planned for: 210 for most bosses of small dungeons, 270 on extreme, 120 to 690 in raids,
+- which part of what a group could do at best it has to do in that time: about 60 percent on normal, 80 on hard, all of it on extreme, 64 to 90 in raids,
+- how many of a group do damage: 3 of 5, 7 of 10, 14 of 20, and below five players 1, 1.5, 2 and 2.5,
+- how much harder the blows are for a large group: up to half again as hard on a tank and a fifth on everybody else, and for some bosses a factor of their own.
+
+Health is the product of these. So Silver Scorpion and Dahan last far longer than before, the Undead Daoist or four bosses at once are gone sooner, and a fight takes about the same time with five players as with fifteen. The tables we can read belong to a later version with smaller numbers, so only their relations count. What they are worth in 2.1 the recording above says: Wu Yeyu on hard had 61 times the health of his level for each of ten players.
+
+A check against our own classes, with a bot that only uses the strongest skill that is ready and wears a full set of the level: the three best classes do 65 percent of the damage this plan expects at level 50, all of it at 120 and 80 percent at 270 (`--selftest staerke:50,120,270`). So the fights come out close to the planned time. ([Measures.cs](../../server/Measures.cs))
+
+Left as it was: story, which one plays alone, world bosses, and every server without these tables. The Obsidian Giant Mosquito should have four times as much, which belongs to something in his fight nobody has found yet, so he gets what the others have. `bosses.planned` false, or the switch in the [window of the game master](GameMaster.md), gives every boss the same for each player again. How it feels with real players is open, T04.
 
 ## Strength by difficulty
 

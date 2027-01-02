@@ -65,6 +65,7 @@ static partial class SelfTest
                 "Original: how somebody fights, and a difficulty without a line has that of the one before it");
             Expect(Origin.CrewOf(5, 3)?.Length == 1 && Origin.CrewOf(5, 1)?.Length == 1 && Origin.CrewOf(7, 1) is null, "Original: each difficulty has its own enemies");
             CountedByPoints();
+            MeasureRules(folder);
             await ByTheTable();
         }
         finally { Origin.AfterTest(); Directory.Delete(folder, true); }

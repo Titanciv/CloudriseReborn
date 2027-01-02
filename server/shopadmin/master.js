@@ -33,6 +33,7 @@ const Words = {
     walk: 'Travel points on the same map', walks: 'walk there', leaps: 'be there at once', walkHint: 'As in the original you walk or ride there by yourself, any key for walking stops it. Until the server stops.',
     limits: 'Loot of bosses', limited: 'as in the original', unlimited: 'every time', limitsHint: 'In the original everybody got something from each boss once a day or once a week, depending on the difficulty. Until the server stops. For good it is lootLimits under dungeons in data/server.json.',
     ownGames: 'Small games of our own', gamesOn: 'on', gamesOff: 'off', ownGamesHint: 'The Boss-Rush and others that never were in the original. !play in the chat lists everything there is. Until the server stops. For good it is ownGames under modes in data/server.json.',
+    planned: 'Length of boss fights', asPlanned: 'as the original planned', allAlike: 'the same for all', plannedHint: 'Only on a server with the tables of the original: each boss lasts as long as he was meant to, no matter how large the group is. Counts for bosses who appear from now on, until the server stops. For good it is planned under bosses in data/server.json.',
     queue: 'Players for the dungeon finder', asBefore: 'as in the original', queueHint: 'The dungeon finder (main menu) begins when so many have signed up. In the original it was a full group of 10 or 20. Until the server stops. For good it is finderPlayers under dungeons in data/server.json.',
     fit: 'Equipment in dungeons', inFull: 'counts in full', fitting: 'as the dungeon asks for', fitHint: 'With equipment of level 285 the older bosses fall before they have shown everything. If it counts only up to the level the dungeon is made for, the fights last as long as they did back then. In story it is always like that. Counts at once, until the server stops. For good it is fitEquipment under dungeons in data/server.json.',
     health: 'Health of the bosses', healthHint: 'Counts for every dungeon that begins after this.', kick: 'Disconnect', kickSure: 'Really disconnect {0}?', shop: 'Manage the shop',
@@ -71,6 +72,7 @@ const Words = {
     walk: 'Reisepunkte auf derselben Karte', walks: 'hinlaufen', leaps: 'sofort dort', walkHint: 'Wie im Original läuft oder reitet man von selbst hin, jede Lauftaste bricht ab. Gilt, bis der Server beendet wird.',
     limits: 'Beute von Bossen', limited: 'wie im Original', unlimited: 'jedes Mal', limitsHint: 'Im Original bekam jeder von jedem Boss einmal am Tag oder einmal in der Woche etwas, je nach Schwierigkeit. Gilt, bis der Server beendet wird. Für immer: lootLimits unter dungeons in data/server.json.',
     ownGames: 'Eigene Minispiele', gamesOn: 'an', gamesOff: 'aus', ownGamesHint: 'Der Boss-Rush und andere, die es im Original nie gab. !play im Chat zeigt alles, was es gibt. Gilt, bis der Server beendet wird. Für immer: ownGames unter modes in data/server.json.',
+    planned: 'Länge der Bosskämpfe', asPlanned: 'wie im Original geplant', allAlike: 'für alle gleich', plannedHint: 'Nur auf einem Server mit den Tabellen des Originals: Jeder Boss hält so lange durch, wie er sollte, egal wie groß die Gruppe ist. Gilt für Bosse, die ab jetzt erscheinen, bis der Server beendet wird. Für immer: planned unter bosses in data/server.json.',
     queue: 'Spieler für die Dungeon-Suche', asBefore: 'wie im Original', queueHint: 'Die Dungeon-Suche (Hauptmenü) beginnt, sobald so viele angemeldet sind. Im Original war es eine volle Gruppe mit 10 oder 20. Gilt, bis der Server beendet wird. Für immer: finderPlayers unter dungeons in data/server.json.',
     fit: 'Ausrüstung im Dungeon', inFull: 'zählt voll', fitting: 'passend zum Dungeon', fitHint: 'Mit Ausrüstung der Stufe 285 fallen ältere Bosse, bevor sie alles gezeigt haben. Zählt sie nur bis zu der Stufe, für die der Dungeon gemacht ist, dauern die Kämpfe so lange wie damals. In Story ist das immer so. Gilt sofort, bis der Server beendet wird. Für immer: fitEquipment unter dungeons in data/server.json.',
     health: 'Leben der Bosse', healthHint: 'Gilt für jeden Dungeon, der danach beginnt.', kick: 'Verbindung trennen', kickSure: '{0} wirklich vom Server trennen?', shop: 'Shop verwalten',
@@ -334,6 +336,7 @@ function showStrength() {
   for (const e of $('panes').querySelectorAll('[data-queue]')) e.classList.toggle('on', Number(e.dataset.queue) === state.rules.queue);
   for (const e of $('panes').querySelectorAll('[data-fit]')) e.classList.toggle('on', (e.dataset.fit === 'yes') === state.rules.fit);
   for (const e of $('panes').querySelectorAll('[data-limits]')) e.classList.toggle('on', (e.dataset.limits === 'yes') === state.rules.limits);
+  for (const e of $('panes').querySelectorAll('[data-planned]')) e.classList.toggle('on', (e.dataset.planned === 'yes') === state.rules.planned);
   for (const e of $('panes').querySelectorAll('[data-games]')) e.classList.toggle('on', (e.dataset.games === 'yes') === state.rules.games);
 }
 
@@ -496,6 +499,8 @@ const Panes = {
       make('p', { className: 'hint', textContent: t('ownGamesHint') }),
       make('h3', { textContent: t('health') }), make('div', { className: 'switch', role: 'group' }, ...[0.1, 0.25, 0.5, 1, 2].map(x => button(percent(x), () => wish('health', { value: x }, t('health')), { 'data-health': x }))),
       make('p', { className: 'hint', textContent: t('healthHint') }),
+      make('h3', { textContent: t('planned') }), make('div', { className: 'switch', role: 'group' }, button(t('asPlanned'), () => wish('planned', { on: true }, t('planned')), { 'data-planned': 'yes' }), button(t('allAlike'), () => wish('planned', { on: false }, t('planned')), { 'data-planned': 'no' })),
+      make('p', { className: 'hint', textContent: t('plannedHint') }),
       make('div', { className: 'buttons' }, button(t('dummy'), () => wish('dummy', { on: true })), button(t('noDummy'), () => wish('dummy', { on: false }, t('noDummy'))),
         button(t('kick'), e => {
           const all = picked().filter(p => p.pid !== state.me), names = all.map(p => p.name).join(', ');

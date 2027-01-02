@@ -131,13 +131,13 @@ static partial class SelfTest
             BossHealth.Open(root);
             var tough = game.FightForTest.On(copy).Single(e => e.Npc.Tid == 9008);
             // For how many players the health of a boss is may change at any moment here, both have just arrived
-            static double Usual(Enemy e) => Stats.EnemyHealth(e.Npc.Level) * e.Npc.Size * e.For;
+            static double Usual(Enemy e) => Stats.EnemyHealth(e.Npc.Level) * e.Npc.Size * e.Shares;
             tough.Hp = tough.MaxHp / 2;
             await Want(new { @do = "times", target = middle.Uid, value = 3 });
             double told = (await Look()).GetProperty("fight").GetProperty("bosses").EnumerateArray().Single(b => b.GetProperty("tid").GetInt32() == 9008).GetProperty("times").GetDouble();
             BossHealth.Open(root);
             Expect(told == 3 && Math.Abs(tough.MaxHp / Usual(tough) - 3) < 0.001 && Math.Abs(tough.Hp / tough.MaxHp - 0.5) < 0.001 && game.FightForTest.On(copy).Single(e => e.Npc.Tid == 9007) is var beside && Math.Abs(beside.MaxHp / Usual(beside) - 1) < 0.001
-                && BossHealth.Of(9008) == 3 && BossHealth.Of(9007) == 1 && Math.Abs(new Enemy(middle, 1001, copy).Hp - 3 * Stats.EnemyHealth(middle.Level) * middle.Size) < 1, "Spielleitung: ein einzelner Boss bekommt mehr Leben, sofort und beim nächsten Mal");
+                && BossHealth.Of(9008) == 3 && BossHealth.Of(9007) == 1 && new Enemy(middle, 1001, copy) is var again && Math.Abs(again.Hp - 3 * Usual(again)) < 1, "Spielleitung: ein einzelner Boss bekommt mehr Leben, sofort und beim nächsten Mal");
             Expect((await Want(new { @do = "times", target = 1, value = 2 })) is [var nobody] && nobody.Contains("boss") && (await Want(new { @do = "times", target = middle.Uid, value = 500 })) is ["This cannot be done"], "Spielleitung: nur ein Boss, und nicht beliebig viel");
             // How far the place of a fight reaches
             Arenas.Open(root);
@@ -284,6 +284,10 @@ static partial class SelfTest
             bool open = Config.Now.Modes.OwnGames && (await Look()).GetProperty("rules").GetProperty("games").GetBoolean();
             await Want(new { @do = "games", on = false });
             Expect(open && !Config.Now.Modes.OwnGames, "Spielleitung: eigene Minispiele an und aus");
+            await Want(new { @do = "planned", on = false });
+            bool alike = !Config.Now.Bosses.Planned && !(await Look()).GetProperty("rules").GetProperty("planned").GetBoolean();
+            await Want(new { @do = "planned", on = true });
+            Expect(alike && Config.Now.Bosses.Planned, "Spielleitung: Bosskämpfe wie geplant oder für alle gleich");
             Expect((await Want(new { @do = "line", text = "!who" })).Any(s => s.Contains("2 online")) && await Want(new { @do = "line", text = "ohne Ausrufezeichen" }) is ["This cannot be done"] && await Want(new { @do = "unsinn", who = both }) is ["This cannot be done"]
                 && (await Ask("/api/game", new { @do = "place", id = "x" })).Status == 400, "Spielleitung: Befehle gehen, Unsinn nicht");
 

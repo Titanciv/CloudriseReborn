@@ -3,7 +3,7 @@ id: SYS-LATER-MAPS
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 29b8ba414528c57ee149f9a83135db5a5f2da3c3d6568e24f908c04ce6f80fd8
+source_digest: a90c81e6073391108a46911dba4f7fb64254fc477cfcae0def2ad63d3f4d4834
 review_interval_days: 30
 sources: [server/ClientCopy.cs, server/Game.LaterMaps.cs, server/Fight.Stagings.cs, server/Fight.Drawn.cs, server/Content.Original.cs, server/Travel.cs, server/Dungeons.cs]
 tests: [W79, W80]

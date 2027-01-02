@@ -3,7 +3,7 @@ id: SYS-ORIGINAL-TABLES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 6778cc9ba8734755c5cbd898e891e7c4eb08642f82a611240326122268a90c8a
+source_digest: def849654a349c79888c4417d6cfadd0602c7497134f72de1b97a785301a501c
 review_interval_days: 30
 sources: [server/Original.cs, server/Origin.cs, server/Content.Original.cs, server/Fight.Habits.cs]
 tests: [D98, D99, W77]
@@ -36,6 +36,7 @@ The western client does not say where most enemies stood, how they fought or wha
 | `maps/transport_config.tab` | Where one arrives in a dungeon |
 | `npc/ai/ai_data.tab` | How somebody fights: usual attack, skills in the order of their importance with first time, pause, chance, distance, health and buffs, what follows what, how far and how wide he looks, how far he follows |
 | `quest/pubquest_target.tab` | What the window of a dungeon counts: points for each kind, how many are needed, the weight of a line, and where the chests stand |
+| `npc/npc_numeric.tab`, `npc/numeric_tpl/*` | How long a boss fight was planned, for how many, and how hard he hits a large group ([Bosses](Bosses.md#how-long-a-fight-was-meant-to-last)) |
 | `npc/npc_list.tab` | How large somebody is, for 4517 kinds. The western client has no size of anybody. A size in `data/sizes.json` comes first ([Bosses](Bosses.md)) |
 
 - **Counting.** A strong enemy is worth about four weak ones, and a boss counts in the line of the enemies too. In Frostbitten Path 78 to 80 percent of the ordinary enemies are needed, in others between 43 and 98. The sum of the points of everybody who stands there and the number that is asked for fit together in every small dungeon, which speaks for the places as well.
@@ -51,4 +52,4 @@ The western client does not say where most enemies stood, how they fought or wha
 
 ## Not used yet
 
-Strength of each enemy and boss (`npc/npc_numeric.tab`), poses and day times of people, loot (`npc_drop.tab`, `dropcenter`), how many ores and herbs grow on a map (`gathers.tab`), menus of people, revival points and merchants in dungeons, shouts. See [ORG-001](../05-Development/Tasks/ORG-001.md).
+Strength of ordinary enemies and the golden shell of bosses (`npc/npc_numeric.tab`), poses and day times of people, loot (`npc_drop.tab`, `dropcenter`), how many ores and herbs grow on a map (`gathers.tab`), menus of people, revival points and merchants in dungeons, shouts. See [ORG-001](../05-Development/Tasks/ORG-001.md).
