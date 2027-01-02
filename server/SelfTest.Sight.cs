@@ -7,7 +7,7 @@ namespace CloudriseReborn;
 static partial class SelfTest
 {
     /// <summary>Restart on the saved test data. Fifty players meet, split up and meet again on map 5.</summary>
-    static async Task Crowd(string dir, CancellationToken stop, int count = 0, bool spread = false)
+    static async Task Crowd(string dir, CancellationToken stop, int count = 0, bool spread = false, int minutes = 30)
     {
         using var running = CancellationTokenSource.CreateLinkedTokenSource(stop);
         var game = new Game(dir);
@@ -39,7 +39,7 @@ static partial class SelfTest
 
             if (count != 0)
             {
-                await MeasureLoad(game, players.Select(p => (p.Peer, p.Id)).ToArray(), spread, stop);
+                await MeasureLoad(game, players.Select(p => (p.Peer, p.Id)).ToArray(), spread, stop, minutes);
                 return;
             }
 

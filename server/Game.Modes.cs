@@ -364,10 +364,13 @@ sealed partial class Game
         }
     }
 
+    /// <summary>An administrator can try a closed game out as well, also with his group.</summary>
+    static bool MayPlay(Connection c, Modes.Mode mode) => Modes.IsOpen(mode) || c.Admin && Modes.Rules.Enabled;
+
     /// <summary>Puts a player on the list, or the whole group of its leader. Returns why not.</summary>
     string? SignUp(Connection c, Modes.Mode mode, bool alone, params string[] words)
     {
-        if (!Modes.IsOpen(mode)) return $"{mode.Title} is closed on this server";
+        if (!MayPlay(c, mode)) return $"{mode.Title} is closed on this server";
         if (mode.New().Chosen(words) is { } wrong) return wrong;
         long pid = Pid(c.Selected!);
         if (ContestOf(pid) is not null || MatchOf(pid) is not null) return "You are in a game already. !leave gives it up";
@@ -428,7 +431,7 @@ sealed partial class Game
         if (word is "off" or "leave") { await Tell(c, Withdraw(c, $"{NameOf(c)} has signed your group off") ? "You are off the list" : "You are on no list", stop); return true; }
         if (Modes.Of(word) is { } mode)
         {
-            if (Modes.IsOpen(mode) && mode.Answers?.Invoke(words[1..]) is { } lines) { foreach (var answer in lines) await Tell(c, answer, stop); return true; }
+            if (MayPlay(c, mode) && mode.Answers?.Invoke(words[1..]) is { } lines) { foreach (var answer in lines) await Tell(c, answer, stop); return true; }
             if ((!now || EntrantOf(c) is null) && SignUp(c, mode, alone: false, words[1..]) is { } why) { await Tell(c, why, stop); return true; }
             if (!now || mode.OnItsOwn) return true;
         }
@@ -438,13 +441,13 @@ sealed partial class Game
             lock (_entrantGate) _hurry.Add(mine.Mode.Word);
             return true;
         }
-        var open = Modes.Open.ToArray();
+        var open = Modes.All.Where(m => MayPlay(c, m)).ToArray();
         await Tell(c, open.Length == 0 ? "There are no small games on this server" : "!play WORD signs you up, or the whole group if you lead one. !play now does not wait for more, !play off takes you off the list", stop);
         foreach (var m in open)
         {
             int waiting;
             lock (_entrantGate) waiting = _entrants.Where(e => e.Mode == m).Sum(e => e.Players.Length);
-            await Tell(c, $"{m.Word}: {m.Title}, {(m.Least == m.Most ? $"{m.Most}" : $"{m.Least} to {m.Most}")} players{(waiting > 0 ? $", {waiting} waiting" : "")}{(m.More == "" ? "" : ". " + m.More)}", stop);
+            await Tell(c, $"{m.Word}: {m.Title}, {(m.Least == m.Most ? $"{m.Most}" : $"{m.Least} to {m.Most}")} players{(waiting > 0 ? $", {waiting} waiting" : "")}{(Modes.IsOpen(m) ? "" : ", closed to everybody else")}{(m.More == "" ? "" : ". " + m.More)}", stop);
         }
         return true;
     }

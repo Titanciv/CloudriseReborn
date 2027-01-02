@@ -107,6 +107,7 @@ sealed partial class Game
         var candidates = Nearby(here);
         if (previous is { } was && was != here) candidates = candidates.Union(Nearby(was));
         List<long>? met = null;
+        byte[]? own = null; // the same for everybody who sees this player now: two hundred in one place are forty thousand entries
         foreach (long id in candidates)
         {
             if (id == pid) continue;
@@ -126,7 +127,7 @@ sealed partial class Game
             }
             else if (squared <= ShowAt * ShowAt)
             {
-                Present(o, pid, c);
+                Present(o, pid, c, own ??= EntryOf(pid, c));
                 Present(c, id, o);
                 (met ??= []).Add(id);
             }
@@ -134,10 +135,11 @@ sealed partial class Game
         return met;
     }
 
-    static void Present(Connection to, long id, Connection player)
+    static byte[] EntryOf(long id, Connection player) => World.Enter(id, player.Selected!, player.Shown, player.Outfit, team: player.Team, guild: player.Guild.Badge, titles: player.Titles);
+    static void Present(Connection to, long id, Connection player, byte[]? entry = null)
     {
         to.Show(id);
-        to.Post(World.SyncEnter, World.Enter(id, player.Selected!, player.Shown, player.Outfit, team: player.Team, guild: player.Guild.Badge, titles: player.Titles));
+        to.Post(World.SyncEnter, entry ?? EntryOf(id, player));
         to.Post(World.SyncEnterFinish, World.EnterFinish(id));
         if (player.Motion.Aim != 0) to.Post(World.SyncUpdate, World.Aim(id, player.Motion.Aim));
     }
@@ -146,10 +148,7 @@ sealed partial class Game
     void ShareEffects(long pid, List<long>? met)
     {
         if (met is null) return;
-        foreach (long id in met)
-        {
-            _fight.Show(pid, id);
-            _fight.Show(id, pid);
-        }
+        foreach (long id in met) _fight.Show(pid, id);
+        _fight.Show(met, pid);
     }
 }

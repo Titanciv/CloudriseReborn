@@ -3,7 +3,7 @@ id: SYS-LOGIN
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: a9bd1e6781174f605d1b8edf1836f537f1efbd932759d05a0213fb123c3cfd05
+source_digest: fd5b39d828d0438fc2ec99293693c4dea4290b536d1e73b402bd0e3796ac8140
 review_interval_days: 30
 sources: [server/Connection.cs, server/Accounts.cs, server/Moderation.cs, server/Game.Moderation.cs, server/LoginServer.cs, server/Limits.cs, server/Game.Characters.cs, server/Game.Commands.cs, server/Game.Rules.cs, server/ServerStatus.cs]
 tests: [N01, N02, N03, N04, N05, N06, W06, T62, T63]
@@ -45,6 +45,18 @@ On 2027-01-01 and 2027-01-02 all eight runs completed 30 minutes after entry wit
 | 300 | Spread | 527700 | 1.862 | 1428 | 60 | 0.78 | 7.73 | 30.27 | 1042.74 | 4410 | 1500 | 105719 |
 | 300 | Dense | 522600 | 6.936 | 1474 | 61 | 2.18 | 9.13 | 16.97 | 1092.97 | 4350 | 1500 | 104507 |
 
-Each sample covers one bot's work through the time sync reply, including draining earlier messages. A slow bot delays the next round for everyone. In the first minute at 200 dense the p99 was 16670.26 ms. The cause of the stall remains unknown. CPU and sampled working set include both server and bots. Pending entries exclude writes in progress. Sampling after each round can miss peaks.
+Each sample covers one bot's work through the time sync reply, including draining earlier messages. A slow bot delays the next round for everyone. In the first minute at 200 dense the p99 was 16670.26 ms. CPU and sampled working set include both server and bots. Pending entries exclude writes in progress. Sampling after each round can miss peaks.
+
+On 2027-01-02 the same bots ran for three minutes each on a machine with two cores, export 157, with the changes of this fork (what waits for a player leaves together, and what is the same for everybody is made once):
+
+| Bots | Layout | Mean cores | Peak MiB | kB a second for each | p95 ms | p99 ms | Max ms |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 50 | Dense | 0.11 | 912 | 4.3 | 13.36 | 26.80 | 963.59 |
+| 200 | Spread | 0.32 | 1221 | 5.4 | 80.88 | 158.19 | 7190.70 |
+| 200 | Dense | 0.62 | 1314 | 15.6 | 27.40 | 57.58 | 6635.00 |
+
+The long waits in the first minute of the earlier runs belong to the test players. Each of them unpacked every message up to twenty times only to see what kind it is. They look at the first value now (`Pickle.First`), and the first round of 200 in one place takes 3 to 7 seconds on two cores where it took 17 to 20, the longest waits of the table are from there. The machine was building something else during the spread run. What is left is everybody meeting everybody: 39,800 entries with looks and equipment and as many lists of effects. The server makes each of them once for all who get to see somebody, which is half the work. People who arrive one by one do not notice it.
+
+The bots take a step a second and strike now and then. Twenty who run and fight without a pause in a raid need about 35 kB a second each ([Bosses](Bosses.md#strength-by-difficulty)). `--selftest load-200-dense-3` is such a run, the last number are the minutes, thirty without it.
 
 The default for maxPlayers is 300 connections, the highest count sustained in both layouts. Explicit settings still apply. The dense test used nearly seven cores with the bots. Smaller hosts should test before filling every place. These results do not establish capacity over the internet, under simultaneous remote logins or with real clients.

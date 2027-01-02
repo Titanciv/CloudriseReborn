@@ -7,23 +7,26 @@ static partial class SelfTest
 {
     static async Task<bool> LoadRun(string part)
     {
-        if (part.Split('-') is not ["load", var size, var layout] || layout is not ("spread" or "dense")
-            || !int.TryParse(size, out int count) || count is not (50 or 100 or 200 or 300)) return false;
+        // load-200-dense, or load-200-dense-3 for three minutes instead of thirty
+        if (part.Split('-') is not ["load", var size, var layout, .. var rest] || layout is not ("spread" or "dense")
+            || !int.TryParse(size, out int count) || count is not (20 or 50 or 100 or 200 or 300)) return false;
+        int minutes = rest is [var wanted] && int.TryParse(wanted, out int m) && m is >= 1 and <= 30 ? m : 30;
         Config.Now = Config.Now with { SkillsByLevel = false };
         using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(35));
         var dir = Directory.CreateTempSubdirectory("cloudrise-load-");
         Console.WriteLine($"Isolated load database: {dir.FullName}");
-        await Crowd(dir.FullName, limit.Token, count, layout == "spread");
+        await Crowd(dir.FullName, limit.Token, count, layout == "spread", minutes);
         return Program.Faults == 0;
     }
 
-    static async Task MeasureLoad(Game game, (Peer Peer, long Id)[] bots, bool spread, CancellationToken stop)
+    static async Task MeasureLoad(Game game, (Peer Peer, long Id)[] bots, bool spread, CancellationToken stop, int minutes = 30)
     {
         int skill = Combat.Learned(1, false).Hash.Select(s => Convert.ToInt32(s.Key)).Where(s =>
             Combat.CooldownOf(s) == 0 && Combat.ChargeOf(s) is null && Combat.CostsOf(s).Length == 0 &&
             Combat.HitsOf(s) is { Range: > 200, Hits: { Length: > 0 } hits } && hits.All(h => h.Time < 600 && h.Unless == 0)).Min();
         using var process = Process.GetCurrentProcess();
         var cpu = process.TotalProcessorTime;
+        long sent = Connection.Sent;
         var clock = Stopwatch.StartNew();
         var times = new List<double>();
         int lost = 0, swaps = 0, duels = 0, hitsSeen = 0, peakQueue = 0;
@@ -87,7 +90,7 @@ static partial class SelfTest
         }
         var last = TimeSpan.Zero;
         int next = 60;
-        for (int tick = 0; clock.Elapsed.TotalMinutes < 30; tick++)
+        for (int tick = 0; clock.Elapsed.TotalMinutes < minutes; tick++)
         {
             await Task.WhenAll(Enumerable.Range(0, bots.Length).Select(i => Step(i, tick))).WaitAsync(TimeSpan.FromSeconds(30), stop);
             times.AddRange(latency.Where((_, i) => active[i]));
@@ -97,12 +100,12 @@ static partial class SelfTest
             var delay = TimeSpan.FromSeconds(1) - (clock.Elapsed - last);
             if (delay > TimeSpan.Zero) await Task.Delay(delay, stop);
             last = clock.Elapsed;
-            if (last.TotalSeconds < next && last.TotalMinutes < 30) continue;
+            if (last.TotalSeconds < next && last.TotalMinutes < minutes) continue;
             next += 60;
             var sorted = times.Order().ToArray();
             double P(double p) => sorted[(int)Math.Ceiling(sorted.Length * p) - 1];
             double cores = (process.TotalProcessorTime - cpu).TotalSeconds / last.TotalSeconds;
-            Console.WriteLine(FormattableString.Invariant($"LOAD seconds={last.TotalSeconds:F1} samples={times.Count} cores={cores:F3} peakMiB={peakBytes / 1048576} queuePeak={peakQueue} lost={lost} trades={swaps} duels={duels} hits={hitsSeen} p50ms={P(.5):F2} p95ms={P(.95):F2} p99ms={P(.99):F2} maxMs={P(1):F2} faults={Program.Faults}"));
+            Console.WriteLine(FormattableString.Invariant($"LOAD seconds={last.TotalSeconds:F1} samples={times.Count} cores={cores:F3} peakMiB={peakBytes / 1048576} queuePeak={peakQueue} lost={lost} trades={swaps} duels={duels} hits={hitsSeen} kBps={(Connection.Sent - sent) / 1000.0 / last.TotalSeconds / bots.Length:F1} p50ms={P(.5):F2} p95ms={P(.95):F2} p99ms={P(.99):F2} maxMs={P(1):F2} faults={Program.Faults}"));
         }
         Expect(lost == 0 && swaps > 0 && duels > 0 && hitsSeen > 0, "Load: movement, trade and duels without disconnects");
     }

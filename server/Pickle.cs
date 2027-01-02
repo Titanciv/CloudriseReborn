@@ -113,6 +113,18 @@ static class Pickle
         return values;
     }
 
+    /// <summary>Only the first value, which says what kind of message it is, for whoever looks through many of them. Null for an empty one.</summary>
+    public static object? First(byte[] data)
+    {
+        if (data.Length == 0) return null;
+        if (data[0] == 0xFF && data.Length < 4) throw new InvalidDataException("pickle: message too short");
+        if (data[0] == 0xFF) data = Lz4Block(data.AsSpan(4), (data[1] << 16) | (data[2] << 8) | data[3]);
+        var r = new Reader(data);
+        int count = r.Byte();
+        if ((count & 0x80) != 0) { count &= 0x7F; r.Take(3); }
+        return count == 0 ? null : r.Value(0);
+    }
+
     sealed class Reader(byte[] d)
     {
         int _p;

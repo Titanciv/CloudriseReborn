@@ -22,6 +22,18 @@ networks, a rented server, and many players over a long time. Start small, with 
 - You can read everything on your server, including chat between players. Tell your players.
 - Do not put a proxy or tunnel service in front of it. All players would seem to come from one address, and the limits would not work.
 
+## What the computer needs
+
+Measured with up to 300 simulated players, see [load tests](03-Systems/Login.md#load-tests). Real players do more than they do, so the line to the outside has room to spare here. Real crowds have not been tried yet.
+
+| Players at once | Processor | Memory for the server | Upload |
+|---|---|---|---|
+| up to 10, a group of friends | any PC of the last ten years | 2 GB | 5 Mbit/s |
+| up to 50 | 2 cores | 2 GB | 20 Mbit/s |
+| up to 200 | 4 cores | 4 GB | 100 Mbit/s |
+
+At home the upload is usually what runs out first. Every player sends and gets more the more others he can see, so two hundred in one place are the hardest case.
+
 ## Ports
 
 | Port | Use |

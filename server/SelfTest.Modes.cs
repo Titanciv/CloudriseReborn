@@ -215,6 +215,14 @@ static partial class SelfTest
         await a.Say(115, 0, "!summon Räuber");
         await Until(() => cb() is { InWorld: true, Place.Map: 3 }, "Cloudrise");
 
+        // What the host has closed only an administrator can try
+        Modes.ForTest = Modes.ForTest with { Closed = ["brawl"] };
+        await b.Say(115, 0, "!play brawl");
+        await Until(() => b.Hears("Brawl is closed on this server"), "that it is closed");
+        await a.Say(115, 0, "!play");
+        await Until(() => a.Hears("brawl: Brawl, 2 to 4 players, closed to everybody else"), "that it is closed to others");
+        Modes.ForTest = Modes.ForTest with { Closed = [] };
+
         // Signing up and off, with the words and from the window of the client
         await b.Say(115, 0, "!play");
         await Until(() => b.Hears("brawl: Brawl, 2 to 4 players"), "the list of games");

@@ -3,7 +3,7 @@ id: SYS-MODES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 0b7b1443a4e0192c3a481363abc59715ea3f37a0a0399f9a8d91978687872776
+source_digest: 5f856f975cedab01f466a734731e76b3b06621015d73888eeffc799759f771b9
 review_interval_days: 30
 sources: [server/Modes.cs, server/Game.Modes.cs, server/Fight.Modes.cs, server/Content.Modes.cs, server/Play.SkyRace.cs, server/Play.CloudRun.cs, server/Play.Horde.cs, server/Play.BossRush.cs, server/Rush.cs]
 tests: [T47, T48, W82, W83, W84]
@@ -46,7 +46,7 @@ Twenty minutes, one boss of the small dungeons after the other, all on extreme, 
 
 ## Settings
 
-Under `modes` in `server.json`, all of them optional. The [window of the game master](GameMaster.md) has a switch for `ownGames` until the server stops.
+Under `modes` in `server.json`, all of them optional. The [window of the game master](GameMaster.md) has a switch for `ownGames` until the server stops. An administrator can always play them, also with his group, to try them out.
 
 | Name | Meaning | If missing |
 |---|---|---|

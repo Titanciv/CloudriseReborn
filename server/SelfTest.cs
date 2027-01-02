@@ -179,7 +179,7 @@ static partial class SelfTest
         finally { stop.Cancel(); if (Directory.Exists(dir)) try { Directory.Delete(dir, true); } catch (IOException) { } } // the players' file may still be open
     }
 
-    static long Id(byte[] p) => (long)Pickle.Unpack(p)[0]!;
+    static long Id(byte[] p) => (long)Pickle.First(p)!; // the peers ask this many times for every message
     /// <summary>Waits for something that has to come. A busy computer may take long for it, so the limit is generous: it only costs time when a check fails.</summary>
     static async Task<bool> Comes(Func<bool> there, int ms = 20_000) { for (int i = 0; i < ms / 20 && !there(); i++) await Task.Delay(20); return there(); }
 

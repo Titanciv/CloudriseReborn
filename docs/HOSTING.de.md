@@ -22,6 +22,18 @@ verschiedenen Netzen, ein gemieteter Server und viele Spieler über lange Zeit. 
 - Du kannst auf deinem Server alles lesen, auch den Chat zwischen Spielern. Sag das deinen Mitspielern.
 - Keinen Proxy oder Tunneldienst davorschalten. Sonst scheinen alle von einer Adresse zu kommen, und die Grenzen greifen nicht richtig.
 
+## Was der Rechner braucht
+
+Gemessen mit bis zu 300 simulierten Spielern, siehe [Lasttests](03-Systems/Login.md#load-tests) (englisch). Echte Spieler tun mehr als sie, deshalb ist bei der Leitung Luft eingerechnet. Mit vielen echten Spielern hat es noch niemand ausprobiert.
+
+| Spieler gleichzeitig | Prozessor | Arbeitsspeicher für den Server | Upload |
+|---|---|---|---|
+| bis 10, eine Gruppe von Freunden | jeder PC der letzten zehn Jahre | 2 GB | 5 Mbit/s |
+| bis 50 | 2 Kerne | 2 GB | 20 Mbit/s |
+| bis 200 | 4 Kerne | 4 GB | 100 Mbit/s |
+
+Zu Hause wird meistens zuerst der Upload knapp. Je mehr andere ein Spieler sieht, desto mehr Daten bekommt er. Zweihundert auf einem Platz sind deshalb der schwerste Fall.
+
 ## Ports
 
 | Port | Zweck |

@@ -751,8 +751,11 @@ sealed partial class Fight(Action<int, long, int, byte[]> frameToViewers, Action
     }
 
     /// <summary>Restore current effects and health when another player becomes visible.</summary>
-    public void Show(long viewer, long owner)
+    public void Show(long viewer, long owner) => Show([viewer], owner);
+    /// <summary>The same for all of them. Either they are others, or it is the player himself alone.</summary>
+    public void Show(IReadOnlyCollection<long> viewers, long owner)
     {
+        bool himself = viewers.Contains(owner);
         lock (_lock)
         {
             var frames = new List<(int, byte[])>();
@@ -779,10 +782,12 @@ sealed partial class Fight(Action<int, long, int, byte[]> frameToViewers, Action
             if (_fallen.ContainsKey(owner)) frames.Add((World.SyncUpdate, World.Health(owner, IsAlly(owner) ? 0.001 : 0, false)));
             else if (_players.TryGetValue(owner, out var p)) frames.Add((World.SyncUpdate, World.Health(owner, p.Part, true)));
             if (_enemies.TryGetValue(owner, out var enemy) && ThreatsOf(enemy) is { } threats) frames.Add((World.ScriptFrame, threats));
-            _stage?.Introduce(owner, viewer == owner, frames);
-            ShowHaste(owner, viewer == owner, frames);
-            _stage?.AllRows(owner, viewer == owner, frames);
-            if (frames.Count > 0) showState(viewer, owner, [.. frames]);
+            _stage?.Introduce(owner, himself, frames);
+            ShowHaste(owner, himself, frames);
+            _stage?.AllRows(owner, himself, frames);
+            if (frames.Count == 0) return;
+            (int, byte[])[] all = [.. frames];
+            foreach (long viewer in viewers) showState(viewer, owner, all);
         }
     }
 

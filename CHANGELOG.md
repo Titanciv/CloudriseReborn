@@ -4,6 +4,11 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- Improved: **Crowds are less work for the server** When very many players meet in one place, everybody appears to everybody sooner.
+  - Entry and effects of a player are made once for all who get to see him, half the work.
+  - The long waits in the first minute of the load test came from the test players, who unpacked every message up to twenty times to see its kind. The whole self-test is faster without that.
+  - The load test also runs for a few minutes (`load-200-dense-3`) and says how much data each player needs. What a computer needs for how many players stands in [hosting](docs/HOSTING.md#what-the-computer-needs).
+
 - Improved: **Boss fights last as long as they were meant to** Long fights are long again and short ones short, no matter how large your group is.
   - Optional like all tables of the original server. Seconds, share of the possible damage, damage dealers by group size and harder blows for large groups from `npc_numeric` and its templates, for 422 bosses and difficulties. Only relations count, the recording of Wu Yeyu says what they are worth in 2.1. [How long a fight was meant to last](docs/03-Systems/Bosses.md#how-long-a-fight-was-meant-to-last), T04.
   - `bosses.planned` false is the rule from before. New long measure `staerke` for the damage of the classes.

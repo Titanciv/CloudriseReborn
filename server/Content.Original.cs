@@ -126,7 +126,7 @@ static partial class Content
                 Numbers = copies?.Invoke(map) == true ? NumbersOf(actors, npc) : [], Pieces = copies?.Invoke(map) == true || later?.Invoke(map) == true ? PiecesOf(actors, npc, looks, later?.Invoke(map) == true) : [] };
         }
         Program.Log($"The original server: {all.Values.Sum(p => p.Crew.Length)} enemies on {all.Count} maps, {all.Values.Sum(p => p.Ways.Count)} ways, {all.Values.Sum(p => p.Fights.Count)} places of fights, {habits.Count} ways of fighting. {strange} are unknown to this version");
-        var (measures, crowds) = MeasureContent(tables, tid => npc(tid) is { } who && Str(who, "prop_npc_intensity") == "BOSS");
+        var (measures, crowds) = Optional("How long each boss fight was planned", ([], []), () => MeasureContent(tables, tid => npc(tid) is { } who && Str(who, "prop_npc_intensity") == "BOSS"));
         return new(all, looks, habits) { Sizes = tables.SizesOf(tid => npc(tid) is not null), Measures = measures, Crowds = crowds };
     }
 
