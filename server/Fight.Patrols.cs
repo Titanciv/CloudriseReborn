@@ -27,11 +27,16 @@ sealed partial class Fight
         /// <summary>Each goes as far beside the way as he stood at its beginning. Where there is no room for that he goes on the way itself.</summary>
         public (double X, double Y, double Z) SpotOf(Enemy e)
         {
-            if (_spots.TryGetValue((e.Npc.Uid, To), out var known)) return known;
+            if (_spots.TryGetValue((e.Npc.Uid, _back ? ~To : To), out var known)) return known;
             var p = round.Points[To];
             var (aside, along) = e.Npc.Walks is { } own ? (own.X, own.Y) : (0, 0);
+            if (e.Npc.Walks is { Turns: true } && round.Points[Math.Clamp(To + (_back || round.Circle && To == 0 ? 1 : -1), 0, round.Points.Length - 1)] is var last && (last[0] != p[0] || last[1] != p[1]))
+            {
+                var (sin, cos) = Math.SinCos(round.Circle && To == 0 ? Math.Atan2(p[1] - round.Points[^1][1], p[0] - round.Points[^1][0]) : Math.Atan2(p[1] - last[1], p[0] - last[0]));
+                (aside, along) = (aside * cos - along * sin, aside * sin + along * cos);
+            }
             if (Walkways.On(e.Map) is { } ways && !(ways.Has(p[0] + aside, p[1] + along, p[2]) && ways.IsStraight(p[0], p[1], p[2], p[0] + aside, p[1] + along))) (aside, along) = (0, 0);
-            return _spots[(e.Npc.Uid, To)] = (p[0] + aside, p[1] + along, p[2]);
+            return _spots[(e.Npc.Uid, _back ? ~To : To)] = (p[0] + aside, p[1] + along, p[2]);
         }
 
         public void TurnTo()
@@ -49,7 +54,8 @@ sealed partial class Fight
     void Enlist(Enemy e)
     {
         if (e.Npc.Walks is not { } own) return;
-        if (!_squads.TryGetValue(own.Band, out var band)) _squads[own.Band] = band = new(own.Round);
+        // They begin with the point closest to them, usually the first
+        if (!_squads.TryGetValue(own.Band, out var band)) _squads[own.Band] = band = new(own.Round) { To = own.Round.Points.Index().MinBy(p => Way(e.Npc, p.Item[0], p.Item[1])).Index };
         band.All.Add(e);
     }
 

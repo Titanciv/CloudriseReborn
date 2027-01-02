@@ -2,6 +2,34 @@
 
 Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
+## 2027-01-02
+
+- New: **Enemies stand where they stood in the original** Dungeons and maps are full of the enemies of that time again, with their patrols and their way of fighting.
+  - Optional: for a server that has the tables of the original server as a second source. They come from an installed Chinese live client, or as `data/original.zip` or finished content from somebody who has one. Nothing of them is part of this project, and without them everything stays as it was. [Tables of the original server](docs/03-Systems/Original-Tables.md).
+  - 6691 enemies on 164 maps, 206 ways with their formations, 118 areas of boss fights, 4793 ways of fighting: a usual attack, skills with their first time, pause, distance and conditions, how far somebody looks and follows. Files in `bosses/` come first. Export 155. D98, D99, W77.
+  - On an open map with more than 120 of them a player has those within 100 m, so the client never loads hundreds at once.
+
+- New: **A dungeon counts like the original** Strong enemies fill the bar faster than weak ones, and the bosses count as well.
+  - Points, needed points and weights of `pubquest_target`, the chests stand at its places. Only with the same tables, D98.
+
+- Improved: **Everybody has the size of the original** Enemies and people are as large or small as they were.
+  - 4517 sizes of the same tables. A size in `data/sizes.json` still comes first.
+
+- Fixed: **One kind of lantern in Cloudrise** The decorations of each festival hang in the towns at its time of the year only.
+  - The client shows those of all festivals at once until message 714 says otherwise. `Decorations` follows the calendar of the original. Found by the owner. W78.
+
+- Fixed: **Shunwang's head can be picked up** It no longer counts as an enemy, so you can carry it away.
+  - The client takes whoever is on a threat list for hostile and offers nothing to do with him. B54.
+
+- Fixed: **Fast shots hit what they fly through** Arrows and bolts of players and enemies no longer pass through somebody without a trace.
+  - A bullet (dummy) was looked at every 0.2 seconds where it was just then, and flew up to 3.6 metres in between. Now its way since the last look counts, in steps of its size. 746 of 751 kinds of enemies strike in the new long check `gegner`, the other five did no harm to a player in the original either.
+
+- Fixed: **A meal is not wasted by a logout** The effect of food waits for you while you are away.
+  - Its buff counted as one that ends with the logout, the client's table says that the time stands still (`offline` 0). Check in `spiel`.
+
+- Improved: **One interruption is enough for somebody alone** A boss never asks for more interruptions than there are players to fight him.
+  - `counter_level` of a skill, at least two in the original. K95.
+
 ## 2027-01-01
 
 - Fixed: **Jumping inside a dungeon ends again** When you are set down somewhere else in a dungeon, the picture of the loading goes away.

@@ -40,6 +40,7 @@ sealed partial class Fight
     internal void Provoke(Enemy e, long pid) { lock (_lock) if (!e.Dead) { e.Attackers.Add(pid); Fighting(pid, Environment.TickCount64); } }
 
     /// <summary>Wears the golden shell of an enemy down.</summary>
+    internal static bool NoticesForTest(Enemy e, Origin.Habit habit, double x, double y) => Notices(e, habit, x, y, Math.Sqrt(x * x + y * y), 1);
     internal void DentForTest(Enemy e, double by) { lock (_lock) Dent(e, by); }
     internal void LoseForTest(Enemy e, long pid, double damage) { lock (_lock) Lose(e, pid, damage, false, 0, 0, false, []); }
     internal void BreakForTest(Enemy e, long by = 0) { lock (_lock) Break(e, by); }
@@ -72,6 +73,7 @@ sealed partial class Fight
     internal void GiveForTest(long who, int buff, long from, int stacks) { lock (_lock) Buffs.Give(who, buff, stacks, 0, from); }
 
     /// <summary>Posts to practise on cannot be thrown. This supplies just the target the opening effect would have noted.</summary>
+    internal Enemy? ByUidForTest(long uid) { lock (_lock) return _enemies.GetValueOrDefault(uid); }
     internal bool HasBuffForTest(long uid, int tid) { lock (_lock) return Buffs.Has(uid, tid); }
     internal int StacksForTest(long uid, int tid) { lock (_lock) return Buffs.Find(uid, tid)?.Stack ?? 0; }
     internal bool HasThingForTest(long uid, int tid) { lock (_lock) return _stage!.Of(uid)!.Things.Any(d => d.Tid == tid && !d.Over); }

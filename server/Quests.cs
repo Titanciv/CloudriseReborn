@@ -46,6 +46,8 @@ static partial class Quests
         public int Kind { get; init; }
         /// <summary>The patrol it belongs to, see Fight.Patrols.cs.</summary>
         public Dungeons.Patrol? Walks { get; init; }
+        /// <summary>How far it strolls around its place where the original says so, 0 for one that stands still. Null: like all others of its kind.</summary>
+        public int? Roams { get; init; }
         /// <summary>An enemy that stands among people. It leaves players alone until they attack it.</summary>
         public bool Meek { get; init; }
         /// <summary>
@@ -68,8 +70,13 @@ static partial class Quests
         public string Text(string key) => Template.TryGetValue(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
         /// <summary>Its name without the notation of the client.</summary>
         public string Called => Text("prop_base_name") is var n && n.StartsWith("L(\"", StringComparison.Ordinal) && n.EndsWith("\")", StringComparison.Ordinal) ? n[3..^2] : n;
-        /// <summary>How much larger than its model it is: what somebody has set, see <see cref="Sizes"/>, or one number between the two of the export. The same for everybody who sees it.</summary>
-        public double Scale => Sizes.Of(Tid) ?? OfTables;
+        /// <summary>
+        /// How much larger than its model it is, the same for everybody who sees it: what somebody has set by hand, what the original says about this one or about its kind, what players remember, or what the export says.
+        /// The original took any number between two.
+        /// </summary>
+        public double Scale => Sizes.Own(Tid) ?? Between(Stretch ?? Origin.SizeOf(Tid)) ?? Sizes.Of(Tid) ?? OfTables;
+        public double[]? Stretch { get; init; }
+        double? Between(double[]? size) => size is [> 0 and var low, > 0 and var high] ? Math.Round(low + (high - low) * (Uid * 0.6180339887 % 1), 3) : null;
         double OfTables => Template.TryGetValue("scale", out var v) && v.ValueKind == JsonValueKind.Array && v.GetArrayLength() == 2 && v[0].GetDouble() is var low && v[1].GetDouble() is var high
             ? Math.Round(low + (high - low) * (Uid * 0.6180339887 % 1), 3) : 1;
         /// <summary>Half the width (0) and the height (1) of its body, from the box the client has for it and how large it is drawn. Null if there is none.</summary>
@@ -109,18 +116,21 @@ static partial class Quests
         All = c.Quests;
         Dictionary<int, Npc[]> Stand(Dictionary<int, Dictionary<int, NpcEntry>> maps, long uid) =>
             maps.ToDictionary(m => m.Key, m => m.Value.Select(n => new Npc(n.Key, uid + n.Key, n.Value.Place[0], n.Value.Place[1], n.Value.Place[2], n.Value.Place[3], n.Value.Template, n.Value.Level, n.Value.From) { Size = Config.Now.Enemies.HealthOf(n.Value.Rank), Rank = n.Value.Rank, Kind = n.Value.Kind }).ToArray());
-        Npcs = Stand(c.Npcs, 100_000);
+        Npcs = Stand(c.Npcs, 100_000).ToDictionary(m => m.Key, m => m.Value.Select(n => Origin.Moved(m.Key, n)).ToArray());
         // Gathering nodes, crafting tables and trainers. An NPC a map has already is not put there a second time.
         long craft = Crafting.FirstUid;
         foreach (var (map, stands) in Crafting.Stands)
         {
             var here = Npcs.GetValueOrDefault(map, []);
-            Npcs[map] = [.. here, .. stands.Where(s => here.All(n => n.Tid != s.Tid)).Select(s => new Npc(s.Tid, ++craft, s.Place[0], s.Place[1], s.Place[2], s.Place[3], s.Template, From: "guess") { Loose = Crafting.IsNode(map, s.Tid) })];
+            Npcs[map] = [.. here, .. stands.Where(s => here.All(n => n.Tid != s.Tid)).Select(s => new Npc(s.Tid, ++craft, s.Place[0], s.Place[1], s.Place[2], s.Place[3], s.Template, From: "guess") { Loose = Crafting.IsNode(map, s.Tid) }).Select(n => n.Loose ? n : Origin.Moved(map, n))];
         }
         Givers = All.Where(q => q.Value.AcceptNpc != 0).ToLookup(q => (q.Value.Map, q.Value.AcceptNpc), q => q.Key);
         Speakers = [.. All.Values.SelectMany(q => q.Goals.Where(Spoken).SelectMany(g => g.Tids.Select(t => (g.Map, t))).Append((q.Map, q.AcceptNpc)).Append((q.SubmitMap, q.SubmitNpc)))];
         var people = Speakers.Select(s => s.Tid).ToHashSet();
         Things = [.. All.Values.SelectMany(q => q.Goals).Where(g => g.Kind == "TargetGear").SelectMany(g => g.Tids).Where(t => !people.Contains(t))];
+        // Of the same person under two numbers only one is shown, see Quests.Doubles.cs
+        bool InTurns(Npc a, Npc b) => a.Text("prop_base_name") is { Length: > 0 } name && name == b.Text("prop_base_name") && !Things.Contains(a.Tid) && !Things.Contains(b.Tid) && a.Uid < Crafting.FirstUid && b.Uid < Crafting.FirstUid;
+        if (Origin.IsThere) foreach (int map in Npcs.Keys.ToArray()) Npcs[map] = Origin.SideBySide(Npcs[map], InTurns);
         var uses = All.SelectMany(q => q.Value.Goals.SelectMany(g => g.Tids.Select(t => (g.Map, t))).Append((q.Value.Map, q.Value.AcceptNpc)).Append((q.Value.SubmitMap, q.Value.SubmitNpc)).Select(who => (Who: who, Quest: q.Key))).ToLookup(x => x.Who, x => x.Quest);
         var doubles = Npcs.Where(m => m.Key != HomeRules.Map).ToDictionary(m => m.Key, m => DoublesAmong(m.Key, m.Value, uses));
         foreach (var (map, here) in Npcs.ToArray())
@@ -130,7 +140,7 @@ static partial class Quests
             var name = several.SelectMany(d => d).ToDictionary(n => n.Uid, n => n.Text("prop_base_name"));
             Npcs[map] = Crowd.Spread(here, Travel.Maps.TryGetValue(map, out var m) && Travel.Stations.TryGetValue(m.Station, out var s) && s.Place.Map == map ? s.Place : null,
                 n => Shops.Sells(map, n.Tid) ? 0 : n.Uid >= Crafting.FirstUid ? 1 : n.Text("prop_base_name") != "" ? 2 : 3, (x, y, z, far) => Floor.Around(map, x, y, z, far),
-                n => n.From is "guide" or "hand" ? 0 : HasService(map, n.Tid) ? 1 : second.Contains(n.Uid) ? int.MaxValue : 1_000_000 - uses[(map, n.Tid)].Count(), n => name.GetValueOrDefault(n.Uid));
+                n => n.From is "guide" or "hand" or Origin.Here ? 0 : HasService(map, n.Tid) ? 1 : second.Contains(n.Uid) ? int.MaxValue : 1_000_000 - uses[(map, n.Tid)].Count(), n => name.GetValueOrDefault(n.Uid));
         }
         // A quest can ask for the entrance of a dungeon too. It stands there once, as the one that opens, otherwise the click goes to the other.
         foreach (var here in Dungeons.Portals.GroupBy(p => p.Map))
@@ -143,10 +153,10 @@ static partial class Quests
         // Where they stand now. Those of the homes have taken the place of some.
         Doubles = doubles.ToDictionary(m => m.Key, m => m.Value.Select(d => d.Select(n => On(m.Key).FirstOrDefault(o => o.Uid == n.Uid)).OfType<Npc>().ToArray()).Where(d => d.Length > 1).ToArray());
         Lasting = [.. Doubles.SelectMany(m => m.Value.SelectMany(d => d).Where(n => HasService(m.Key, n.Tid)).Select(n => (m.Key, n.Uid)))];
-        Enemies = Stand(c.Enemies, 0);
+        Enemies = Settled(Stand(c.Enemies, 0));
         long next = 2_000_000; // the same kind can stand on several maps, so each one gets a number of its own
         foreach (var here in Enemies.Values) for (int i = 0; i < here.Length; i++) here[i] = here[i] with { Uid = ++next };
-        foreach (var (map, here) in Enemies) for (int i = 0; i < here.Length; i++) here[i] = here[i] with { Meek = Crowd.IsNear(On(map), here[i]) };
+        foreach (var (map, here) in Enemies) for (int i = 0; i < here.Length; i++) here[i] = here[i] with { Meek = here[i].From != Origin.Here && Crowd.IsNear(On(map), here[i]) };
         var wanted = All.Values.SelectMany(q => q.Goals).Where(g => g.Hunt).SelectMany(g => g.Tids.Select(t => (Key: (g.Map, Tid: t), Goal: g))).ToLookup(w => w.Key, w => w.Goal);
         foreach (var (map, here) in Enemies.Where(m => !Dungeons.All.ContainsKey(m.Key)))
         {
@@ -160,6 +170,34 @@ static partial class Quests
                 }
         }
         Rivals = Enemies.Select(m => (m.Key, Here: m.Value.Where(n => n.Rival).ToArray())).Where(m => m.Here.Length > 0).ToDictionary(m => m.Key, m => m.Here);
+    }
+
+    /// <summary>
+    /// The enemies of the open world as the original had them: each kind in all of its places. Ours only knows one place for each kind a quest asks for. Those the original does not have there, because a script called
+    /// them, stay where they are. The tables say nothing that fits about levels, so the others have the one most of this map have.
+    /// </summary>
+    static Dictionary<int, Npc[]> Settled(Dictionary<int, Npc[]> ours)
+    {
+        foreach (var (map, plan) in Origin.Maps)
+        {
+            if (Dungeons.All.ContainsKey(map) || plan.Crew.Length == 0) continue;
+            var here = ours.GetValueOrDefault(map, []);
+            var known = here.DistinctBy(n => n.Tid).ToDictionary(n => n.Tid);
+            int usual = here.Length > 0 ? here.Select(n => n.Level).Order().ElementAt(here.Length / 2) : All.Values.Where(q => q.Map == map).Select(q => q.Level).Order().ToArray() is { Length: > 0 } levels ? levels[levels.Length / 2] : Levels.First;
+            long band = 1_000_000_000L + map * 1000L;
+            var walks = Origin.Patrols(plan, () => ++band, _ => 0);
+            var crew = plan.Crew.Where(f => Origin.LookOf(f.Tid) is not null && !Content.InMausoleum.ContainsKey((map, f.Tid))).Select(f => // the vision of the first map has its own places
+           
+            {
+                var look = Origin.LookOf(f.Tid)!;
+                int rank = look.TryGetValue("rank", out var r) ? r.GetInt32() : 0;
+                var like = known.GetValueOrDefault(f.Tid) ?? new Npc(f.Tid, 0, 0, 0, 0, 0, look, usual) { Size = Config.Now.Enemies.HealthOf(rank), Rank = rank, Kind = look.TryGetValue("kind", out var k) ? k.GetInt32() : 0 };
+                return like with { X = f.At[0], Y = f.At[1], Z = f.At[2], Face = f.At[3], From = Origin.Here, Roams = f.Wander, Walks = walks(f), Stretch = f.Size };
+            }).ToArray();
+            var there = crew.Select(n => n.Tid).ToHashSet();
+            ours[map] = [.. here.Where(n => !there.Contains(n.Tid)), .. crew];
+        }
+        return ours;
     }
 
     /// <summary>A place next to an NPC, on the current map if it stands there. For testing.</summary>

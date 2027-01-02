@@ -73,7 +73,7 @@ static partial class SelfTest
 
         // The enemy prepares something
         async Task<bool> Until(Func<bool> done, int ms = 1500) { for (int i = 0; i < ms / 10 && !done(); i++) await Task.Delay(10, stop); return done(); }
-        enemy.Attackers.Add(pid);
+        enemy.Attackers.UnionWith([pid, other]);
         fight.Let(pid, 900751);
         await Task.Delay(100, stop);
         lock (hits) hits.Clear();
@@ -83,6 +83,12 @@ static partial class SelfTest
         fight.Cast(pid, at, Using(900707, enemy.Npc.Uid));
         Expect(first && await Until(() => { lock (told) return told.SequenceEqual([$"{pid} {enemy.Npc.Uid}"]); }), "Unterbrechen: der zweite Schlag bricht ab, was zwei aushält");
         lock (hits) Expect(hits.Any(m => m is [694L, 900081L, 2L]) && hits.Any(m => Equals(m[0], (object)World.CombatResult) && Equals(m[16], 900751L)), "Unterbrechen: die Clients hören davon und sehen, was es war");
+        lock (told) told.Clear();
+        enemy.Attackers.Remove(other);
+        fight.Let(pid, 900751);
+        await Task.Delay(100, stop);
+        fight.Cast(pid, at, Using(900707, enemy.Npc.Uid));
+        Expect(await Until(() => { lock (told) return told.Count == 1; }), "Unterbrechen: wer allein kämpft, braucht nur einen Schlag");
         lock (told) told.Clear();
         fight.Let(pid, 900752);
         await Task.Delay(100, stop);

@@ -153,7 +153,7 @@ static class Combat
     /// From how far an enemy attacks on its own, 0 if it only fights back. Few of the client's rows say it (see <see cref="MindOf"/>). For the rest its faction does, they are
     /// named after that: 15 "in general hostile and active", 16 "hostile and passive". The client colours the name by this number (prop_ai_alert_range): red, or yellow with 0.
     /// </summary>
-    public static int SightOf(Quests.Npc n) => n.Dummy || n.Meek && !n.Boss ? 0 : Math.Min(5000, MindOf(n.Tid, n.Fights)?.Sight ?? (n.Boss || n.Int("prop_npc_org") is 0 or ActiveFaction ? UsualSight : 0));
+    public static int SightOf(Quests.Npc n) => n.Dummy || n.Meek && !n.Boss ? 0 : Origin.HabitOf(n.Tid, n.Fights) is { } habit ? habit.Idle ? 0 : Math.Min(5000, Math.Max(habit.Sight, habit.Sight > 0 ? habit.Around : 0)) : Math.Min(5000, MindOf(n.Tid, n.Fights)?.Sight ?? (n.Boss || n.Int("prop_npc_org") is 0 or ActiveFaction ? UsualSight : 0));
     const int UsualSight = 800, ActiveFaction = 15;
     internal static Dictionary<int, int>? OtherStances { get => OwnOtherStances.Now; set => OwnOtherStances.Now = value; }
     static readonly Setting<Dictionary<int, int>?> OwnOtherStances = new(null);

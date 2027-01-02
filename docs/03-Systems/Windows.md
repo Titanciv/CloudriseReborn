@@ -3,10 +3,10 @@ id: SYS-WINDOWS
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: be8833c339c54c5d025df46b407410e7b5afe40c7bcc0ebeee400946b2ab8260
+source_digest: a02a0e28cebda5aea76f89bda9aeea5bbfac7f56809baecd583a873fa913f796
 review_interval_days: 30
-sources: [server/Game.Windows.cs, server/Gestures.cs, server/Fight.Gestures.cs, server/GuildRules.cs, server/Cards.cs, server/Visible.cs, server/Daylight.cs, server/Game.Daylight.cs, server/Agenda.cs, server/Game.Agenda.cs, server/SignIn.cs, server/Game.SignIn.cs, server/Game.Gear.cs, server/Shouts.cs, server/Game.Shouts.cs, server/Fight.Shouts.cs, server/Content.Shouts.cs, server/SelfTest.Shouts.cs, server/Achievements.cs, server/Game.Achievements.cs, server/Content.Achievements.cs, server/SelfTest.Achievements.cs, server/SelfTest.Exploring.cs, server/Titles.cs, server/Game.Titles.cs, server/Content.Titles.cs]
-tests: [K07, K93, S10, T12, T27, T31, W23, W58, W59, W60, W61, W62, W65, W66, W67, W68]
+sources: [server/Game.Windows.cs, server/Gestures.cs, server/Fight.Gestures.cs, server/GuildRules.cs, server/Cards.cs, server/Visible.cs, server/Daylight.cs, server/Decorations.cs, server/Game.Daylight.cs, server/Agenda.cs, server/Game.Agenda.cs, server/SignIn.cs, server/Game.SignIn.cs, server/Game.Gear.cs, server/Shouts.cs, server/Game.Shouts.cs, server/Fight.Shouts.cs, server/Content.Shouts.cs, server/SelfTest.Shouts.cs, server/Achievements.cs, server/Game.Achievements.cs, server/Content.Achievements.cs, server/SelfTest.Achievements.cs, server/SelfTest.Exploring.cs, server/Titles.cs, server/Game.Titles.cs, server/Content.Titles.cs]
+tests: [K07, K93, S10, T12, T27, T31, W23, W58, W59, W60, W61, W62, W65, W66, W67, W68, W78]
 ---
 # Windows
 
@@ -27,6 +27,8 @@ The small eyes in the character window hide a piece, the wardrobe has one switch
 ## Day and night
 
 A map holds several sets of lights (table `areagroups`), message 402 says which one shines. A day of the client lasts twelve hours: six parts of 100 minutes with light and six of 20 minutes without, the tenth part begins at six in the morning (share/design_env, GetDayNightLoopPhaseInfo). Maps with a set for the night follow it, among them 4, 14, 15, 17, 26, 31, 33 and 100. Copies of dungeons keep the usual light. The part of the day (490, `Scene.AreaGroup.nDayNightPhase`) is told on every map, recordings of dungeons show it there too. Without it the client writes "Specific Time". `!light` switches between the sets of a map. Weather is left out: only two maps have chances for it in the table.
+
+**Decorations of festivals.** The maps of the client hold the decorations of every festival at once, each under a name (`hide="..."` in `elems.xml`), and it shows all of them until message 714 says which are away. So two kinds of lanterns hung on the same 95 poles of Cloudrise. `Decorations` shows each only in its time of the year, after the calendar of the original: the new year of the Chinese calendar from 10 days before to 16 after, kites from 7 to 28 April, insects from 18 July, the lanterns for couples from 28 July to 11 August, the anniversary from 6 to 20 October. What belonged to a single ceremony stays away. Not seen in the client yet (W78).
 
 ## Bosses of the week and goals of the season
 

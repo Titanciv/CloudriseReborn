@@ -45,6 +45,12 @@ sealed class Enemy(Quests.Npc npc, int map, int scene)
     public readonly HashSet<long> Attackers = []; // players who hit it in this life
     public long Life; // counts its deaths and interruptions, so that nothing it had begun lands any more
     public long Deaths; // only those: what is on its way to it still hits after an interruption
+    /// <summary>How the original says it fights, see Fight.Habits.cs: when each of those skills is ready, and the one that follows the last.</summary>
+    public Origin.Habit? Habit;
+    public bool HabitKnown;
+    public long[]? Ready;
+    public long ReadyLife;
+    public (int Place, long From, int Chance)? Chained;
     public readonly Dictionary<int, long> Rested = []; // when it may use a special attack again, by skill
     public readonly Dictionary<long, double> Threat = []; // by player, see Fight.Menace. It goes for the most
     public (long By, long Until) Provoked; // who has taunted it, and until when nobody else counts

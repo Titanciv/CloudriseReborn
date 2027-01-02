@@ -15,17 +15,17 @@ Every session reads this page, so it stays short and says only what is true now.
 | Together | Groups and raids with a search, trade, mail, auction, guilds, duels, friends, reports and mutes. The red and the blue side fight in the open world, guilds can join one, and teams fight in the [arena](03-Systems/PvP.md#the-arena) for a score and equipment (both unseen). Missing: battlefields and war bands. |
 | For the host | Window of the [game master](03-Systems/GameMaster.md) with dungeons of one's own, shop pages, game pack for a server without the game |
 
-Content export 153, database step 27.
+Content export 155, database step 27. With the [tables of the original server](03-Systems/Original-Tables.md) as a second source (optional, from a Chinese live client) enemies, patrols, sizes and the count of a dungeon are those of the original.
 
 ## How sure that is
 
-- **Seen in the game** is only what [client tests](CLIENT-TESTS.md) call `client-verified` or `partial`. The last evening of play was on 2026-12-30 with export 119. Three players on three PCs played together for two hours on 2026-12-29.
-- **The whole self-test with the installed game** ran last on 2027-01-01 with export 151 (commit eaa73e9): 4928 checks passed, and one that gave the button for the faction mode two seconds instead of the ten its cast takes. That check waits longer now.
-- **Not in the client, so guessed**: chances and amounts of loot, prices and reputation of many merchants, energy per blow, order and times of most raid fights, enemies between the bosses of raids, where ores and herbs grow. The pages say so at each place. [Findings](10-Findings/README.md) about these help most.
+- **Seen in the game** is only what [client tests](CLIENT-TESTS.md) call `client-verified` or `partial`. The last evening of play was on 2027-01-01 with export 153. Three players on three PCs played together for two hours on 2026-12-29.
+- **The whole self-test with both installed clients** ran on 2027-01-02 with export 155. What failed there is repaired and passed afterwards with the content of that run, the bot finished all 92 dungeons and difficulties.
+- **Not in the client, so guessed**: chances and amounts of loot, prices and reputation of many merchants, energy per blow, order and times of most raid fights, enemies between the bosses of raids (known with the tables of the original), where ores and herbs grow. The pages say so at each place. [Findings](10-Findings/README.md) about these help most.
 
 ## Next
 
-1. An evening of play: K78 to K93, D68 to D96, W65 to W75, S54, S55, B13, B53, T07, T10 to T12, T14, T18, T19, T22, T31, T35, T36, T39, T44, T51. Start with one dungeon and one raid somebody knows well.
+1. An evening of play: K78 to K93, D68 to D96, W65 to W75, S54, S55, B13, B53, B54, K95, D97, W76, W78, with the tables of the original also D98, D99, W77, T07, T10 to T12, T14, T18, T19, T22, T31, T35, T36, T39, T44, T51. Start with one dungeon and one raid somebody knows well.
 2. New [findings](10-Findings/README.md).
 3. Raids: parts that run by themselves once somebody finds the right name, buff or helper. What is missing stands as `note` in the files of `bosses/`.
 4. The rest of the [task board](05-Development/Task-Board.md).

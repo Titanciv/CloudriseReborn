@@ -55,7 +55,7 @@ static partial class SelfTest
     {
         MasteryMatrix();
         var tids = Quests.Enemies.Values.SelectMany(e => e).Select(e => e.Tid).Distinct().ToArray();
-        int own = tids.Count(t => Combat.AttacksOf(t).Length > 0);
+        int own = tids.Count(t => Combat.AttacksOf(t).Length > 0 || Origin.HabitOf(t, 0) is { Basic: > 0 } or { Skills.Length: > 0 });
         Expect(own > tids.Length * 9 / 10, $"{own} von {tids.Length} Gegnern haben eigene Angriffe");
         Expect(tids.SelectMany(Combat.AttacksOf).Where(a => a.Strength > 0).All(a => Combat.HitsOf(a.Skill) is { Hits.Length: > 0 } h && a.Reach > 0 && a.Lasts > a.Sing && h.Hits.Sum(x => x.Ratio) * a.Strength is > 0.5 and < 5), "jeder Angriff trifft und bleibt im Rahmen");
 
@@ -261,7 +261,7 @@ static partial class SelfTest
         await Say($"!karte {map}"); await Get(772); await c.Send(World.ClientEnter, new byte[21]); await Get(546); await Task.Delay(100);
         await c.Send(0xFF, Pickle.Pack(97, new LuaTable().Set("x", enemy.X - 150.0).Set("y", (double)enemy.Y).Set("z", (double)enemy.Z)));
         await Cast(1082051, enemy.Uid);
-        var skills = Combat.AttacksOf(enemy.Tid).Select(a => a.Skill).ToHashSet();
+        var skills = Combat.AttacksOf(enemy.Tid).Select(a => a.Skill).Concat(Origin.HabitOf(enemy.Tid, 0) is { } habit ? habit.Skills.Select(s => s.Skill).Append(habit.Basic) : []).ToHashSet();
         bool shown = false, ticked = false, struck = false;
         for (long end = Environment.TickCount64 + 12000; !(shown && ticked && struck) && Environment.TickCount64 < end;)
         {

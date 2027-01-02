@@ -147,6 +147,12 @@ The server creates `data\loot.json` on first start. Dungeon rewards are personal
 
 Other enemies use `listed` or `common` (healing potions from level 5). For shared loot, `rollSeconds` (60) and `assignSeconds` (120) control need before greed and leader assignment. Under `field` stands what enemies outside of dungeons leave: the chances of `packages` and `gear` for ordinary enemies, elites and bosses, `specials`, `mostItemLevel`, the factors `worthElite` and `worthBoss` for experience and money, and `worldRare`, `worldGear` and `worldItemLevel` for world bosses. Custom lists override the rules for their source. `rates.drops` in `server.json` multiplies all chances. Restart after a change.
 
+### The tables of the original server
+
+Optional. If the Chinese client of the game is installed on the same PC, the server reads the tables of its server from it once: where enemies stood and walked, how they fought, what a dungeon counted, how large everybody is. It then keeps them in `data/original.zip` and makes the game data anew, about three minutes. After that the Chinese client can go. Players never need it.
+
+`secondClient` in `data/server.json`: empty looks where WeGame installs games, a folder is used as it is, `"off"` leaves it out. To go back, set `"off"` and delete `data/original.zip`. These tables belong to the maker of the game: copy them only to your own server and never pass them on. [What is used](03-Systems/Original-Tables.md)
+
 ## What happens to your game
 
 No game file is changed. For a single program start, `start-client.ps1` sets three environment variables that the client

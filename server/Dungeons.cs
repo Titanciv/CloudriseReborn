@@ -119,8 +119,8 @@ static class Dungeons
         public int Alarm { get; init; }
         public bool BeginsAt(float[] spot) => Math.Abs(Points[0][0] - spot[0]) < 300 && Math.Abs(Points[0][1] - spot[1]) < 300 && Math.Abs(Points[0][2] - spot[2]) < 300;
     }
-    /// <summary>One of a patrol: its way, the number of the group, and how far beside the way he walks.</summary>
-    public sealed record Patrol(Round Round, long Band, double X, double Y);
+    /// <summary>One of a patrol: its way, the number of the group, and how far beside the way he walks. Turns: X is how far ahead of the middle of the group, Y how far to the left, whichever way they go.</summary>
+    public sealed record Patrol(Round Round, long Band, double X, double Y) { public bool Turns { get; init; } }
     /// <summary>Somebody who brings players to a map without a travel point.</summary>
     public sealed record Guide(int Map, float[] Place, Dictionary<string, JsonElement> Template, int To, float[] Arrive);
     public sealed record File(SortedDictionary<int, Dungeon> Dungeons, Dictionary<string, JsonElement> Gate, Dictionary<string, JsonElement> Exit) { public Guide[] Guides { get; init; } = []; public Chance[] Chances { get; init; } = []; }
@@ -136,6 +136,9 @@ static class Dungeons
     static File Remembered(File file)
     {
         foreach (var (map, d) in file.Dungeons.ToArray())
+            if (Origin.Of(map) is { Arrive: { } at } && d.Stops.Length > 0)
+                file.Dungeons[map] = d with { Stops = [d.Stops[0] with { Enter = at }, .. d.Stops[1..]], Exit = Behind(at) };
+        foreach (var (map, d) in file.Dungeons.ToArray())
         {
             var (kin, alarm) = (Kin.GetValueOrDefault(map), Alarms.GetValueOrDefault(map));
             if (kin is null && alarm is null) continue;
@@ -148,6 +151,9 @@ static class Dungeons
         }
         return file;
     }
+
+    /// <summary>Four metres behind somebody who has just arrived: the portal out.</summary>
+    static float[] Behind(float[] at) => Math.SinCos((at[3] + 180) * Math.PI / 180) is var (sin, cos) ? [at[0] + (float)(400 * cos), at[1] + (float)(400 * sin), at[2], at[3]] : at;
 
     static readonly File Data = Remembered(Content.Load<File>("dungeons.json"));
     public static IReadOnlyDictionary<int, Dungeon> All => Data.Dungeons;
@@ -290,7 +296,7 @@ static class Dungeons
     static Dictionary<string, JsonElement>[] KindsOf(Dungeon d, Stop stop) => stop.Ordinary.Length > 0 ? stop.Ordinary : d.Ordinary;
 
     /// <summary>How many ordinary enemies stand on a new copy, without those of quests.</summary>
-    public static int Crowd(int map, int difficulty, int packs, int members) =>
+    public static int Crowd(int map, int difficulty, int packs, int members) => packs > 0 && Origin.CrewOf(map, difficulty) is { } crew ? crew.Count(f => All[map].Stops.Append(All[map].Hidden).OfType<Stop>().All(s => s.Bosses.All(b => b.Tid != f.Tid))) :
         StopsOf(map, difficulty).Sum(s => s.Groups(packs).Sum(p => Math.Min(members, p.Length))) + (packs > 0 ? Barriers.Guards(map, difficulty).Length * Math.Min(members, 3) : 0);
 
     /// <summary>The stops that have a boss at this difficulty.</summary>
@@ -375,9 +381,24 @@ static class Dungeons
         int level = d.Modes[difficulty].Level;
         var bosses = d.Stops.SelectMany(s => s.Bosses).Where(b => b.Difficulties.Contains(difficulty)).ToArray();
         foreach (var b in bosses.Where(b => !Waits(map, b.Tid))) yield return Spawn(d.Modes[difficulty], difficulty, b, d.Raid);
+        var stand = packs > 0 && Origin.CrewOf(map, difficulty) is { } all ? all.Select(f => f.Tid).ToHashSet() : [];
         foreach (var n in Quests.Enemies.GetValueOrDefault(map, []))
-            if (bosses.All(b => b.Tid != n.Tid) && d.Hidden?.Bosses.Any(b => b.Tid == n.Tid) != true) yield return Wanted(n, difficulty);
+            if (!stand.Contains(n.Tid) && bosses.All(b => b.Tid != n.Tid) && d.Hidden?.Bosses.Any(b => b.Tid == n.Tid) != true) yield return Wanted(n, difficulty);
         int kind = 0;
+        if (packs > 0 && Origin.CrewOf(map, difficulty) is { } crew)
+        {
+            var walks = Origin.Patrols(Origin.Of(map)!, () => Interlocked.Increment(ref _nextUid), f => Alarms.GetValueOrDefault(map) is { } loud && loud.Contains(f.Tid) ? loud[0] : 0);
+            foreach (var f in crew.Where(f => bosses.All(b => b.Tid != f.Tid) && d.Hidden?.Bosses.Any(b => b.Tid == f.Tid) != true))
+            {
+                // Made for the same equipment as the boss closest to them
+                var guarded = bosses.MinBy(b => Math.Pow(b.Place[0] - f.At[0], 2) + Math.Pow(b.Place[1] - f.At[1], 2) + Math.Pow(b.Place[2] - f.At[2], 2))!;
+                yield return One(d, difficulty, guarded, Origin.LookOf(f.Tid)!, f.At) with
+                {
+                    Roams = f.Wander, Walks = walks(f), Stretch = f.Size,
+                };
+            }
+            yield break;
+        }
         foreach (var stop in d.Stops.Where(s => s.Bosses.Any(bosses.Contains)))
             foreach (var pack in stop.Groups(packs))
                 foreach (var n in Group(stop, pack, d.Rounds.FirstOrDefault(r => r.BeginsAt(pack[0])))) yield return n;

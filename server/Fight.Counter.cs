@@ -18,8 +18,10 @@ sealed partial class Fight
             int _countered;
             public bool IsOpen => Number("flaw_start_time") is >= 0 and var from && Number("flaw_end_time") is var to && to > from && Clock - _began is var at && at >= from && at < to;
             public bool CanBeCountered => !Over && (IsOpen || State == 0 && Yes("cast_can_be_counter") && Number("cast_time") > 0 || State == 3 && Yes("is_channeling") && Yes("channeling_can_be_countered"));
-            /// <summary>How many blows it takes.</summary>
-            public double Bears => Math.Max(1, Number("counter_level"));
+            /// <summary>
+            /// How many blows it takes. Some bosses count the players around them and still ask for two at least (4101405), which is too much for somebody alone. So an enemy never asks for more than there are to fight him.
+            /// </summary>
+            public double Bears => Math.Max(1, Owner.Enemy is { } enemy ? Math.Min(Number("counter_level"), S.F.Fighters(enemy).Length) : Number("counter_level"));
             /// <summary>One more blow against it. True if that was the last one it can bear.</summary>
             public bool Counter() => ++_countered >= Bears;
         }

@@ -73,6 +73,8 @@ static partial class SelfTest
             AstralRules();
             DaylightRules();
             AgendaRules();
+            await Originals();
+            Festive();
             var practice = PracticeRules();
             var reach = ReachRules();
             var music = MusicRules();

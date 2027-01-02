@@ -162,7 +162,7 @@ sealed partial class Game
                 var met = Appear(c, pid);
                 foreach (var m in c.Items.All()) await c.Send(stop, (int)m[0]!, m[1..]);
                 await c.Send(stop, Titles.Whole, Titles.ListOf(c.Items)); // before the quests, which can add one
-                foreach (var e in _fight.On(c.Place.Scene)) if (!IsOfMausoleum(c.Place.Map, e.Npc.Tid)) Present(c, e); // those come with the vision
+                foreach (var e in _fight.On(c.Place.Scene)) if (!IsOfMausoleum(c.Place.Map, e.Npc.Tid) && InSight(c.Place, e.Npc)) Present(c, e); // those of it come with the vision
                 foreach (var flag in _fight.FlagsOn(c.Place.Scene)) PutUp(c, flag);
                 (c.Watching, c.Telling) = (null, null);
                 c.Quests.Standing.Told = false;

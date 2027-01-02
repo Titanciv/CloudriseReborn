@@ -87,7 +87,8 @@ sealed partial class Fight
             readonly int _scene, _map;
             long _moves, _until;                    // since when it is on its way, and until when
             Figure? _follows;                       // whom it goes after
-            HashSet<long> _inside = [];             // who was in its range the last time
+            HashSet<long> _inside = [];
+            Spot? _looked; // where it was when it looked last             // who was in its range the last time
             bool? _touches;
 
             public DummyAct(Stage s, Figure master, int tid, Lua.Table row, Spot at, Lua.Table? custom, long aim, Act? source) : base(s, master, 3, tid, row, source, master.Real.Uid)
@@ -239,7 +240,14 @@ sealed partial class Fight
                 // The kinds of ranges: a circle, a box, a part of a circle, a ring. They begin at the ground and are as high as the thing (process/base_dummy).
                 int shape = kind switch { 2 => 4, 3 => 3, 4 => 6, _ => 2 };
                 double high = Number("height") is > 0 and var tall ? tall : Fight.Tall;
-                var found = S.Near(Body, _touches == true ? 7 : 3, at, kind == 2 ? a + b : a, 0).Where(f => Covers(at.At(_map), f.Spot.X, f.Spot.Y, f.Spot.Z, shape, a, b, body: f.Wide, low: -10, high: high, tall: f.High)).ToList();
+                // What is faster than it is large would fly over somebody between two looks (a bullet of 18 metres a second looks five times a second). So its way since the last one counts, in steps of its size.
+                double wide = kind == 2 ? a + b : a, way = _looked is { } last ? last.Way(at) : 0;
+                int steps = way > wide ? Math.Clamp((int)Math.Ceiling(way / Math.Max(30, wide)), 1, 40) : 1;
+                var middle = steps > 1 ? new Spot((at.X + _looked!.X) / 2, (at.Y + _looked.Y) / 2, (at.Z + _looked.Z) / 2, at.W) : at;
+                var on = Enumerable.Range(1, steps).Select(i => steps == 1 ? at : new Spot(_looked!.X + (at.X - _looked.X) * i / steps, _looked.Y + (at.Y - _looked.Y) * i / steps, _looked.Z + (at.Z - _looked.Z) * i / steps, at.W)).Select(x => x.At(_map)).ToArray();
+                _looked = at.Copy();
+                var found = S.Near(Body, _touches == true ? 7 : 3, middle, wide + (steps > 1 ? way / 2 : 0), 0)
+                    .Where(f => on.Any(x => Covers(x, f.Spot.X, f.Spot.Y, f.Spot.Z, shape, a, b, body: f.Wide, low: -10, high: high, tall: f.High))).ToList();
                 if (Lua.True(Row["one_collision_per_cross"])) { var now = found.Select(f => f.Uid).ToHashSet(); found.RemoveAll(f => _inside.Contains(f.Uid)); _inside = now; }
                 // The programs can change it, so it is read every time. Below 0 it looks only once.
                 double every = Number("collision_interval");

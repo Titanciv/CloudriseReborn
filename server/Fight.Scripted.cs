@@ -536,7 +536,7 @@ sealed partial class Fight
             [(1049, "boss4_0")] = (330, 48700, -2560, 2900), [(1049, "boss4_1")] = (-4462, 50157, -1390, 1900), [(1049, "boss4_2")] = (4770, 46761, 370, 1900), [(1049, "boss4_3")] = (380, 52449, 2020, 3800),
         };
 
-        static bool Inside(Figure f, string area) => area.EndsWith("trigger", StringComparison.Ordinal)
+        static bool Inside(Figure f, string area) => CloudriseReborn.Origin.Of(f.Map)?.Areas.GetValueOrDefault(area) is { } known ? known.Holds(f.Spot.X, f.Spot.Y, f.Spot.Z) : area.EndsWith("trigger", StringComparison.Ordinal)
             || Areas.TryGetValue((f.Map, area), out var there) && f.Spot is var at && Math.Abs(at.Z - there.Z) < 700 && Math.Sqrt((at.X - there.X) * (at.X - there.X) + (at.Y - there.Y) * (at.Y - there.Y)) < there.Wide;
 
         /// <summary>

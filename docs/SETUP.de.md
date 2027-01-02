@@ -148,6 +148,12 @@ Der Server erstellt beim ersten Start `data\loot.json`. Im Dungeon öffnet jeder
 
 Für andere Gegner gelten `listed` und `common` (Heiltränke ab Stufe 5). Bei gemeinsamer Beute bestimmen `rollSeconds` (60) und `assignSeconds` (120) die Dauer für „Bedarf vor Gier“ und „Leiter verteilt“. Unter `field` steht, was Gegner außerhalb der Dungeons hinterlassen: die Chancen für `packages` und `gear` bei normalen Gegnern, Elite und Bossen, `specials`, `mostItemLevel`, die Faktoren `worthElite` und `worthBoss` für Erfahrung und Geld sowie `worldRare`, `worldGear` und `worldItemLevel` für Weltbosse. Eigene Listen ersetzen die Regeln der jeweiligen Quelle. `rates.drops` in `server.json` multipliziert alle Chancen. Nach Änderungen den Server neu starten.
 
+### Die Tabellen des Original-Servers
+
+Freiwillig. Ist auf demselben PC auch der chinesische Client des Spiels installiert, liest der Server daraus einmal die Tabellen von dessen Server: wo Gegner standen und liefen, wie sie kämpften, was ein Dungeon zählte, wie groß jeder ist. Danach liegen sie in `data/original.zip`, und die Spieldaten werden neu erstellt, das dauert etwa drei Minuten. Der chinesische Client kann dann wieder weg. Spieler brauchen ihn nie.
+
+`secondClient` in `data/server.json`: leer sucht dort, wo WeGame Spiele installiert, ein Ordner wird so genommen, `"off"` lässt es weg. Zurück geht es mit `"off"` und dem Löschen von `data/original.zip`. Diese Tabellen gehören dem Hersteller des Spiels: nur auf den eigenen Server kopieren und nie weitergeben. [Was benutzt wird](03-Systems/Original-Tables.md)
+
 ## Was mit deinem Spiel passiert
 
 Es wird keine Datei des Spiels geändert. `start-client.ps1` setzt nur für den einen Programmstart drei Umgebungsvariablen,

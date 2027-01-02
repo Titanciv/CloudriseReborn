@@ -82,7 +82,7 @@ sudo tar -xzf CloudriseReborn-linux-x64.tar.gz -C /opt/cloudrise --strip-compone
 Danach den Ordner `data\content` vom Windows-PC nach `/opt/cloudrise/data/content` kopieren,
 zum Beispiel mit `scp` oder WinSCP. In `data/content` stehen Texte des Spiels: nur auf den eigenen Server kopieren und nicht veröffentlichen.
 
-Stattdessen kannst du einmal mit `.\pack.cmd` ein Spielpaket erzeugen, siehe [Docker](#docker), `game\game.pack` auf den Server kopieren und unten in `ExecStart` `--pack /opt/cloudrise/game.pack` ergänzen. Dann erzeugt der Server `data/content` selbst, auch nach Updates, mit etwa 6 GB freiem Arbeitsspeicher.
+Stattdessen kannst du einmal mit `.\pack.cmd` ein Spielpaket erzeugen, siehe [Docker](#docker), `game\game.pack` auf den Server kopieren und unten in `ExecStart` `--pack /opt/cloudrise/game.pack` ergänzen. Dann erzeugt der Server `data/content` selbst, auch nach Updates, mit etwa 6 GB freiem Arbeitsspeicher. Mit den [Tabellen des Original-Servers](SETUP.de.md#die-tabellen-des-original-servers) kopierst du auch `data\original.zip` in dessen Ordner `data`.
 
 **3. Auf dem Linux-Server** (hier Ubuntu 24.04). .NET ist dabei, es fehlt nur die ICU-Bibliothek:
 

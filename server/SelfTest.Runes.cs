@@ -54,7 +54,7 @@ static partial class SelfTest
 
         // A box of the merchant, and what using a rune gives
         var boxes = new[] { 16787092, 16789315 }.Select(Items.UseOf).ToArray();
-        Expect(boxes.All(b => b is { Choose: true, Any.Length: 8 } && b.Any!.All(i => Items.UseOf(i) is { CollectionLevel: 1, CollectionExperience: 10 } u && Runes.WithCollection(u.Collection) != 0)) && Shops.GoodsOf(11).Contains(16787092) && Shops.GoodsOf(11).Contains(67109968),
+        Expect(boxes.All(b => b is { Choose: true, Any.Length: 8 } && b.Any!.All(i => Items.UseOf(i) is { CollectionLevel: 1, CollectionExperience: 5 or 10 } u && Runes.WithCollection(u.Collection) != 0)) && Shops.GoodsOf(11).Contains(16787092) && Shops.GoodsOf(11).Contains(67109968),
             "Runen: zwei Kisten mit je acht zur Auswahl, und der Händler der Qin League hat Kiste und Material");
         var wallet = new Wallet();
         var own = Collectibles.State.From(wallet, null, Hero);

@@ -66,6 +66,8 @@ sealed partial class Fight
     /// </summary>
     void TellThreat(Enemy e, long now)
     {
+        // What somebody can pick up is nobody's enemy. The client takes whoever is on such a list for hostile (repute_relation), and offers nothing to do with him.
+        if (e.Role is { Carried: > 0 }) return;
         long uid = e.Npc.Uid;
         long Of(long pid) => Math.Max(1, (long)Math.Min(e.Threat.GetValueOrDefault(pid), long.MaxValue / 2));
         var here = e.Attackers.Where(pid => where(pid)?.Scene == e.Scene).ToHashSet();

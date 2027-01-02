@@ -18,6 +18,7 @@ static partial class SelfTest
         Loot.Now = new() { Field = Loot.FieldRules.Off };
         if (part.Split(':')[0] == "rundgang") return await EveryDungeon(part); // these two take long and only run when asked for
         if (part.Split(':')[0] == "kaempfe") return await EveryFight(part);
+        if (part.Split(':')[0] == "gegner") return await EveryEnemy(part);
         // The groups start together and block threads while they read their tables. With one thread per processor everything else then waited
         // for up to two seconds, although the computer had time: the pool only adds a thread now and then. This counts for the self-test alone.
         ThreadPool.GetMinThreads(out int workers, out int ports);

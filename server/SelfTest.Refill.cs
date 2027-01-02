@@ -291,10 +291,14 @@ static partial class SelfTest
             Expect(fight.IsBattle(copy) && came.Copy == copy && IsAt(came.At, Dungeons.Arrival(map, 0)) && !fight.IsInBattle(game.PlaceForTest(comer)!), "Refill: the new one comes in at the start and not into the fight");
         }
         Finder.Test = (3, 60_000);
-        await Amid(2525, true, c, e, pidE);
-        await Say(e, 115, 0, "!leave"); await Arrive(e);
-        await Say(e, 131); await Get(e, 739);
-        await Amid(1064, false, c, f, pidF);
+        // In the original one begins far in front of the first boss, and every fight has a place of its own: there nobody lands in one
+        if (!Origin.IsThere)
+        {
+            await Amid(2525, true, c, e, pidE);
+            await Say(e, 115, 0, "!leave"); await Arrive(e);
+            await Say(e, 131); await Get(e, 739);
+            await Amid(1064, false, c, f, pidF);
+        }
 
         stop.Cancel();
         await serve;

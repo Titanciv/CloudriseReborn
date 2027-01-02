@@ -20,6 +20,7 @@ static partial class SelfTest
         Expect(rounds is [{ Circle: true, Points.Length: 3, Waits: [400, 0, 0], Kinds: [] }, { Circle: false, Points.Length: 2, Kinds: [12] }] && Content.RoundsOf(ways, names, 8, []) is [],
             "Streifen: Wege im Kreis und hin und her, die einer Szene nicht, und ein Skript nennt, wer dort geht");
 
+        using var guessing = new Guessing(); // the original says itself who walks where, see SelfTest.Original.cs
         // In a dungeon the group that stands where a way begins walks it, all of them with the same number
         foreach (var (map, d) in Dungeons.All.Where(d => d.Value.Rounds.Length > 0))
         {

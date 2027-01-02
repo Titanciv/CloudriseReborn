@@ -215,7 +215,7 @@ static partial class SelfTest
             fight.LoseForTest(boss, pidA, game.PlayerForTest(pidA)!.Stats!.Attack * 0.1);
             await Task.Delay(100, all);
             looks++;
-            if (boss.Aim != guard) lost++;
+            if (boss.Aim != guard && !(Origin.IsThere && boss.Doing is { Attack.Kind: not "basic" })) lost++; // by the table some of his skills are for anybody
         }
         Expect(lost * 10 < looks && !boss.Dead, $"Companions: the tank keeps the boss ({lost} of {looks} looks at somebody else, threat {string.Join(", ", new[] { pidA, guard, healer }.Select(i => fight.ThreatOf(boss, i).ToString("0")))})");
         Expect(boss.MaxHp == two && boss.For == 2, "Companions: the health of a boss follows the players alone");

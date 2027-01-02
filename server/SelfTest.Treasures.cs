@@ -30,7 +30,7 @@ static partial class SelfTest
         Expect(off.Length == 0, "Treasure: all places are on the ground" + string.Concat(off.Take(5).Select(o => $", map {o.Map} at {o.P[0]:0}, {o.P[1]:0} off {o.Off:0}")));
         var sellers = Treasures.Merchants.Select(m => (m.Map, m.Npc, At: Shops.On(m.Map).FirstOrDefault(s => s.Shop == Treasures.Shop).Npc)).ToArray();
         foreach (var s in sellers) Program.Log($"Academy on map {s.Map}: {s.Npc} at {s.At?.X:0}, {s.At?.Y:0}, {s.At?.Z:0} ({s.At?.From})");
-        Expect(sellers.All(s => s.At?.Tid == s.Npc) && sellers[0].At is { From: "scene" or "guide" } known && Math.Abs(known.X + 8536) < 150 && Math.Abs(known.Y - 8276) < 150, "Treasure: the academy has a merchant on every map, the one of map 14 at the original place");
+        Expect(sellers.All(s => s.At?.Tid == s.Npc) && sellers[0].At is { From: "scene" or "guide" or Origin.Here } known && Math.Abs(known.X + 8536) < 150 && Math.Abs(known.Y - 8276) < 150, "Treasure: the academy has a merchant on every map, the one of map 14 at the original place");
         Expect(Treasures.LevelOf(0) == 1 && Treasures.LevelOf(1000) == 2 && Treasures.LevelOf(long.MaxValue) == 12 && Treasures.SurveyTime(1, 0) == 5000 && Treasures.SurveyTime(3, 0) == 7000 && Treasures.SurveyTime(1, 1000) == 4750
             && Treasures.ResetsOf(0) == 5 && Treasures.ResetsOf(26000) == 6 && Treasures.LimitOf(3, 0) == 5 && Treasures.LimitOf(3, 45000) == 6 && Treasures.LimitOf(2, 0) == 0, "Compass: twelve levels as the client lists them");
 

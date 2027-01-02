@@ -12,7 +12,7 @@ namespace CloudriseReborn;
 /// </summary>
 static partial class SelfTest
 {
-    static int[] MapsOf(string part) => part.Split(':') is [_, var maps] ? [.. maps.Split(',').Select(int.Parse)] : [];
+    static int[] MapsOf(string part) => part.Split(':') is [_, var maps, ..] ? [.. maps.Split(',').Select(int.Parse)] : [];
 
     static (int Map, int Mode)[] RoundsOf(int[] maps) =>
         [.. Dungeons.All.Where(d => maps.Length == 0 || maps.Contains(d.Key)).OrderBy(d => d.Key).SelectMany(d => d.Value.Modes.Keys.Order().Select(m => (d.Key, m)))];
@@ -93,6 +93,7 @@ static partial class SelfTest
                 if (await Arrive(p, seen) != job.Map || game.PlayerForTest(pid)?.Place.Copy is not { Progress: { } progress } copy) return (false, $"{job.Map} auf {job.Mode}: nicht hineingekommen");
 
                 var fight = game.FightForTest;
+                fight.Keep(pid, true); // all of a raid at once is too much for one, and nobody shows a film to the fallen
                 Enemy[] Standing() => [.. fight.On(copy.Uid).Where(e => !e.Dead && !e.Airy && e.CalledBy == 0)];
                 if (Barriers.Of(job.Map, job.Mode) is { } gate) // a gate whose switches take two seconds each
                     foreach (var (i, s) in gate.Switches.Index())
@@ -135,6 +136,52 @@ static partial class SelfTest
             Choreography.Open(Path.Combine(Path.GetTempPath(), "none"));
             try { Directory.Delete(dir, true); } catch (IOException) { }
         }
+    }
+
+    /// <summary>They did no harm to a player in the original either: two only heal their own side, the blows of two are meant for other NPCs alone, and those of one have no strength.</summary>
+    static readonly int[] NeverHurt = [2433, 2434, 3353, 3354, 12006];
+
+    /// <summary>Every kind of ordinary enemy, each alone against somebody who stands in front of him and never falls: whoever does no harm for 40 seconds has a way of fighting that leads nowhere.</summary>
+    static async Task<bool> EveryEnemy(string part)
+    {
+        if (Library.Open() is not { } library) { Console.WriteLine("Teil Gegner übersprungen: die Programme des Clients fehlen"); return true; }
+        const int Patience = 40_000;
+        int only = part.Split(':') is [_, _, var one] ? int.Parse(one) : 0;
+        int[] maps = MapsOf(part);
+        var jobs = Quests.Enemies.SelectMany(m => m.Value.Select(n => (Map: m.Key, Mode: 0, Npc: n)))
+            .Concat(Dungeons.All.Where(d => !Dungeons.IsRaid(d.Key) || Origin.Of(d.Key) is not null).SelectMany(d => d.Value.Modes.Keys.Order().Take(1).SelectMany(mode => Dungeons.Enemies(d.Key, mode, 0, 0).Where(n => !n.Boss).Select(n => (Map: d.Key, Mode: mode, Npc: n)))))
+            .Where(j => (maps.Length == 0 || maps.Contains(j.Map)) && !j.Npc.Dummy && !j.Npc.Meek && Origin.HabitOf(j.Npc.Tid, j.Mode) is not { Idle: true } && (only == 0 || j.Npc.Tid == only)).DistinctBy(j => j.Npc.Tid).ToArray();
+        return await Rounds("Gegner", jobs, Environment.ProcessorCount * 16, async (job, n) =>
+        {
+            var (map, mode, npc) = job;
+            var copy = new Instance(3000 + n, map, mode, "test", new(5, 0, 0, 0, 0));
+            var place = new Place(map, npc.X + 200, npc.Y, npc.Z, 180) { Copy = copy };
+            var used = new ConcurrentDictionary<long, int>();
+            var habit = Origin.HabitOf(npc.Tid, mode);
+            int[] his = [.. (habit?.Skills.Select(k => k.Skill).Append(habit.Basic) ?? []).Concat(Combat.AttacksOf(npc.Tid).Select(x => x.Skill)).Where(x => x > 0).Distinct()];
+            var fight = new Fight((_, _, type, frame) => { if (type == World.MoveCombat) foreach (int skill in his) if (frame.AsSpan().IndexOf(BitConverter.GetBytes(skill)) >= 0) used.AddOrUpdate(skill, 1, (_, c) => c + 1); }, (_, _, _) => { }, (_, _) => { }, pid => pid == 1 ? place : null, (_, _, _) => { },
+                _ => new Stats(1, Levels.Last, []), _ => null, (_, _, _) => { }, (_, _, _) => { }, _ => [1]);
+            fight.UsePrograms(true, library, trace: jobs.Length == 1, enemies: true);
+            var enemy = fight.Add(npc with { Uid = 890_000_000 + n, Walks = null }, map, place.Scene);
+            using var end = new CancellationTokenSource();
+            var runs = fight.Run(end.Token);
+            fight.Provoke(enemy, 1);
+            long start = Environment.TickCount64;
+            bool hurt = false;
+            for (int tick = 0; !hurt && Environment.TickCount64 - start < Patience; tick++)
+            {
+                await Task.Delay(100, CancellationToken.None);
+                hurt = fight.LifeOf(1) < 1;
+                fight.LifeForTest(1, 1);
+                if (tick % 20 != 0) continue;
+                if (enemy.Attackers.Count == 0) fight.Provoke(enemy, 1);
+                // He may leap about. Somebody in a real fight follows
+                if (Math.Abs(enemy.Npc.X - place.X) + Math.Abs(enemy.Npc.Y - place.Y) > 900) place = place with { X = enemy.Npc.X + 200, Y = enemy.Npc.Y, Z = enemy.Npc.Z };
+            }
+            end.Cancel();
+            await runs.ContinueWith(_ => { }, CancellationToken.None);
+            return (hurt || NeverHurt.Contains(npc.Tid), $"{npc.Tid} auf {map}: " + (hurt ? $"trifft nach {(Environment.TickCount64 - start) / 1000.0:0.0} s" : $"tut nichts. Benutzt {string.Join(" ", used.Select(u => $"{u.Key}x{u.Value}"))}; Tabelle {habit?.Basic} {string.Join(" ", habit?.Skills.Select(k => k.Skill) ?? [])}; bekannt {string.Join(" ", Combat.AttacksOf(npc.Tid).Select(x => x.Skill))}"));
+        });
     }
 
     /// <summary>Every boss on every difficulty. The five stay close, hit without a pause for two and a half minutes' worth of his health, and clear away what he calls.</summary>

@@ -3,7 +3,7 @@ id: SYS-CONTROL
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: a74faff5091a6ad5f197fb724e2d879d21ad12113e4eb95889aed75fbb520394
+source_digest: 143d3966c1503e28a8855a7428963717c8cc6b16f16211bccca9aaa92545cd11
 review_interval_days: 30
 sources: [server/Fight.Control.cs, server/Buffs.cs, server/Fight.Acts.cs, server/Fight.Figures.cs, server/Content.cs]
 tests: [K51, K52, K53, K61, K74]

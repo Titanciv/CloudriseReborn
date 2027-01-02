@@ -137,7 +137,7 @@ sealed partial class Game
         return _instances.Open(owner, Dungeons.Arrival(map, 0), difficulty, rules.MostCopies, i =>
         {
             var all = Dungeons.Enemies(map, difficulty, rules.Groups, rules.GroupSize).ToArray();
-            i.Progress = new(map, difficulty, all.Where(n => !n.Boss).Select(n => n.Uid), Dungeons.Crowd(map, difficulty, rules.Groups, rules.GroupSize));
+            i.Progress = new(map, difficulty, all, Dungeons.Crowd(map, difficulty, rules.Groups, rules.GroupSize));
             foreach (var npc in all) _fight.Add(npc, map, i.Uid);
             LockUp(i);
             Program.Log($"Copy {i.Uid} of map {map}, difficulty {difficulty}, for {i.Owner}");
