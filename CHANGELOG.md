@@ -54,7 +54,13 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 - Improved: **One interruption is enough for somebody alone** A boss never asks for more interruptions than there are players to fight him.
   - `counter_level` of a skill, at least two in the original. K95.
 
+- Improved: **Tested player limit** New servers now allow up to 300 simultaneous connections by default.
+  - OPS-001: All eight half-hour local load tests finished without disconnects. Explicit limits still apply. The test does not predict internet performance.
+
 ## 2027-01-01
+
+- Improved: **Longer multiplayer checks** Fifty simulated players stayed connected for half an hour while moving, trading and duelling.
+  - OPS-001: Added an isolated load test with response times, process use and pending database changes. The player limit stays unchanged.
 
 - Fixed: **Jumping inside a dungeon ends again** When you are set down somewhere else in a dungeon, the picture of the loading goes away.
   - In scenes of any type but 0 and 4 the client loads the map again on 772 and waits for its own figure. `LiftTo` is a whole arrival there, or a shove of at most 100 m (`Fight.Slip`) at a gate and in a fight. The next round of the arena waits for whoever has to load.

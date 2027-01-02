@@ -37,7 +37,7 @@ Content export 157, database step 27. With the [tables of the original server](0
 - The list of star sets stays empty (K14). The figure does not move while gathering. One client crashed once while it loaded a home (map 4001).
 - Rows of tables a boss or skill asks for in vain stand in the log behind "Programs:". Say which one when you report a fight that hangs.
 - Fights are as strong as in the original, which can be too much for a small group. The window of the game master lowers it, `bosses.byDifficulty` false is the old way.
-- Raids and playing over the internet with more than three real players have not been tried. Twenty bots cost a third of a processor core and about 35 kB a second each.
+- Raids and playing over the internet with more than three real players have not been tried. Bots have: upstream ran 50 to 300 of them for half an hour each without a lost connection ([OPS-001](05-Development/Tasks/OPS-001.md)). 200 spread over a map take one processor core together with the bots, all in one place four, and 1.3 GB of memory.
 
 ## Easy to get wrong
 

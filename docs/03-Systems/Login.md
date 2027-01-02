@@ -6,7 +6,7 @@ reviewed_at: 2027-01-02
 source_digest: a9bd1e6781174f605d1b8edf1836f537f1efbd932759d05a0213fb123c3cfd05
 review_interval_days: 30
 sources: [server/Connection.cs, server/Accounts.cs, server/Moderation.cs, server/Game.Moderation.cs, server/LoginServer.cs, server/Limits.cs, server/Game.Characters.cs, server/Game.Commands.cs, server/Game.Rules.cs, server/ServerStatus.cs]
-tests: [N01, N02, N03, N04, N05, N06, W06, T63]
+tests: [N01, N02, N03, N04, N05, N06, W06, T62, T63]
 ---
 # Login
 
@@ -27,3 +27,24 @@ Our own rules, not taken from the original: reports are deleted after 90 days (t
 No public source on the reports or mutes of this game was found on 2026-12-31. How the original handled them stays open. Everything here is covered by the self-test only.
 
 [Client checks](../CLIENT-TESTS.md) · [Wire reference](../04-Protocol/Login.md)
+
+## Load tests
+
+[OPS-001](../05-Development/Tasks/OPS-001.md) requires owner approval for each run. Use a separate checkout with its own data and content. Run `dotnet run -c Release --project server -- --selftest load-50-spread` there. The last two fields accept 50, 100, 200 or 300 and spread or dense. The test creates a fresh temporary database and an ephemeral loopback listener. It never connects to a running server. The temporary directory is printed and retained. Keep logs private.
+
+On 2027-01-01 and 2027-01-02 all eight runs completed 30 minutes after entry with zero disconnects and zero reported server faults. The first distributed run used export 147, the others 148. Spread uses five groups on one map. Dense puts all pairs together. Pairs moved, traded one silver and duelled using a basic attack. Local administrator bots received 100 test silver each and had level-based skill gating off. The initial attempt without silver stopped early and is excluded.
+
+| Bots | Layout | Replies | Mean cores | Peak MiB | Pending peak | Median ms | p95 ms | p99 ms | Max ms | Trades | Duel starts | Hits |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 50 | Spread | 89400 | 0.132 | 865 | 10 | 0.48 | 1.26 | 11.69 | 1707.28 | 745 | 250 | 17903 |
+| 50 | Dense | 89400 | 0.313 | 861 | 11 | 0.93 | 1.61 | 8.51 | 1404.11 | 745 | 250 | 17872 |
+| 100 | Spread | 178400 | 0.335 | 971 | 22 | 0.64 | 1.65 | 12.19 | 682.59 | 1490 | 500 | 35756 |
+| 100 | Dense | 178400 | 1.074 | 1005 | 22 | 1.00 | 3.53 | 8.72 | 662.43 | 1490 | 500 | 35786 |
+| 200 | Spread | 355400 | 0.973 | 1316 | 42 | 0.78 | 8.52 | 24.40 | 362.40 | 2960 | 1000 | 71359 |
+| 200 | Dense | 353200 | 3.908 | 1316 | 41 | 1.47 | 5.04 | 11.36 | 21491.32 | 2940 | 1000 | 70893 |
+| 300 | Spread | 527700 | 1.862 | 1428 | 60 | 0.78 | 7.73 | 30.27 | 1042.74 | 4410 | 1500 | 105719 |
+| 300 | Dense | 522600 | 6.936 | 1474 | 61 | 2.18 | 9.13 | 16.97 | 1092.97 | 4350 | 1500 | 104507 |
+
+Each sample covers one bot's work through the time sync reply, including draining earlier messages. A slow bot delays the next round for everyone. In the first minute at 200 dense the p99 was 16670.26 ms. The cause of the stall remains unknown. CPU and sampled working set include both server and bots. Pending entries exclude writes in progress. Sampling after each round can miss peaks.
+
+The default for maxPlayers is 300 connections, the highest count sustained in both layouts. Explicit settings still apply. The dense test used nearly seven cores with the bots. Smaller hosts should test before filling every place. These results do not establish capacity over the internet, under simultaneous remote logins or with real clients.
