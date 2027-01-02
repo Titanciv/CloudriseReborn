@@ -3,7 +3,7 @@ id: SYS-ORIGINAL-TABLES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: f2d78d0fb0d57914214dd505c1690c78fda7b14b38aced0e1a7dace92a8d0d73
+source_digest: 6f27b09d0b7e35c07157baf9cc74c9fb1cd2b1d6388929bb50f7efc02ad51ba6
 review_interval_days: 30
 sources: [server/Original.cs, server/Origin.cs, server/Content.Original.cs, server/Fight.Habits.cs]
 tests: [D98, D99, W77]

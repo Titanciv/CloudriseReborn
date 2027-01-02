@@ -45,8 +45,18 @@ static class Reputations
     // Estimated after the bosses of bounties (15 to 25) and of the lantern hunt (10 to 60 by difficulty), whose points the client names.
     const int PerGrade = 10, ForRaid = 10;
 
-    /// <summary>What defeating a boss of this dungeon gives, and the level from which it no longer does.</summary>
-    public static IEnumerable<(int Faction, int Points, int Below)> OfBoss(int map, int mode, int vocation)
+    /// <summary>The own faction of a class, 0 if it has none.</summary>
+    public static int OwnOf(int vocation) => Data.Factions.FirstOrDefault(f => f.Value.Vocations != 0 && f.Value.IsFor(vocation)).Key;
+
+    /// <summary>What defeating a boss of this dungeon gives, and the level from which it no longer does. What the whole dungeon is paid for counts once at its end, see <see cref="OfRun"/>.</summary>
+    public static IEnumerable<(int Faction, int Points, int Below)> OfBoss(int map, int mode, int vocation) =>
+        Estimated(map, mode, vocation).Where(r => Origin.RunOf(map, mode)?.Renown.Any(g => g.Faction == r.Faction) != true);
+
+    /// <summary>What the original gives for a dungeon that is done. The level up to which a faction counts it is that of the client.</summary>
+    public static IEnumerable<(int Faction, int Points, int Below)> OfRun(int map, int mode, int vocation) =>
+        Origin.RunOf(map, mode) is not { } run ? [] : run.Renown.Where(g => g.Vocation < 0 || g.Vocation == vocation).Select(g => (g.Faction, g.Points, Estimated(map, mode, vocation).FirstOrDefault(r => r.Faction == g.Faction).Below));
+
+    static IEnumerable<(int Faction, int Points, int Below)> Estimated(int map, int mode, int vocation)
     {
         if (!Dungeons.All.TryGetValue(map, out var dungeon) || !dungeon.Modes.TryGetValue(mode, out var m) || m.Grade == 0) yield break;
         foreach (var rules in Data.Rules.Where(r => r.Grades.Contains(m.Grade) && (r.Raid is null || r.Raid == dungeon.Raid) && (r.Names.Length == 0 || r.Names.Any(dungeon.Name.Contains))
@@ -62,6 +72,11 @@ static class Reputations
     public sealed class State(int vocation)
     {
         const int OfChapter = 0, OfBiography = 1;
+        /// <summary>A chapter that does not exist. Once it is paid, everything is that was finished before the server knew what quests give.</summary>
+        const int Earlier = 0;
+        readonly List<int> _finished = [];
+        /// <summary>A quest is done. Its reputation is paid with the next <see cref="Settle"/>.</summary>
+        public void Finished(int quest) => _finished.Add(quest);
         readonly SortedDictionary<int, int> _points = [];
         readonly SortedSet<(int Kind, int Id)> _paid = [];
         /// <summary>Whether the client has its list already. Before that it cannot take a change. Not saved.</summary>
@@ -87,6 +102,13 @@ static class Reputations
             var won = new List<(int, int)>();
             foreach (var c in Data.Chapters)
                 if ((c.Vocations & 1 << vocation) != 0 && !_paid.Contains((OfChapter, c.Number)) && c.All.All(s.Done.Contains) && (c.Any.Length == 0 || c.Any.Any(s.Done.Contains))) Pay(OfChapter, c.Number, c.Gains);
+            if (Origin.Pays)
+            {
+                int[] quests = _paid.Add((OfChapter, Earlier)) ? [.. s.Done] : [.. _finished];
+                _finished.Clear();
+                foreach (var g in quests.SelectMany(q => Quests.GiftOf(q, vocation).Renown).GroupBy(g => g.Faction, g => g.Points))
+                    if (Add(g.Key, g.Sum()) is not 0 and var added) won.Add((g.Key, added));
+            }
             foreach (int id in s.Told.Keys)
                 if (!_paid.Contains((OfBiography, id)) && Biographies.List.TryGetValue(id, out var b)) Pay(OfBiography, id, b.Reputation);
             return won;

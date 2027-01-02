@@ -47,6 +47,7 @@ sealed partial class Game
     {
         GuildRun(copy);
         RankRun(copy);
+        await PayRun(c, copy, stop);
         if (!Dungeons.IsRaid(copy.Book) && copy.See($"counted/{Pid(c.Selected!)}")) await Achieve(c, d => d.Count(Achievements.SmallDungeon), stop);
     }
 

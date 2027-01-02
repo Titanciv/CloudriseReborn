@@ -45,6 +45,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 2 | 1 | [QST-002](Tasks/QST-002.md) · Show every quest giver close by its sign | review | — | W10 |
 | 2 | 1 | [QST-003](Tasks/QST-003.md) · Fix Blossoming Flowers and the phantom in the water | review | — | W11 |
 | 2 | 1 | [QST-005](Tasks/QST-005.md) · Let quests ask for what the original asked for | review | — | W87, W88, W89, W90, W91 |
+| 2 | 1 | [QST-006](Tasks/QST-006.md) · Let quests give what the original gave | review | [QST-005](Tasks/QST-005.md) | W93 |
 | 2 | 2 | [EQP-001](Tasks/EQP-001.md) · Review gem and socket recovery | review | — | B07 |
 | 2 | 2 | [EQP-003](Tasks/EQP-003.md) · Find sources for higher gems and upgrades | review | [EQP-001](Tasks/EQP-001.md) | T29, B07 |
 | 2 | 2 | [SKL-001](Tasks/SKL-001.md) · Teach the classes through lessons | review | — | T60 |

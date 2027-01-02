@@ -41,6 +41,8 @@ sealed record Config
     {
         /// <summary>Whether a quest wants as many of something as in the original. Off: once is always enough, as it was before the tables of the original were there.</summary>
         public bool Counts { get; init; } = true;
+        /// <summary>Whether quests and finished dungeons give the money, the reputation and the things of the original. Off: every quest gives the same money, and bosses of dungeons the reputation, both estimated.</summary>
+        public bool Rewards { get; init; } = true;
     }
 
     /// <summary>How fast guilds grow. The limit of a day is the client's own, it shows how much is left of it.</summary>

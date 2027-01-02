@@ -148,7 +148,17 @@ static partial class SelfTest
                 await Task.Delay(100, stop);
             }
         }
+        var runner = game.PlayerForTest(a.Pid)!;
+        var pay = Origin.RunOf(Cave, Mode);
+        (long Money, int Points) Has() => (runner.Items!.Money, pay is { Renown: [var g, ..] } ? runner.Quests!.Standing.PointsOf(g.Faction) : 0);
+        var had = Has();
         await Through(helped: false);
+        if (pay is not null)
+        {
+            await Until(() => Has().Points == had.Points + pay.Renown[0].Points, "Rankings: a dungeon that is done gives the reputation of the original");
+            Expect(Has().Money >= had.Money + Config.Now.Money(pay.Money), "Rankings: and its money");
+            had = Has();
+        }
         Expect(a.Hears("This run took") && a.Hears("Nobody on this server has done it before you"), "Rankings: after the last boss one hears the time and the place");
         int number = Rankings.NumberOf(Cave);
         Expect(lists[number].Group == "Dungeons" && (string)lists[number].List["name"]! == Travel.TitleOf(Cave)[1] && lists[Rankings.Fastest].Group == "Raids" && Column(lists[Rankings.Fastest].List, 1) == "8/2/3 Raid" && Column(lists[Rankings.Fastest].List, 4) == "6/5/2 Date DATE", $"Rankings: the dungeon has a list ({number}), the raids have theirs");
@@ -161,6 +171,7 @@ static partial class SelfTest
             Expect(((LuaTable)(await Page(a, shared))[3]!).Array is [LuaTable { Array: [1L, 1L, LuaTable, 0L, 65_000L, long, "", "Xuanjiu Jade Palace", { }] }] && await Own(b, shared) is (true, 1), $"Rankings: a raid with its name ({shared})");
         await Through(helped: true);
         Expect(!a.Hears("This run took") && Rankings.Runs(Cave).Length == 1, "Rankings: a run with the help of commands does not count");
+        if (pay is not null) Expect(Has().Points == had.Points, "Rankings: and nobody is paid for it twice a day");
         Expect(File.Exists(Path.Combine(dir, "rankings.json")), "Rankings: kept in a file of their own");
     }
 }

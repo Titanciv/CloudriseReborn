@@ -439,16 +439,6 @@ static partial class Quests
     static string Wanted(Quest q, Goal g) => g.Step > 0 && On(g.Map).FirstOrDefault(n => g.Tids.Contains(n.Tid))?.Text("prop_base_name") is { Length: > 0 } name ? name
         : g.Step > 0 && q.Hint.Length == 0 ? q.Name : q.Hint;
 
-    /// <summary>The client's list of item sources says which quest gives which item. How much money and experience there was is not in the client.</summary>
-    static LuaTable Reward(int id, State s)
-    {
-        var t = new LuaTable().Set("RewardMoney", Items.QuestMoney).Set("RewardCoin", 0).Set("RewardEnergy", 0)
-            .Set("RewardExp", Levels.OfQuest(All[id].Level, s.Level)).Set("RewardExpPVP", 0).Set("RewardGalaxy", 0).Set("RewardCoefficientID", 0);
-        foreach (var (i, tid) in Items.RewardsOf(id, s.Vocation).Index())
-            t.Set("RewardFixedItemIDs" + (i + 1), tid).Set("RewardFixedItemNum" + (i + 1), 1).Set("RewardFixedItemBind" + (i + 1), 1);
-        return t;
-    }
-
     static LuaTable Progress(State s, int id)
     {
         var p = new LuaTable();
@@ -656,13 +646,13 @@ static partial class Quests
         else await SendAcceptable(c, s, stop);
     }
 
-    public static async Task Submit(Connection c, State s, int id, CancellationToken stop)
+    public static async Task Submit(Connection c, State s, int id, CancellationToken stop, int chosen = 0)
     {
         if (s.Active.GetValueOrDefault(id) != Ready) { c.Log($"Quest {id} is not complete yet"); return; }
-        await Finish(c, s, id, stop);
+        await Finish(c, s, id, stop, chosen);
     }
 
-    static async Task Finish(Connection c, State s, int id, CancellationToken stop)
+    static async Task Finish(Connection c, State s, int id, CancellationToken stop, int chosen = 0)
     {
         s.Active.Remove(id);
         s.Got.Remove(id);
@@ -672,10 +662,10 @@ static partial class Quests
         if (s.Done.Add(id) && c.Items is { } bag)
         {
             s.JustDone++;
-            bag.Pay(Items.QuestMoney);
             if (c.Mall?.Rules() is { Enabled: true } shop) c.Mall.Pay(shop.QuestCoins);
             bag.Gain(Levels.OfQuest(All[id].Level, bag.Level));
-            foreach (int tid in Items.RewardsOf(id, s.Vocation)) bag.Give(tid, 1);
+            Give(id, s, bag, chosen);
+            s.Standing.Finished(id);
         }
         await c.Send(stop, 480, id);
         if (Biographies.Of(id) is not 0 and var story && story == s.Biography) await Biographies.StepDone(c, s, id, stop);

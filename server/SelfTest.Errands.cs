@@ -36,6 +36,9 @@ static partial class SelfTest
                     + "TargetItemUseID1\tTargetItemUseNum1\tTargetItemUseDescription1\tTargetItemUseTraceScene1\tTargetItemUseTraceTriggers1\tTargetCustomProgressesDescription2\tTargetCustomProgressesTraceTriggers2\n"
                     + string.Concat(Enumerable.Repeat("\t", 16)) + "\n"
                     + "11\tGate\tGo \"there\"\t4\t21#22\t5\tFight\t31\t3\tPick\t3_7\t1\tRead it\t4\tHall\tWait\tYard\n12\tNowhere\tUnheard of\t4\t21\t1\tFight\n13\t0\t\t\t\t\t\t\t\t\t3_9\t1\tUse it\n");
+                Put("quest/quest_reward.tab", "ID\tRewardGold\tRewardRepuID1\tRewardRepuXP1\tRewardRepuID2\tRewardRepuXP2\tRewardFixedItemIDs1\tRewardFixedItemNum1\tRewardFixedItemIDs2\tRewardFixedItemNum2\tRewardSelectItemIDs1\tRewardSelectItemNum1\tRewardSelectItemIDs2\tRewardSelectItemNum2\n"
+                    + string.Concat(Enumerable.Repeat("\t", 13)) + "\n11\t130\t40\t10\t\t\t1_5\t3\tBelt#1#1\t1\t1_6\t1\t0#1_7\t1\n12\t\t-1\t20\t0#31\t5\t1_999\t1\n13\n99\t500\n");
+                Put("quest/pubquest_reward.tab", "ID\tRewardMoney\tRewardRepuID\tRewardRepuXP\n\t\t\t\n1\t50\t1\t1\n10281\t\t\t\n10282\t900\t52\t100\n");
                 Put("npc/npc_list.tab", "ID\tprop_npc_sing_time\tprop_npc_sing_text\tprop_npc_sing_action\n\t\t\t\n31\t4000\tPicking\t3\n32\t2000\tUnheard of\t9\n33\t\tPicking\t3\n");
                 Put("quest/areaquest_main.tab", "ID\tSceneID\tTriggerID\n\t\t\n231\t6\tareaquest_231\n232\t6\t\n233\t6\tareaquest_233\n");
                 Put("quest/areaquest_target.tab", "ID\tTargetMonsterIDs1\tTargetMonsterNum1\tTargetMonsterDescription1\tTargetGearIDs2\tTargetGearNum2\n\t\t\t\t\t\n231\t7#8\t12\tFight\t9\t3\n");
@@ -55,6 +58,11 @@ static partial class SelfTest
             var tools = Content.ToolContent(tables, _ => true, known.Contains, move => move is 3 or 100);
             Expect(tools.Keys.SequenceEqual([Lent + 7, Lent + 9]) && tools[Lent + 7] is { Spent: 1, Map: 4, Area: "Hall", Whom.Length: 0, Bar: { Time: 4000, Move: 100 } } && tools[Lent + 9] is { Spent: 0, Map: 5, Area: "", Whom: [41, 42] },
                 "Errands: what is used from the bag, where and near whom");
+            const int Thing = 1 << 24;
+            var pays = Content.PayContent(tables, quest => quest < 20, tid => tid < Thing + 100);
+            Expect(pays.Keys.SequenceEqual([11, 12, 13]) && pays[11] is { Money: 130, Goods: [{ Tid: Thing + 5, Count: 3, Vocation: -1 }], Choice: [{ Tid: Thing + 6, Vocation: -1 }, { Tid: Thing + 7, Vocation: 1 }], Renown: [{ Faction: 40, Points: 10, Vocation: -1 }] }
+                && pays[12] is { Money: 0, Goods.Length: 0, Renown: [{ Faction: -1, Points: 20 }, { Faction: 31, Points: 5, Vocation: 1 }] } && pays[13] is { Money: 0, Goods.Length: 0, Choice.Length: 0, Renown.Length: 0 }, "Errands: money, things, a choice and reputation, all of it for everybody or for one class");
+            Expect(Content.RunContent(tables) is { Count: 1 } runs && runs[10282] is { Money: 900, Renown: [{ Faction: 52, Points: 100 }] }, "Errands: what a dungeon gives that is done");
             var gatherings = Content.GatheringContent(tables);
             Expect(gatherings.Keys.SequenceEqual([231, 233]) && gatherings[231] is { Area: "areaquest_231", Aims: [{ Kind: "TargetMonster", Count: 12, Tids: [7, 8] }, { Kind: "TargetGear", Count: 3 }] } && gatherings[233].Aims.Length == 0, "Errands: where an event of the world is, and whom it wants how often");
             var said = Content.SayingContent(tables, known.Contains);
@@ -224,6 +232,33 @@ static partial class SelfTest
         await walker.Until(() => false, patience: 200);
         Expect(walker.Said.Where(m => m is [378L, 50L, ..]).ToArray() is [[_, _, string from, LText { Code: "L(\"x\")" }, null]] && from == $" [link type=\"npc\" pid=\"{silent.Uid}\" text=\"A Name\"] ", $"Errands: {silent.Tid} says his line once, above his head and in the chat");
         Sayings.ForTest(null);
+
+        // What a quest gives: money, reputation and numbers of the original, and one thing of one's own choice
+        int[] goods = [.. Enumerable.Range(1, 5000).Select(n => 1 << 24 | n).Where(t => Items.Of(t) is { Stack: >= 10 }).Take(3)];
+        bool Ordinary(int map) => Travel.Maps.ContainsKey(map) && !Dungeons.All.ContainsKey(map) && !Secluded.Is(map);
+        var (paid, giver) = Quests.All.First(q => q.Value.SubmitNpc > 0 && s.ForMe(q.Value) && Ordinary(q.Value.SubmitMap) && Biographies.Of(q.Key) == 0 && Items.RewardsOf(q.Key, Vocation).Length == 0 && Quests.On(q.Value.SubmitMap).Any(n => n.Tid == q.Value.SubmitNpc));
+        Origin.ForTest(new([], [], []) { Pays = new() { [paid] = new(777) { Goods = [new(goods[0], 3), new(goods[1], 5, Vocation + 1)], Choice = [new(goods[1], 1), new(goods[2], 2)], Renown = [new(40, 10), new(-1, 20), new(41, 30, Vocation + 1)] } } });
+        try
+        {
+            var who = Quests.On(giver.SubmitMap).First(n => n.Tid == giver.SubmitNpc);
+            await Begin(paid, By(who) with { Map = giver.SubmitMap });
+            s.Active[paid] = Quests.Ready;
+            walker.Said.Clear();
+            await walker.Say(244, paid);
+            await walker.Until(() => walker.Said.Any(m => m is [547L, ..]));
+            var shown = (LuaTable)walker.Said.First(m => m is [547L, ..])[1]!;
+            int own = Reputations.OwnOf(Vocation);
+            Expect(Equals(shown["RewardMoney"], Config.Now.Money(777)) && Equals(shown["RewardFixedItemIDs1"], (long)goods[0]) && Equals(shown["RewardFixedItemNum1"], 3L) && shown["RewardFixedItemIDs2"] is null && Equals(shown["RewardSelectItemIDs2"], (long)goods[2])
+                && Equals(shown["RewardSelectItemNum2"], 2L) && Equals(shown["RewardRepuID1"], 40L) && Equals(shown["RewardRepuXP1"], 10L) && Equals(shown["RewardRepuID2"], (long)own) && own > 0 && shown["RewardRepuID3"] is null, $"Errands: the window shows what a quest gives ({paid})");
+            long money = c.Items!.Money;
+            int[] before = [.. goods.Select(c.Items.Count)], points = [s.Standing.PointsOf(40), s.Standing.PointsOf(own), s.Standing.PointsOf(41)];
+            await walker.Say(172, paid, 2, who.Uid);
+            Expect(await walker.Until(() => s.Done.Contains(paid) && s.Standing.PointsOf(40) > points[0]) && c.Items.Money == money + Config.Now.Money(777) && goods.Select(c.Items.Count).SequenceEqual([before[0] + 3, before[1], before[2] + 2])
+                && s.Standing.PointsOf(40) == points[0] + 10 && s.Standing.PointsOf(own) == points[1] + 20 && s.Standing.PointsOf(41) == points[2], "Errands: and gives it, of those to choose from only the chosen one");
+            var late = new Reputations.State(Vocation);
+            Expect(late.Settle(s).Contains((40, 10)) && late.Settle(s).Count == 0, "Errands: what was finished before the server knew that is paid once");
+        }
+        finally { Origin.AfterTest(); }
 
         Expect(tested is 0 or 4, $"Errands: everything there is was tried ({tested})");
         if (tested == 0) Console.WriteLine("     Ohne die Tabellen des Originals will jede Aufgabe alles nur einmal");

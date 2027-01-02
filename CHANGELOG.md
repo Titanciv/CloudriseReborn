@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- New: **Quests give what they gave in the original** Every quest has its own gold and reputation now, and at the ceremony of your class you choose a title.
+  - `quest_reward` and `pubquest_reward` of the [original](docs/03-Systems/Quests.md#as-in-the-original), export 161: 1363 quests with money, 1392 with reputation, numbers of things, a choice at nine ceremonies. Finished quests are paid once afterwards. Experience stays as it was. QST-006, W93.
+  - A dungeon that is done gives its money and 100 or 200 points with the faction of its place, instead of our estimate per boss. `quests.rewards` false brings the estimates back.
+
 - New: **Rankings** See who has the highest level, which alliance was busiest this week, and how fast your group was in each dungeon.
   - The window RankList asks (409, 275, 467) and gets [lists of the server](docs/03-Systems/Rankings.md): level, alliances, the twelve small dungeons, raids with the fastest and the first group, the Boss Rush of the week. RANK-001, T32.
   - A run counts from the first enemy to the end, not in story mode and not with the help of an administrator. Kept in `data/rankings.json`.

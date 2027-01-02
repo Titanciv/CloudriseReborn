@@ -41,6 +41,22 @@ sealed partial class Game
             if (_online.TryGetValue(pid, out var player) && player.Place.Copy == copy) player.Beaten.Enqueue((pid, copy.Book, copy.Difficulty, enemy.Npc.Tid));
     }
 
+    /// <summary>A dungeon is done: what the original gives for that. Once until its rewards reset, as with the bosses, and that is our own rule.</summary>
+    async Task PayRun(Connection c, Instance copy, CancellationToken stop)
+    {
+        const int Whole = 0; // in the place of a boss
+        if (Origin.RunOf(copy.Book, copy.Difficulty) is not { } pay || c.Items is not { } bag || c.Quests is null || !Holds(c)) return;
+        long period = Loot.Period(Dungeons.All[copy.Book].Modes[copy.Difficulty].Refresh, DateTime.Now);
+        if (bag.Claimed(copy.Book, copy.Difficulty + Reputations.Remembered, Whole, period)) return;
+        using (_store.Together())
+        {
+            bag.Claim(copy.Book, copy.Difficulty + Reputations.Remembered, Whole, period);
+            bag.Pay(Config.Now.Money(pay.Money));
+            foreach (var (faction, points, below) in Reputations.OfRun(copy.Book, copy.Difficulty, bag.Vocation).ToArray()) await GainReputation(c, faction, points, below, stop);
+            Store(c, ItemKey, bag.Save());
+        }
+    }
+
     /// <summary>Each boss gives reputation once until its rewards reset. That limit is our own rule, the client only knows the level up to which one gives any.</summary>
     async Task CountBosses(Connection c, CancellationToken stop)
     {

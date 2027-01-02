@@ -28,7 +28,7 @@ sealed partial class Game
             case 172 when c.InWorld && c.Quests is { } q && a.FirstOrDefault() is long id: // hand in a quest
                 if (Quests.All.TryGetValue((int)id, out var done) && !CanTalk(c, n => n.Tid == done.SubmitNpc)) break;
                 bool intro = id == 4877 && !q.Done.Contains(4877);
-                await Quests.Submit(c, q, (int)id, stop);
+                await Quests.Submit(c, q, (int)id, stop, (int)Math.Clamp(At(a, 1) ?? 0, 0, 100));
                 if (intro && q.Done.Contains(4877)) await HomeIntro(c, stop);
                 await SaveQuests(c, stop);
                 break;

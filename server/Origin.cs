@@ -126,6 +126,22 @@ static class Origin
         /// <summary>How somebody works on a thing of a map, and the things from the bag that are used for a quest. See Quests.Errands.cs.</summary>
         public SortedDictionary<int, Bar> Bars { get; init; } = [];
         public SortedDictionary<int, Tool> Tools { get; init; } = [];
+        /// <summary>What every quest gives, and every dungeon that is done, by ten times its map and the difficulty.</summary>
+        public SortedDictionary<int, Pay> Pays { get; init; } = [];
+        public SortedDictionary<int, Pay> Runs { get; init; } = [];
+    }
+
+    /// <summary>A reward, without experience: China has rebuilt the levels since. Choice: of these one takes a single one. Renown: a faction below 0 is that of the own class.</summary>
+    public sealed record Pay(long Money)
+    {
+        public Good[] Goods { get; init; } = [];
+        public Good[] Choice { get; init; } = [];
+        public Reputations.Gain[] Renown { get; init; } = [];
+    }
+    /// <summary>Vocation: only for this class, -1 for everybody.</summary>
+    public sealed record Good(int Tid, int Count, int Vocation = -1)
+    {
+        public bool IsFor(int vocation) => Vocation < 0 || Vocation == vocation;
     }
 
     /// <summary>Something that takes a while: the milliseconds, the words on the bar as the client translates them, empty if it cannot, and the row of sing_actions the figure moves by, 0 for none.</summary>
@@ -173,6 +189,10 @@ static class Origin
     public static Offer? OfferOf(int shop, int tid) => Data?.Offers.GetValueOrDefault(shop)?.FirstOrDefault(o => o.Tid == tid);
     public static Bar? BarOf(int tid) => Data?.Bars.GetValueOrDefault(tid);
     public static Tool? ToolOf(int tid) => Data?.Tools.GetValueOrDefault(tid);
+    /// <summary>Null: nobody knows, or the owner of the server does not want it.</summary>
+    public static Pay? PayOf(int quest) => Config.Now.Quests.Rewards ? Data?.Pays.GetValueOrDefault(quest) : null;
+    public static Pay? RunOf(int map, int mode) => Config.Now.Quests.Rewards ? Data?.Runs.GetValueOrDefault(map * 10 + mode) : null;
+    public static bool Pays => Config.Now.Quests.Rewards && Data?.Pays.Count > 0;
     public static (Measures.Measure Own, Measures.Crowd Curves)? MeasureOf(int tid, int mode) =>
         Data is { } d && d.Measures.TryGetValue(((long)mode << 32) + tid, out var own) && own.Crowd >= 0 && own.Crowd < d.Crowds.Length ? (own, d.Crowds[own.Crowd]) : null;
     /// <summary>A difficulty without a line of its own has that of the one before it, as the table says itself.</summary>

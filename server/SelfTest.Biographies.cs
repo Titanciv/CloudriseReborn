@@ -406,6 +406,6 @@ static partial class SelfTest
         var savedBag = Bag.From(saved.Load("Leser").Single()[IStorage.ItemKey] as LuaTable, 1);
         Expect(savedBag.MasterValue(Bag.Portrait, 1) == 2 && savedBag.MasterValue(Bag.Favour, 1) == 145 && savedBag.Count(16780186) == 0, "Friendship: portrait, points and cost stored together");
         var kept = Quests.State.From(saved.Load("Leser").Single()[IStorage.QuestKey] as LuaTable, 1);
-        Expect(kept.Biography == Island && kept.Told[Wedding] == 2 && kept.Round.IsSupersetOf(story[..hidden]) && kept.Standing.PointsOf(52) == liked + 60 + 30 && kept.Standing.PointsOf(26) > 51600 && kept.Standing.Settle(kept).Count == 0, "Biografien: der Stand ist gespeichert");
+        Expect(kept.Biography == Island && kept.Told[Wedding] == 2 && kept.Round.IsSupersetOf(story[..hidden]) && (Origin.Pays ? kept.Standing.PointsOf(52) >= liked + 60 : kept.Standing.PointsOf(52) == liked + 60 + 30) && kept.Standing.PointsOf(26) > 51600 && kept.Standing.Settle(kept).Count == 0, "Biografien: der Stand ist gespeichert");
     }
 }

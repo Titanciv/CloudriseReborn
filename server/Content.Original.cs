@@ -27,6 +27,11 @@ static partial class Content
                 Bars = BarContent(tables, tid => Sub(from.Tables["new_npcs"], (long)tid) is not null, from.Known.Contains, move => moves.Contains(move)),
                 Tools = ToolContent(tables, tid => Sub(from.Tables["items"], (long)tid) is not null, from.Known.Contains, move => moves.Contains(move)),
             });
+            from.Original = Optional("What the quests of the original give", from.Original, () => from.Original with
+            {
+                Pays = PayContent(tables, from.Tables["quest_name"].Values.OfType<Table>().Select(q => Int(q, "ID")).ToHashSet().Contains, tid => Sub(from.Tables["items"], (long)tid) is not null),
+                Runs = RunContent(tables),
+            });
             from.Errands = Optional<SortedDictionary<int, Errand>>("The quests of the original", [], () => ErrandContent(tables));
             from.Gatherings = Optional<SortedDictionary<int, Gathering>>("The events of the original", [], () => GatheringContent(tables));
             from.Sayings = Optional<SortedDictionary<int, Sayings.Line[]>>("What people say", [], () => SayingContent(tables, from.Known.Contains));

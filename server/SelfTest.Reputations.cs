@@ -11,11 +11,13 @@ static partial class SelfTest
         Expect(Reputations.Rules.All(r => r.Grades.Length > 0 && Dungeons.All.Values.Any(d => (r.Raid is null || r.Raid == d.Raid) && (r.Names.Length == 0 || r.Names.Any(d.Name.Contains)))), "Reputation: every rule finds a dungeon");
         Expect(Dungeons.All.All(d => d.Value.Modes.Values.Any(m => m.Grade > 0)), "Reputation: every dungeon has a difficulty with a name");
 
-        // 1028 belongs to faction 52. All small dungeons count for 26 up to a level, and for the class.
+        // 1028 belongs to faction 52. All small dungeons count for 26 up to a level, and for the class. With the tables of the original the whole run is paid by 52, and not each boss.
         var heroic = Reputations.OfBoss(1028, 3, 1).ToDictionary(g => g.Faction);
-        Expect(heroic.Count == 3 && heroic[52] is (_, 30, 0) && heroic[26] is (_, 30, 8) && heroic[32] is (_, 30, 9), "Reputation: the bosses of a hard dungeon count for the place, the alliance and the class");
+        bool run = Origin.RunOf(1028, 3) is not null;
+        Expect(run ? heroic.Count == 2 && Reputations.OfRun(1028, 3, 1).SequenceEqual([(52, 100, 0)]) : heroic.Count == 3 && heroic[52] is (_, 30, 0) && !Reputations.OfRun(1028, 3, 1).Any(), "Reputation: a hard dungeon counts for its place");
+        Expect(heroic[26] is (_, 30, 8) && heroic[32] is (_, 30, 9), "Reputation: its bosses count for the alliance and the class");
         Expect(!Reputations.OfBoss(1028, 1, 1).Any() && !Reputations.OfBoss(1028, 99, 1).Any() && !Reputations.OfBoss(5, 1, 1).Any(), "Reputation: story runs give none");
-        Expect(Reputations.OfBoss(1050, 5, 0).Any(g => g is (63, 40, 0)) && Reputations.OfBoss(1049, 2, 0).Any(g => g is (63, 20, 5)), "Reputation: raids give more, and easier runs stop at a level");
+        Expect(Reputations.OfBoss(1050, 5, 0).Any(g => g is (63, 40, 0)) && Reputations.OfBoss(1049, 2, 0).Concat(Reputations.OfRun(1049, 2, 0)).Any(g => g is (63, 20 or 100, 5)), "Reputation: raids give more, and easier runs stop at a level");
 
         var s = new Reputations.State(1);
         Expect(s.LevelOf(26) == 3 && s.Add(26, 599) == 599 && s.LevelOf(26) == 3 && s.Add(26, 1) == 1 && s.LevelOf(26) == 4 && s.Meets(new(26, 4)) && !s.Meets(new(26, 5)), "Reputation: 600 points are the first level");
@@ -57,7 +59,8 @@ static partial class SelfTest
         }
         long pid = (long)c.Selected!["pid"]!;
         Expect((await Beat(pid + 1)).Length == 0, "Reputation: the boss of another character does not count");
-        Expect((await Beat(pid)).Length == 3, "Reputation: a boss of a dungeon counts for three factions");
+        int factions = Origin.RunOf(1028, 3) is null ? 3 : 2;
+        Expect((await Beat(pid)).Length == factions, $"Reputation: a boss of a dungeon counts for {factions} factions");
         Expect((await Beat(pid)).Length == 0, "Reputation: the same boss counts once until the reset");
     }
 }

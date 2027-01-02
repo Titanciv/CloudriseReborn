@@ -10,7 +10,7 @@
 | 356 | Server | Dialog including quest_accept |
 | 307 → 636 | Client | Accept |
 | 100 | Server | Progress |
-| 172 → 480, 231 | Client | Submit and rewards |
+| 172 → 480, 231 | Client | Submit and rewards: quest, which one of the things to choose from (beginning with 1, 0 without a choice), the person. The quest itself names them in `RewardSelectItemIDs1` to `6` with `Num` and `Bind`, reputation in `RewardRepuID1` and `2` with `RewardRepuXP` |
 | 382 → 528 | Client | Waypoints |
 | 397 → 372, 546 | Client | Gives a quest up. The button is there while `CanGiveup` is not false, a 0 counts as yes |
 | 265 | Server | Rewards of chapters that were taken, `{[chapter] = true}`, plus 1024 for the one of the quests. Sets the class for the whole window, so it has to come on every entry |
