@@ -86,7 +86,9 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 6 | 2 | [PET-001](Tasks/PET-001.md) · Feed and develop companions | review | — | T22, W07 |
 | 6 | 2 | [SOC-003](Tasks/SOC-003.md) · Choose portraits and avatars | review | — | T39 |
 | 6 | 2 | [TTL-001](Tasks/TTL-001.md) · Unlock and display titles | review | — | T31 |
+| 6 | 3 | [EVT-005](Tasks/EVT-005.md) · Hide and seek at the banquet of the pumpkins | review | — | W86 |
 | 6 | 3 | [MIN-003](Tasks/MIN-003.md) · Run from boss to boss | review | — | W83 |
+| 6 | 3 | [MIN-005](Tasks/MIN-005.md) · Throw snowballs at each other | review | — | W85 |
 | 6 | 3 | [ONL-001](Tasks/ONL-001.md) · Count the time online | review | — | W14, W18 |
 
 ## Ready

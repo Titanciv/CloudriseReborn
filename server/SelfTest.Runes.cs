@@ -125,11 +125,13 @@ static partial class SelfTest
             BitConverter.TryWriteBytes(body.AsSpan(4), aim);
             string[] Did() => [.. asked.Keys.Where(a => !known.Contains(a) && a.Item1 is "effect" or "buff" && Names(real, rune.Passive).Contains(a.Item2)).Select(a => $"{a.Item1} {a.Item2}"),
                 .. watched.Where((p, n) => fight.PropertyForTest(pid, p) != before[n]).Select(p => $"property {p}")];
+            // The next one only after the blow or the help of the one before, which it would end
+            int rest = 2 + Math.Max(Combat.HitsOf(used)?.Hits.Max(h => h.Time) ?? 0, Combat.GainsOf(used).Select(g => g.Time).DefaultIfEmpty().Max()) / 120;
             for (int i = 0; i < 90 && Did().Length == 0; i++)
             {
                 fight.Provoke(enemy, pid);
                 purse.Fill();
-                fight.Cast(pid, at, new(used, aim, body));
+                if (i % rest == 0) fight.Cast(pid, at, new(used, aim, body));
                 await Task.Delay(60);
                 fight.StrikeForTest(pid, enemy.Npc.Uid, sure.Health * 0.02);
                 fight.Heal(pid, 50);

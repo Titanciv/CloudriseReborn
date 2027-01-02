@@ -164,7 +164,10 @@ sealed partial class Fight
                 // places, drawn as the clients draw them: around a place, least and greatest distance, in so many parts of the circle, how many. In front of it also how wide and turned by how much
                 ["SelectRandomPosInCircle"] = (it, a) => SpotOf(V(a, 1)) is { } at ? it.S.Scattered(it.Act, at, D(a, 2), D(a, 3), (int)N(a, 4, 1), D(a, 5, 1), 360, null) : null,
                 ["SelectRandomPosInSector"] = (it, a) => SpotOf(V(a, 1)) is { } at ? it.S.Scattered(it.Act, at, D(a, 2), D(a, 3), (int)N(a, 4, 1), D(a, 5, 1), D(a, 6, 90), D(a, 7)) : null,
-                ["GetSkillStartTime"] = (it, _) => (it.Act as SkillAct)?.Seen ?? Now, ["StartAimAttack"] = (_, _) => null, ["StopTracking"] = (_, _) => null, ["SetDodgePermission"] = (_, _) => null, ["SetJumpPermission"] = (_, _) => null,
+                ["GetSkillStartTime"] = (it, _) => (it.Act as SkillAct)?.Seen ?? Now, ["StartAimAttack"] = (it, a) => { if (V(a, 1) is { } does) (it.Act as SkillAct)?.Aims(does, V(a, 2), V(a, 3), D(a, 4), N(a, 5)); return null; },
+                ["LaunchAimedEffect"] = (it, a) => (it.Act as SkillAct)?.Strikes(a), ["LaunchAimedProjectile"] = (it, a) => { (it.Act as SkillAct)?.Throws(a); return null; },
+                ["GetAimAttackFrameTime"] = (it, _) => (it.Act as SkillAct)?.AimedAt, ["GetAimOffset"] = (it, _) => (it.Act as SkillAct)?.Row["aim_offset_male"],
+                ["StopTracking"] = (_, _) => null, ["SetDodgePermission"] = (_, _) => null, ["SetJumpPermission"] = (_, _) => null,
                 // buffs
                 ["SetBuffCustomValue"] = (it, a) => { it.Act.Custom["value " + T(a, 1)] = V(a, 2); it.S.Noted(it.Act, T(a, 1), V(a, 2)); return null; }, ["GetBuffCustomValue"] = (it, a) => it.Act.Custom["value " + T(a, 1)],
                 ["GetMaster"] = (it, _) => (it.Act as BuffAct)?.Giver ?? it.Act.Owner.Real, ["GetMasterUID"] = (it, _) => (it.Act as BuffAct)?.Buff.From ?? it.Act.Owner.Real.Uid, ["GetStackNumber"] = (it, _) => (it.Act as BuffAct)?.Buff.Stack ?? 1,
@@ -243,7 +246,7 @@ sealed partial class Fight
                 // number, target, place, what its program gets along, values instead of those of the row, who is spared, who does it, whether the clients hear of it
                 ["LaunchEffect"] = (p, a) => p.S.Launch(V(a, 7) as Figure ?? p.S.DoerOf(p), (int)N(a, 1), V(a, 2) as Figure, V(a, 3) as Spot, V(a, 4) as Lua.Table, V(a, 5) as Lua.Table, p, spared: V(a, 6) as Figure, seen: Lua.True(V(a, 8)), front: V(a, 7) as Figure ?? FrontOf(p))?.It,
                 ["LaunchEffectToPos"] = (p, a) => V(a, 2) is Spot there ? p.S.Launch(V(a, 7) as Figure ?? p.S.DoerOf(p), (int)N(a, 1), null, there, V(a, 5) as Lua.Table, V(a, 6) as Lua.Table, p, seen: Lua.True(V(a, 9)), front: V(a, 7) as Figure ?? FrontOf(p))?.It : null,
-                ["LaunchAimedEffect"] = (p, a) => p.S.Launch(p.Owner, (int)N(a, 1), p.S.Of((p as SkillAct)?.Target ?? 0) ?? p.Owner.Target, (p as SkillAct)?.Aim, null, null, p)?.It,
+                ["LaunchAimedEffect"] = (p, a) => (p as SkillAct)?.Strikes(a),
                 // number, place, what its program gets along, whom it is for
                 ["CreateDummy"] = (p, a) => p.S.Put(p.Owner, (int)N(a, 1), V(a, 2) as Spot ?? p.Owner.Spot, V(a, 3) as Lua.Table, N(a, 4), p)?.Body,
                 ["CastSkillByTID"] = (p, a) => p.S.Order(p.Owner, (int)N(a, 1), V(a, 2), V(a, 3), V(a, 6) as Lua.Table),
@@ -287,8 +290,8 @@ sealed partial class Fight
             public int Map => Real.Enemy?.Map ?? S.F.PlaceOf(Real.Uid)?.Map ?? 0;
             public Spot Spot => Stands?.Copy() ?? Dummy?.Spot ?? (Enemy is { } e ? new(e.Npc.X, e.Npc.Y, e.Npc.Z, e.Npc.Face) : S.F.PlaceOf(Uid) is { } p ? new(p.X, p.Y, p.Z, p.Face) : new(0, 0, 0));
             public Figure? Target => S.Of(Enemy?.Aim ?? S.F.AimOf(Real.Uid)) is { IsGone: false } t ? t : null;
-            public double Most => Enemy?.MaxHp ?? (Dummy is { Stands: true } d ? d.Most : S.F.StatsOf(Uid).Health);
-            public double Health => Enemy?.Hp ?? (Dummy is { Stands: true } d ? d.Health : Math.Round(S.F.LifeOf(Uid) * S.F.StatsOf(Uid).Health));
+            public double Most => Enemy?.MaxHp ?? (Dummy is { Stands: true } d ? d.Most : S.F.HealthOf(Uid));
+            public double Health => Enemy?.Hp ?? (Dummy is { Stands: true } d ? d.Health : Math.Round(S.F.LifeOf(Uid) * S.F.HealthOf(Uid)));
             public bool Fights => Enemy is { } e ? e.Attackers.Count > 0 || e.Aim != 0 : S.F._players.ContainsKey(Real.Uid);
             /// <summary>Whom an enemy likes least comes first. For a player it is the other way round: the enemies who are after him, the angriest one first.</summary>
             public long[] Threats => Enemy is { } e ? [.. e.Attackers.OrderByDescending(p => e.Threat.GetValueOrDefault(p))]
@@ -654,6 +657,12 @@ sealed partial class Fight
             var target = e.Target is { } chosen && help && by.Relation(chosen) < 0 ? by.Real : e.Target;
             bool lying = ((int)D("target_type") & Lying) != 0;
             bool Works(Figure t) => t != e.Spared && (!t.IsGone || lying && t.IsPlayer) && t.Scene == by.Scene && (Suits(by, t, whom) || t == target && t.Dummy is { Stands: true } own && own.Owner == by.Real) && (whom != 7 || InSquad(target ?? by.Real, t)) && Fits(e, t);
+            IEnumerable<Figure> All()
+            {
+                if (!help && !e.OfPlace) foreach (var o in F._enemies.Values) if (o.Scene == by.Scene && !o.Dead && !o.Airy && (!by.Real.IsPlayer || F.Meets(by.Real.Uid, o))) yield return Of(o.Npc.Uid)!;
+                foreach (long pid in whom == 1 ? F.FoesOf(by.Real.Uid) : F.TroopOn(by.Scene)) if (Of(pid) is { } o) yield return o;
+            }
+            if (e.Ray is { } ray) return Struck(e, ray, All().Where(Works), D("range_param1"), range == 7 ? D("range_param2") : D("range_param2") / 2, D("hit_through_actor") == 1 ? Math.Clamp((int)D("max_effected"), 1, 100) : 1);
             if (range <= 1) return target is not null && Works(target) ? [target] : help && target is null && Works(by.Real) ? [by.Real] : [];
             if (whom == 5) return Works(by.Real) ? [by.Real] : [];
             // As in combat/module/effect, get_effect_center_pos: around where the target is now. Only an effect that is meant for a place (1) counts from there. The client of a
@@ -669,12 +678,9 @@ sealed partial class Fight
             }
             double turn = at.W * Math.PI / 180, x = D("range_offset_x"), y = D("range_offset_y");
             var center = new Spot(at.X + x * Math.Cos(turn) - y * Math.Sin(turn), at.Y + x * Math.Sin(turn) + y * Math.Cos(turn), at.Z + D("range_offset_z"), (at.W + D("range_offset_w") + 360) % 360).At(by.Map);
-            var near = new List<Figure>();
-            if (!help && !e.OfPlace) near.AddRange(F._enemies.Values.Where(o => o.Scene == by.Scene && !o.Dead && !o.Airy && (!by.Real.IsPlayer || F.Meets(by.Real.Uid, o))).Select(o => Of(o.Npc.Uid)!));
-            if (whom != 1) near.AddRange(F.TroopOn(by.Scene).Select(Of).OfType<Figure>()); else near.AddRange(F.FoesOf(by.Real.Uid).Select(Of).OfType<Figure>());
             // Whoever is aimed at counts a little further away: the client lets a skill begin from 4 metres whose area is 3 metres deep and takes the player there, and what it tells of his way comes later.
             var prey = e.Root is SkillAct skill ? Of(skill.Target) : target;
-            return [.. near.Where(o => Touches(center, o, range, D, a + (o == prey ? Generous : 0), b) && Works(o)).OrderByDescending(o => o == target).ThenBy(o => o.Spot.Way(at)).Take(Math.Clamp((int)D("max_effected"), 1, 100))];
+            return [.. All().Where(o => Touches(center, o, range, D, a + (o == prey ? Generous : 0), b) && Works(o)).OrderByDescending(o => o == target).ThenBy(o => o.Spot.Way(at)).Take(Math.Clamp((int)D("max_effected"), 1, 100))];
         }
         const double Generous = 60; // an estimate
 
@@ -724,6 +730,7 @@ sealed partial class Fight
             double Of(string name) => Lua.Number(r[name]) is { } n ? Lua.Real(n) : 0;
             bool Is(string name, bool what) => r[name] is bool b && b == what;
             var root = e.Root;
+            if (target.IsPlayer && F._ofGame.ContainsKey(target.Uid)) F.HitInGame?.Invoke(target.Uid, by.Uid, e.Tid);
             bool buff = root.Kind == 2;
             int kind = root == e ? 1 : (int)SourceKind(root); // the client looks the number up in the table of this kind
             double hp = Of("hp");
@@ -819,7 +826,17 @@ sealed partial class Fight
         /// <summary>Whoever is held by something is free again.</summary>
         void Free(Figure who) { foreach (var b in F.Buffs.AllOf(who.Uid)) if (Buffs.KindOf(b.Tid) is { Control: not 0 }) F.Buffs.Alter(who.Uid, b.Uid, stack: 0, why: Buffs.DrivenOut); }
 
-        public void Give(long pid, int buff, long from, int ms, Lua.Table? along = null) => Safely($"buff {buff}", () => Give(Player(pid), buff, from, 1, ms, along));
+        public void Give(long pid, int buff, long from, int ms, Lua.Table? along = null, int stacks = 1) => Safely($"buff {buff}", () => Give(Player(pid), buff, from, stacks, ms, along));
+        /// <summary>One of the properties only programs know goes up, to this at most.</summary>
+        public void Raise(long pid, int property, double by, double most) => Safely($"property {property}", () =>
+        {
+            var who = Player(pid);
+            double has = Lua.Number(who.Property(property)) is { } n ? Lua.Real(n) : 0;
+            who.Set(property, (long)Math.Max(has, Math.Min(most, has + by)));
+        });
+        /// <summary>The health somebody has as long as a buff gives him another one (prop_num_cover_hp_max), 0 for his own.</summary>
+        public double Covered(long pid) => _scopes.GetValueOrDefault(pid) is { } all && all.Exists(s => s.Prop == CoverHealth) && Lua.Number(Sum(0L, all.Where(s => s.Prop == CoverHealth))) is { } n ? Lua.Real(n) : 0;
+        const int CoverHealth = 1584;
         /// <summary>An enemy gives himself a buff, also one no skill leads to.</summary>
         public void Take(Enemy e, int buff, int ms, int stacks = 1, Lua.Table? along = null) => Safely($"buff {buff}", () => { if (Of(e.Npc.Uid) is { } who) Give(who, buff, e.Npc.Uid, stacks, ms, along); });
         public void NameIt(int scene, string name, long uid) => _names[(scene, name)] = uid;
@@ -910,6 +927,7 @@ sealed partial class Fight
         void Pay(Figure who, Lua.Table row)
         {
             PayInBuffs(who, row);
+            PayExtra(who, row);
             if (F.PurseOf(who.Uid) is not { } r) return;
             var costs = new List<Combat.Cost>();
             foreach (var (n, kind) in (row["cost_property"] as Lua.Table)?.Pairs() ?? [])
@@ -920,6 +938,18 @@ sealed partial class Fight
             r.Pay([.. costs]);
             foreach (var (of, was) in before) if (was != r.Has(of)) Told(who, r, of, was);
             foreach (var c in costs) if (c.Of == Resources.OfHealth) F.Bleed(who.Uid, c.Kind switch { 1 => c.Value, 2 => who.Most * c.Value / 100, 3 => who.Health * c.Value / 100, _ => 0 });
+        }
+
+        /// <summary>What the body somebody has for a while lives on: one snowball less.</summary>
+        static void PayExtra(Figure who, Lua.Table row)
+        {
+            foreach (var (n, kind) in (row["cost_property"] as Lua.Table)?.Pairs().ToArray() ?? [])
+            {
+                if (kind is not "MP2" || Lua.Number((row["cost_point_value"] as Lua.Table)?[n]) is not { } value || Lua.Real(value) is not (> 0 and var cost)) continue;
+                double Amount(int property) => Lua.Number(who.Property(property)) is { } has ? Lua.Real(has) : 0;
+                double left = Amount(Resources.Extra);
+                who.Set(Resources.Extra, (long)Math.Max(0, left - (Lua.Number((row["cost_point_type"] as Lua.Table)?[n]) switch { 2L => Amount(Resources.MostExtra) * cost / 100, 3L => left * cost / 100, _ => cost })));
+            }
         }
 
         /// <summary>

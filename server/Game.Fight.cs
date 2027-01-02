@@ -78,20 +78,27 @@ sealed partial class Game
         _fight.StopGesture(me);
         _fight.Sprint(me, cast.Skill);
         _fight.Cast(me, c.Place, cast, began);
+        if (c.Place.Copy?.Contest is { } game && game.Of(me) is { } player) game.Hears(() => game.Play.Used(player, cast.Skill));
         _fight.Soar(me, cast.Skill);
         await LessonCast(c, cast, stop);
     }
 
     /// <summary>
     /// 112: skill, target, the chosen place or nothing, where the player stands, what the program gets along, when. 14: the button that ends another body. 461: the player has
-    /// broken off his skill, and how.
+    /// broken off his skill, and how. 291: he has shot at what the cross points at, see Fight.Aims.cs.
     /// </summary>
     async Task<bool> FormMessage(Connection c, int msg, object?[] a, CancellationToken stop)
     {
-        if (!c.InWorld || msg is not (112 or 14 or 461)) return false;
+        if (!c.InWorld || msg is not (112 or 14 or 461 or 291)) return false;
         long me = Pid(c.Selected!);
         if (_fight.DeathOf(me) is not null) return true;
         if (msg == 14) return _fight.LeaveForm(me);
+        if (msg == 291)
+        {
+            static double Real(object? v) => Lua.Number(v) is { } n ? Lua.Real(n) : double.NaN;
+            if (a is [long which, _, _, _, _, ..] && Real(a[1]) is var time && double.IsFinite(time)) _fight.Aimed(me, which, (long)time, Real(a[2]), Real(a[3]), Real(a[4]));
+            return true;
+        }
         if (msg == 461) { if (a.FirstOrDefault() is long and >= 0 and <= 20 and var how) _fight.BreakOff(me, (int)how); return true; }
         static Place? At(object? v) => (v is Float4 f ? [f.X, f.Y, f.Z, f.W] : v is LuaTable { Array: { Count: >= 3 } t } ? [.. t.Take(4).Select(Lua.Number).Select(n => n is null ? double.NaN : Lua.Real(n))] : (double[]?)null) is { } p
             && p.All(double.IsFinite) && p.All(x => Math.Abs(x) < 1e7) ? new(0, p[0], p[1], p[2], p.Length > 3 ? p[3] : 0) : null;

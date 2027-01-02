@@ -3,7 +3,7 @@ id: SYS-RUNES
 type: system
 implementation: implemented
 reviewed_at: 2027-01-02
-source_digest: c2412190ce72d2514bfd0d4d3927ec55054db607834d5efc931eaa90fce1d491
+source_digest: 5c724b55f00a5c563bbec579c7494d7293b4d831ca798a2b7b6d0965e7422c73
 review_interval_days: 30
 sources: [server/Runes.cs, server/Game.Runes.cs, server/SelfTest.Runes.cs]
 tests: [K94]

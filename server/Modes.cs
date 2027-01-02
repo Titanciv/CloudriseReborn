@@ -36,8 +36,10 @@ static class Modes
         /// <summary>What else one can type behind its word, for the list of games. Answers: what such words ask about, null if they are no question.</summary>
         public string More { get; init; } = "";
         public Func<string[], Line[]?>? Answers { get; init; }
-        /// <summary>Not part of the original, so it only exists where the host wants it.</summary>
+        /// <summary>Not part of the original, so the client has no search for it.</summary>
         public bool Own => Id == 0;
+        /// <summary>The client has all of it, but the western version never let anybody in. Like the own ones it only exists where the host wants it.</summary>
+        public bool Extra { get; init; }
     }
 
     /// <summary>A line of text with names of the client in it, which each client shows in its own language. {1} is the first of them. They stand there as the tables have them: L("...").</summary>
@@ -54,7 +56,7 @@ static class Modes
     /// <summary>All games this content has maps for. Which of them are open is up to the host.</summary>
     public static IEnumerable<Mode> All => MoreForTest is null ? Known.Value : Known.Value.Concat(MoreForTest);
     public static IEnumerable<Mode> Open => All.Where(IsOpen);
-    public static bool IsOpen(Mode m) => Rules.Enabled && (!m.Own || Rules.OwnGames) && !Rules.Closed.Contains(m.Word, StringComparer.OrdinalIgnoreCase);
+    public static bool IsOpen(Mode m) => Rules.Enabled && (!m.Own && !m.Extra || Rules.OwnGames) && !Rules.Closed.Contains(m.Word, StringComparer.OrdinalIgnoreCase);
     public static Mode? Of(string word) => All.FirstOrDefault(m => m.Word.Equals(word, StringComparison.OrdinalIgnoreCase));
     public static Mode? Of(long search) => search <= 0 ? null : All.FirstOrDefault(m => m.Id == search);
 
@@ -78,7 +80,7 @@ static class Modes
     }
 
     /// <summary>
-    /// What the host may change. OwnGames: also those that never were in the original, like the Boss-Rush. Closed: words of games nobody can play. WaitSeconds: how long the last one who signed up waits for
+    /// What the host may change. OwnGames: also those that never were in the western version, like the Boss-Rush and the snowball fight. Closed: words of games nobody can play. WaitSeconds: how long the last one who signed up waits for
     /// more before a game begins that is not full.
     /// </summary>
     public sealed record Settings
@@ -170,6 +172,12 @@ abstract partial class Play
     /// <summary>Ten times a second while it runs.</summary>
     public virtual void Tick(long now) { }
     public virtual void Fell(Game.Contestant p, Game.Contestant? by) { }
+    /// <summary>He stands at his start again. What he had from the game and lost with his life he gets here.</summary>
+    public virtual void Risen(Game.Contestant p) { }
+    /// <summary>An effect of another player, or one's own, has hit somebody. Which one it was is the number in the tables of the client.</summary>
+    public virtual void Struck(Game.Contestant p, Game.Contestant? by, int effect) { }
+    /// <summary>He uses a skill.</summary>
+    public virtual void Used(Game.Contestant p, int skill) { }
     /// <summary>An enemy has been defeated. By: who has struck him last.</summary>
     public virtual void Slain(Enemy enemy, Game.Contestant? by) { }
     /// <summary>A player has clicked on something the game has put there.</summary>
@@ -187,12 +195,12 @@ abstract partial class Play
     public virtual IEnumerable<(int Tid, int Count)> Prize(Game.Contestant p, int place) => [];
 
     /// <summary>All games there are. Each says what it is, or null if this content cannot show it.</summary>
-    internal static IEnumerable<Func<Modes.Mode?>> Games() => [SkyRace.Mode, CloudRun.Mode, Horde.Mode, BossRush.Mode];
+    internal static IEnumerable<Func<Modes.Mode?>> Games() => [SkyRace.Mode, CloudRun.Mode, Horde.Mode, Snow.Small, Snow.Large, PumpkinHunt.Mode, BossRush.Mode];
     /// <summary>Figures of the client that games put up and that stand on none of their maps, for the export.</summary>
-    internal static readonly int[] Figures = [];
+    internal static readonly int[] Figures = [Snow.Dummy];
     /// <summary>
-    /// What games give a player that hangs on no bar of skills, for the export of the programs (rows-games.bin). All bars are in there anyway. The buffs of the pumpkin banquet of Halloween are, which is still to
-    /// be built: the spirit and the seeker, their shapes and shots, flying, and who is marked.
+    /// What games give a player that hangs on no bar of skills and is no buff with a bar, for the export of the programs (rows-games.bin). Those are in there anyway. At the banquet of the pumpkins: the shape of a
+    /// spirit, what it stands, its flight and its sight, the arrows, the bright edge of a thing, and how somebody fades away.
     /// </summary>
     internal static readonly (string Kind, int Id)[] Programs = [.. new[] { 4478, 4501, 4511, 4522, 4545, 4549, 4570, 4571, 4594, 4645, 5175 }.Select(b => ("buff", b)), ("skill", 2632), ("skill", 2697), ("effect", 12640016)];
 }

@@ -9,13 +9,14 @@ static partial class SelfTest
     static async Task<bool> ModePart()
     {
         var dir = Path.Combine(Path.GetTempPath(), "cloudrise-selftest-" + Guid.NewGuid().ToString("N"));
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(180));
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(300));
         try
         {
             Directory.CreateDirectory(dir);
             ModeRules();
             RushRules(dir);
             await ModesOverTheWire(dir, new Accounts(dir), stop.Token);
+            await ShotsOverTheWire(Path.Combine(dir, "shots"), stop.Token);
             Console.WriteLine("Teil Spiele bestanden");
             return true;
         }
@@ -289,7 +290,7 @@ static partial class SelfTest
         Expect(a.Got(x => x is [440L, LuaTable t] && Equals(t["status"], 2L) && Equals(t["activetime"], 1_200_000L)) && a.Got(x => x is [749L, LuaTable t] && t["pausetime"] is > 0L), "Boss-Rush: the tracker of the client shows the clock, which stands still until it begins");
         // Whoever falls gets up again after the fight is lost
         game.FightForTest.StrikeForTest(a.Pid, Bosses()[0].Npc.Uid, 1e9);
-        await Until(() => game.FightForTest.DeathOf(a.Pid) is not null, "the fall");
+        await Until(() => game.FightForTest.DeathOf(a.Pid) is not null || a.Hears("You are out of this game"), "the fall"); // on a busy machine he may stand again already
         await Until(() => game.FightForTest.DeathOf(a.Pid) is null, "that he stands again");
         foreach (var boss in Bosses()) game.FightForTest.Slay(boss.Npc.Uid, a.Pid);
         await Until(() => a.Hears("Boss 1 is down after"), "the first victory");

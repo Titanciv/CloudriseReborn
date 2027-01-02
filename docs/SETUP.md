@@ -118,7 +118,7 @@ The arena, fights of two teams, is set under `arena`: whether it is open all day
 take, how long somebody waits for more players before a smaller match begins, and a factor for the seals a victory gives. The ranks and the seals themselves
 come from the game, the rounds and times are rules of this server.
 
-Small games, such as the flying competition, stand under `modes`. `ownGames` opens those that never were in the original, like the Boss-Rush, `closed` takes
+Small games, such as the flying competition, stand under `modes`. `ownGames` opens those that never were in the western version, like the Boss-Rush and the snowball fight, `closed` takes
 single ones away, and `prizes` gives items for a place or for points. All of it and an example are under [small games](03-Systems/Modes.md#settings).
 
 `skillsByLevel` decides when the skills of a class come: with `true` one after the other with the level of the character and with some quests, as in

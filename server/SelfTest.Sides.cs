@@ -51,9 +51,9 @@ static partial class SelfTest
         {
             ("skill", Sides.Switch) => Row(("cast_time", 100L), ("launch_time", 10L), ("cast_distance", 0L)),
             ("skill", Strikes) => Skill(1), ("skill", Heals) => Skill(2), ("skill", Bursts) => Skill(3),
-            ("effect", 1) => Row(("effect_type", 4L), ("IFF", 1L), ("target_relation", 1L), ("range_type", 1L), ("ratio1", 9.0), ("pvpratio1", 2.0), ("resource", 1L)),
+            ("effect", 1) => Row(("effect_type", 4L), ("IFF", 1L), ("target_relation", 1L), ("range_type", 1L), ("property1", 17L), ("ratio1", 9.0), ("pvpratio1", 2.0), ("resource", 1L)),
             ("effect", 2) => Row(("effect_type", 5L), ("IFF", 2L), ("target_relation", 2L), ("range_type", 1L), ("property1", 95L), ("ratio1", 1.0), ("resource", 1L)),
-            ("effect", 3) => Row(("effect_type", 4L), ("IFF", 1L), ("target_relation", 1L), ("range_type", 2L), ("range_param1", 1000L), ("max_effected", 10L), ("ratio1", 1.0), ("resource", 1L)),
+            ("effect", 3) => Row(("effect_type", 4L), ("IFF", 1L), ("target_relation", 1L), ("range_type", 2L), ("range_param1", 1000L), ("max_effected", 10L), ("property1", 17L), ("ratio1", 1.0), ("resource", 1L)),
             _ => null,
         }));
         var (rests, hints, beaten) = (new List<(int, int)>(), new List<string>(), new List<(long, long)>());

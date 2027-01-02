@@ -3,10 +3,10 @@ id: SYS-MODES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 5f856f975cedab01f466a734731e76b3b06621015d73888eeffc799759f771b9
+source_digest: c4293b48925045ff3a75f0126154fd94c0136879044f14e075d758aab3809ebc
 review_interval_days: 30
-sources: [server/Modes.cs, server/Game.Modes.cs, server/Fight.Modes.cs, server/Content.Modes.cs, server/Play.SkyRace.cs, server/Play.CloudRun.cs, server/Play.Horde.cs, server/Play.BossRush.cs, server/Rush.cs]
-tests: [T47, T48, W82, W83, W84]
+sources: [server/Modes.cs, server/Game.Modes.cs, server/Fight.Modes.cs, server/Content.Modes.cs, server/Play.SkyRace.cs, server/Play.CloudRun.cs, server/Play.Horde.cs, server/Play.BossRush.cs, server/Play.Snow.cs, server/Play.Pumpkins.cs, server/Rush.cs]
+tests: [T47, T48, W82, W83, W84, W85, W86]
 ---
 # Small games
 
@@ -32,9 +32,19 @@ A fault in the rules of one game ends this one game, everybody is brought back, 
 | `race` | Flying competition (search 70, three maps) | Rings in their order, whoever is through the last one first has won. The boosts of the course are missing |
 | `clouds` | Through the Clouds and the Storm (search 85) | Collect the balls on the way down. What each kind was worth is our own guess |
 | `horde` | Demon Elimination (search 31, map 2504), one to five players | Five camps around a bay with 492 sailors, where the original had them. A camp is taken when nine of ten are gone, a portal leads back from it, and with all five taken the group has won. Twenty minutes, our own guess |
+| `pumpkins` | Great Golden Pumpkins Banquet (search 215, map 2053), the hide and seek of Halloween, up to ten players | See [below](#the-banquet-of-the-pumpkins). Open all year unless the host closes it |
+| `snow`, `snowfield` | Driving Snow (searches 50 and 51), a snowball fight of up to five or ten players | See [below](#the-snowball-fight). The client has all of it, but the western version never opened it: only where the host wants it |
 | `rush` | Boss-Rush | Our own, never in the original. Only where the host wants it |
 
 None of them has been seen in the real client yet.
+
+### The snowball fight
+
+Everybody is a snowman and throws at everybody else. What he can do comes from the programs of the client (buff 1201, skills 381 to 384): 120 health, 10 to 15 for a hit, twice as much on the head, 80 for the large one every fifteen seconds, which also hits whoever stands beside it, and new snowballs by himself after the last of 24. Where one begins and the 36 blocks of ice of the small map come from the [tables of the original](Original-Tables.md). A point for everybody one knocks over, back after three seconds at the place farthest from the others, five minutes: those are our own. Whoever is alone finds five snowmen that hold still.
+
+### The banquet of the pumpkins
+
+One side are pumpkin spirits. They see what around them they can become (Q), become it by using it, and fly for a while (E). After half a minute the others come in. They throw a pumpkin that shows whoever hides within two metres of where it lands (Q), and two arrows are the end of a spirit (E, held and let go). All of that are programs of the client, and 80 things and 36 sweets lie where they did. Players wrote down how it went: four minutes, the spirits have won if one of them is left, and points for the time, for sweets and for everybody who is found. How many points that are (1 a second, 10 and 60) and that a sweet is back after twenty seconds are our own. Whoever is alone is a spirit for the first half and a seeker for the second.
 
 ### Boss-Rush
 
@@ -51,7 +61,7 @@ Under `modes` in `server.json`, all of them optional. The [window of the game ma
 | Name | Meaning | If missing |
 |---|---|---|
 | `enabled` | Small games at all | true |
-| `ownGames` | Also those that never were in the original | false |
+| `ownGames` | Also those that never were in the western version | false |
 | `closed` | Words of games nobody can play | none |
 | `waitSeconds` | How long the last one who signed up waits for more | 30 |
 | `countdownSeconds` | The countdown before a game | 10 |
@@ -78,15 +88,23 @@ sealed class Skirmish : Play
 ```
 
 - `Modes.FromClient` takes the number of players, the maps and the level from the search of the client. Without one in the original: `new Modes.Mode("word", 0, "Title", maps, teams, size, level, ...)`, which only exists with `ownGames`.
-- The server calls everything one after another: `Prepare` when all are there, `Begin`, `Tick` ten times a second, `Fell`, `Slain`, `Touched`, `Left`, then `End`. Nothing in a game needs a lock.
+- The server calls everything one after another: `Prepare` when all are there, `Begin`, `Tick` ten times a second, `Fell`, `Risen`, `Struck`, `Used`, `Slain`, `Touched`, `Left`, then `End`. Nothing in a game needs a lock.
 - `Of` is the game with its players, and has the tools: `Put` a figure of the client somewhere, `Away` with it, a `Foe` to fight (`crowd` if there are hundreds, then each client only has those around its player), `Hint` large letters, `CountDown`, `Move` somebody, `Renew` him, `Give` and `Take` a buff, a `Bar` of skills in place of his own, `MoveOn` to another map, `Show` a value on the board.
+- Another body: most games of the client have a buff that makes one into a snowman, a pumpkin or a hunter. `Give` it, and its bar, its health and its second energy come along, with [shots at the cross](Programs.md#shots-at-the-cross) and all. `Wear` is any body one likes, `Plain` his own again, `NeverFalls` for somebody who is only out of the game and not dead, `Raise` for more of that energy, `Glow` for a bright edge around a thing. With the end everybody is himself again.
 - A game whose board does not exist can use the tracker of the client for timed trials, with a goal, a counter and a clock that can stand still: `Track`, `Counted`, `Halt`, `TrackOver`.
 - Whoever has `Of.Play.Order` as it is gets the places from who was first at the goal (`Done`), then from the points.
-- Other skills: the export has those of every bar the client can put in place of somebody's own, with their effects and buffs (`rows-games.bin`), so `Bar` works for all games. What hangs on no bar belongs into `Play.Programs`.
+- Other skills: the export has those of every bar the client can put in place of somebody's own, and every buff that brings such a bar, with their effects (`rows-games.bin`), so `Bar` and `Give` work for all games. What hangs on no bar belongs into `Play.Programs`, a figure that stands on none of the maps into `Play.Figures`.
 - Places on the map: the client has the figures of its games, and with the [tables of the original server](Original-Tables.md) also where they stood. `Modes.LookOf` has their looks.
 - A test: put the game into `Modes.MoreForTest` or play one of the real ones, see [SelfTest.Modes.cs](../../server/SelfTest.Modes.cs).
 
-Searches whose maps, board and figures are known and that wait for somebody: Driving Snow (50), Duck Fight (88), Great Golden Pumpkins Banquet (215), Sunshine Circle (23), Dragonboat Race (147), Water Balloon Fight (207), Bird Brawl (187), World of Delicacies (130).
+Searches whose maps, board and figures are known and that wait for somebody: Duck Fight (88), Sunshine Circle (23), Dragonboat Race (147), Water Balloon Fight (207), Bird Brawl (187), World of Delicacies (130).
+
+**Duck Fight** is the large one: everybody against everybody on a beach that gets smaller, up to 100 teams of five. Nearly all of it is in the client and runs with what is here now, only the rules are missing:
+
+- Map 2547. The tables of the original have 75 chests there, 53 of level 3, 13 of level 4 and 9 of level 5, and one boss.
+- Buff 1922 is the duck before the game with the bar 180, buff 1918 the one in it with the bar 179. Skills 827 to 830 are four water guns (shots at the cross), 843 to 846 change between them, 850 to 853 fill them again, 831 to 833 and 849, 854, 855 are three telescopes, 834 and 835 things to throw, 836 to 838 give air, 839, 856, 857 are three shields and 840, 858, 859 three helmets.
+- Buffs 1940 to 1946 say which gun and which telescope somebody has found. 1925 to 1927 and 1933 to 1939 are what one can wear or improve, 1928 hurts whoever is outside, 1929 is somebody who has been knocked over and waits for a friend, 1930 the winner, 1931 somebody who looks on.
+- The circles on the map draw themselves (addons/SnowBattleGround, also for map 2018) from the values `SnowBG.SecurityZone.CurrX`, `CurrY`, `CurrZ`, `CurrRadius`, `CurrRefreshTimeSec`, the same with `Next`, and `StageIndex`. `SnowBG.GamePlayPhase` is 0 before, 1 during and 2 after the game, `PlayersCount`, `ValidTeamsCount` and `WinnersCount` are the numbers beside it.
 
 ## What the client is told
 
@@ -99,4 +117,4 @@ Searches whose maps, board and figures are known and that wait for somebody: Dri
 
 ## Tests
 
-`--selftest spiele` signs up over the connection, plays a game of two teams, a race through all rings, the run through the clouds, all camps of Demon Elimination and a Boss-Rush with a choice of two, and breaks a game on purpose. `--selftest bossrush` is long and only runs when asked for: every boss in a run of its own, with his programs, until he is down.
+`--selftest spiele` signs up over the connection, plays a game of two teams, a race through all rings, the run through the clouds, all camps of Demon Elimination, a Boss-Rush with a choice of two, a snowball fight and a banquet of the pumpkins shot by shot, and breaks a game on purpose. The last two need `rows-games.bin`, which only an export from an installed client writes. `--selftest bossrush` is long and only runs when asked for: every boss in a run of its own, with his programs, until he is down.

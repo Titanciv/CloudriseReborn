@@ -38,7 +38,7 @@ Rules refuse what the server does not believe an ordinary player (`Allowed`). Th
 
 The tab with the dungeons shows the level of equipment each difficulty is made for and chooses whether equipment counts in full there or only up to that level (`dungeons.fitEquipment`, see [Dungeons](Dungeons.md)). It counts at once, also for those who are inside.
 
-The tab with the rules also switches the limits per day and week for loot off and on (`dungeons.lootLimits`, see [Loot](Loot.md)), like the others until the server stops. The same tab opens the [small games](Modes.md) that never were in the original, such as the Boss-Rush (`modes.ownGames`). How long bosses last can be switched there too, `bosses.planned` ([Bosses](Bosses.md#how-long-a-fight-was-meant-to-last)).
+The tab with the rules also switches the limits per day and week for loot off and on (`dungeons.lootLimits`, see [Loot](Loot.md)), like the others until the server stops. The same tab opens the [small games](Modes.md) that never were in the western version, such as the Boss-Rush and the snowball fight (`modes.ownGames`). How long bosses last can be switched there too, `bosses.planned` ([Bosses](Bosses.md#how-long-a-fight-was-meant-to-last)).
 
 ## Own dungeons
 

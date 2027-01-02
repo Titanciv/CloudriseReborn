@@ -81,7 +81,7 @@ static partial class SelfTest
             ("buff", 1080017) => Row(("duration", 6000L), ("max_stack", 5L)),
             ("skill", 1054026 or 1054027) => Row(("launch_time", 300L), ("cast_target_relation", 1L), ("ie_id", Lua.Table.Of(900112L)), ("ie_time", Lua.Table.Of(50L))),
             ("skill", 900323) => Row(("launch_time", 20L), ("cast_distance", 2000L), ("ie_id", Lua.Table.Of(900113L)), ("ie_time", Lua.Table.Of(5L))),
-            ("effect", 900113) => Row(("effect_type", 4L), ("IFF", 1L), ("range_type", 1L), ("ratio1", 1.0)),
+            ("effect", 900113) => Row(("effect_type", 4L), ("IFF", 1L), ("range_type", 1L), ("property1", 17L), ("ratio1", 1.0)),
             ("effect", 900112) => Row(("effect_type", 5L), ("IFF", 2L), ("range_type", 1L), ("target_relation", 2L), ("target_require", 2L), ("basic_value", 10L)),
             ("buff", 1090002) => Row(("duration", 0L), ("max_stack", 1L)),
             _ => null,

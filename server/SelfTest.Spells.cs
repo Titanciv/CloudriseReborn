@@ -102,6 +102,7 @@ static partial class SelfTest
             arrives = Environment.TickCount64 + 50;
             fight.Cast(pid, at, new(skill, enemy.Npc.Uid, body));
             bool Passed() => skill == 1033018 ? fight.HasMarkerForTest(pid)
+                : skill == 1043103 ? fight.HasMarkForTest(pid, enemy.Npc.Uid, 14) // it only slows, its effect is a share of nothing
                 : combo ? Volatile.Read(ref followUp)
                 : enemy.Practised.TryGetValue(pid, out var hit) && hit.Damage > 0;
             for (int i = 0; i < 80 && !Passed(); i++)

@@ -23,7 +23,7 @@ Unread: the notes of 2.1 itself, a PDF that no longer loads, and 2.1.1, 2.1.6, 2
 | [PET-002](../05-Development/Tasks/PET-002.md) | Names and skills of companions | [2.0.5](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4347669995456591741) made companions purely visual, and the client's code for a new name calls a function that is not there. |
 | [TRM-001](../05-Development/Tasks/TRM-001.md) | Memory Box | Closed with 2.0, see [Dungeons](../03-Systems/Dungeons.md#no-trial-memories-in-version-21). |
 
-No trace at all was found of better mounts or of two riders ([MNT-001](../05-Development/Tasks/MNT-001.md)). That task waits until somebody has a source. Parts that fall away: the snowball fight of [EVT-004](../05-Development/Tasks/EVT-004.md), never open in the weekly plan, and the weekend battle of [CMP-001](../05-Development/Tasks/CMP-001.md), hidden in the menu.
+No trace at all was found of better mounts or of two riders ([MNT-001](../05-Development/Tasks/MNT-001.md)). That task waits until somebody has a source. Parts that fall away: the snowball fight of [EVT-004](../05-Development/Tasks/EVT-004.md), never open in the weekly plan (an extra for hosts who want it, [MIN-005](../05-Development/Tasks/MIN-005.md)), and the weekend battle of [CMP-001](../05-Development/Tasks/CMP-001.md), hidden in the menu.
 
 ## Part of it, and what comes first
 

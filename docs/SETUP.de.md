@@ -119,7 +119,7 @@ Die Arena, also Kämpfe zweier Gruppen, steht unter `arena`: ob sie den ganzen T
 und das Herunterzählen dauern, wie lange jemand auf weitere Spieler wartet, bevor ein kleinerer Kampf beginnt, und ein Faktor für die Siegel eines Siegs. Die
 Ränge und die Siegel selbst kommen aus dem Spiel, die Runden und Zeiten sind Regeln dieses Servers.
 
-Kleine Spiele wie das Wettfliegen stehen unter `modes`. `ownGames` öffnet auch die, die es im Original nie gab, zum Beispiel den Boss-Rush, `closed` nimmt
+Kleine Spiele wie das Wettfliegen stehen unter `modes`. `ownGames` öffnet auch die, die es in der westlichen Version nie gab, zum Beispiel den Boss-Rush und die Schneeballschlacht, `closed` nimmt
 einzelne weg, und `prizes` verteilt Gegenstände für einen Platz oder für Punkte. Alles dazu steht mit Beispiel unter [kleine Spiele](03-Systems/Modes.md#settings).
 
 `skillsByLevel` bestimmt, wann die Fähigkeiten einer Klasse kommen: mit `true` nach und nach mit der Stufe der Figur und mit manchen Aufträgen, wie im

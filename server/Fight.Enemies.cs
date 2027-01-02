@@ -466,31 +466,37 @@ sealed partial class Fight
         return _stage?.Struck(pid, from, ref damage, critical, effect);
     }
 
+    /// <summary>How much health a player has: his own, or what a buff puts in its place.</summary>
+    double HealthOf(long pid) => _stage?.Covered(pid) is > 0 and var covered ? covered : statsOf(pid).Health;
+
     /// <summary>The damage is known, and the programs have been asked.</summary>
     void Harm(long pid, long from, double damage, bool critical, int source, int effect, bool buff, List<(long Pid, long Death)> fell, Lua.Table? told, int kind = 0, Combat.Jolt? jolt = null, bool focused = true, long broken = 0)
     {
         if (_fallen.ContainsKey(pid) || where(pid) is not { } at) return;
-        var stats = statsOf(pid);
+        double most = HealthOf(pid);
+        // What an enemy takes is worked out from the own health of a player. In another body it is the same share of that one.
+        if (most != statsOf(pid).Health && _enemies.ContainsKey(from)) damage = Math.Round(damage * most / statsOf(pid).Health);
         Halt(pid);
         Wake(pid);
         var p = Fighting(pid, Environment.TickCount64);
         if ((OtherRules ?? Config.Now.Enemies).Damage is not 1 and var strength && _enemies.ContainsKey(from)) damage = Math.Round(damage * strength);
         var absorbed = Buffs.Absorb(pid, damage);
-        damage = Math.Min(damage - absorbed.Sum(s => s.Amount), Math.Ceiling(p.Part * stats.Health));
+        damage = Math.Min(damage - absorbed.Sum(s => s.Amount), Math.Ceiling(p.Part * most));
         double was = p.Part;
         // Less than half a point is nothing. The sum of shares misses 0 by a hair now and then, and somebody would stand there without any health.
-        p.Part = p.Part * stats.Health - damage < 0.5 ? 0 : p.Part - damage / stats.Health;
-        if (p.Part <= 0 && _stage?.Saves(pid, from == pid ? 3 : _enemies.ContainsKey(from) ? 1 : 2, from, damage) is > 0 and var left) p.Part = Math.Min(1, left / stats.Health);
+        p.Part = p.Part * most - damage < 0.5 ? 0 : p.Part - damage / most;
+        if (p.Part <= 0 && _stage?.Saves(pid, from == pid ? 3 : _enemies.ContainsKey(from) ? 1 : 2, from, damage) is > 0 and var left) p.Part = Math.Min(1, left / most);
         var lost = p.Part <= 0 && FoeOf(pid) == from ? _duels[pid] : null;
         if (lost is null && from != pid && !_enemies.ContainsKey(from) && Foes(pid, from)) Brawl(pid, from);
-        if (lost is not null) p.Part = 1 / stats.Health; // nobody falls in a duel
+        if (lost is not null) p.Part = 1 / most; // nobody falls in a duel
         if (p.Part <= 0 && _kept.TryGetValue(pid, out int times)) (p.Part, _kept[pid]) = (1, times + 1);
         messageToViewers(at.Scene, pid, World.HitMessage(from, pid, damage, source, effect, critical, buff, absorbed, kind: kind, jolt: jolt, focused: focused, broken: broken));
+        if (p.Part <= 0 && Remains(pid, from, at.Scene, p)) return;
         if (p.Part <= 0) { if (_brawls.ContainsKey(from)) Beaten?.Invoke(pid, from, [.. _strikers.GetValueOrDefault(pid, []).Append(from).Distinct()]); _stage?.Fell(pid, from); fell.Add((pid, MarkFallen(pid, at.Scene, true))); return; }
         frameToViewers(at.Scene, pid, World.SyncUpdate, World.Health(pid, p.Part, true));
         if (absorbed.Length > 0) Pace(pid);
         if (kind == 5 && _enemies.ContainsKey(from)) Burns(pid, source);
-        _stage?.Changes(pid, 1458, Math.Round(was * stats.Health), Math.Round(p.Part * stats.Health));
+        _stage?.Changes(pid, 1458, Math.Round(was * most), Math.Round(p.Part * most));
         if (lost is not null && FoeOf(pid) == from) Decide(lost, from);
     }
 
@@ -498,7 +504,7 @@ sealed partial class Fight
     void Bleed(long pid, double amount)
     {
         if (amount <= 0 || !_players.TryGetValue(pid, out var p) || p.Part <= 0 || where(pid) is not { } at) return;
-        double health = statsOf(pid).Health, was = p.Part;
+        double health = HealthOf(pid), was = p.Part;
         p.Part = Math.Max(Math.Min(was, 1 / health), was - amount / health);
         frameToViewers(at.Scene, pid, World.SyncUpdate, World.Health(pid, p.Part, true));
         _stage?.Changes(pid, 1458, Math.Round(was * health), Math.Round(p.Part * health));

@@ -3,9 +3,9 @@ id: SYS-PROGRAMS
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 97c4448dafa8fa337882c765c79e96b30112fbf16de518d90f88993c51fecde8
+source_digest: 45d1ab508d96e0b4ffbfeb7bb86db63ca78845701b41492b860ab921a8bf6485
 review_interval_days: 30
-sources: [server/Fight.Hearts.cs, server/Fight.Rescue.cs, server/Fight.Stealth.cs, server/Fight.Ties.cs, server/Fight.Together.cs, server/Lua.cs, server/Library.cs, server/ClientScripts.cs, server/Content.Scripts.cs, server/Fight.Stage.cs, server/Fight.Acts.cs, server/Fight.Figures.cs, server/Fight.Things.cs, server/Fight.Shots.cs, server/Fight.Scripted.cs, server/Fight.Forms.cs, server/Fight.Rows.cs, server/Fight.Creatures.cs, server/TinyMt.cs, server/LuaPatterns.cs]
+sources: [server/Fight.Hearts.cs, server/Fight.Rescue.cs, server/Fight.Stealth.cs, server/Fight.Ties.cs, server/Fight.Together.cs, server/Lua.cs, server/Library.cs, server/ClientScripts.cs, server/Content.Scripts.cs, server/Fight.Stage.cs, server/Fight.Acts.cs, server/Fight.Figures.cs, server/Fight.Things.cs, server/Fight.Shots.cs, server/Fight.Scripted.cs, server/Fight.Forms.cs, server/Fight.Rows.cs, server/Fight.Aims.cs, server/Fight.Creatures.cs, server/TinyMt.cs, server/LuaPatterns.cs]
 tests: [K05, K09, K10, K54, K56, K57, K58, K59, K60, K70, K72, K73, K74, K77, K78, K79, K80, T03, D08, D57, K81, K18, T02, K88]
 ---
 # Skill programs
@@ -39,6 +39,15 @@ When the next skill comes, what was due before still happens, by the two times t
 The [Summoner gameplay overview](https://www.youtube.com/watch?v=Pu9hgtosmDc) describes attacking while moving. For timing, the installed combat/default/instant_effect_default handler distinguishes positive speed, zero and negative fixed delay. Positive speed uses the distance at launch divided by speed and rounds up to milliseconds. The offset pairs 10, 11 and 12 in fly_gfx_params shift the origin with the caster's facing. Counting elevation in the distance is an estimate. Zero resolves immediately. A negative value gives the wait in milliseconds.
 
 Targeted effects use the target position at launch for travel time. Ground areas check occupants at impact. Changing scene visits, the defeat of the target or replacing it invalidates an outstanding hit. This isolation rule is local. Interrupting a boss or breaking its shell only ends what the boss itself had begun, shots on their way to it still land. A pushed target is still hit once, and protection counts at the impact. The server test uses a synthetic 25 m/s projectile at 5 and 15 m. A 900 ms cast takes 600 ms at 50% haste. Flight adds 200 or 600 ms in either case. The test checks the active cast duration and measures cast start to flight scheduling and flight scheduling to impact separately, with 1 ms tolerance for rounding in each interval. Each deadline is relative to when its phase is scheduled, so a late cast can postpone the start of flight. The test allows scheduling delays within its wait for the hit. Compare a moving caster and target on level and sloping ground in [T02](../CLIENT-TESTS.md). Separate projectile actors with their own collision paths are still open. Projectiles that fly by themselves are described under [Enemies](#enemies).
+
+## Shots at the cross
+
+114 skills of the client are aimed with a cross in the middle of the screen: snowballs, the pumpkins of Halloween, the guns of several small games, and in raids ballistas (Clash Over Divine Waters) and a body one gets for a while (Langquan Bridge). Their program calls `StartAimAttack` with the name of a function, and that one starts an effect (`LaunchAimedEffect`) or throws something (`LaunchAimedProjectile`). ([Fight.Aims.cs](../../server/Fight.Aims.cs))
+
+- The client works out by itself where the cross points, a wall or a body included, and tells only that point (message 291). The server starts at the place beside the shooter that the row names (`aim_offset_male`), and everybody else sees the shot by 173.
+- A ray (`range_type` 7) hits the first body in its way, or all of them with `hit_through_actor`. It ends a little behind the point the client has seen, so nobody is hit through a wall. Something that is thrown flies and falls like every other projectile, and its row says what it does where it lands.
+- `hit_pos` in what a program hears of a hit is where the ray met the body. So the snowman's program knows a hit on the head.
+- A skill only has the shots its program asks for, one after the other. The spread of the guns (`SetHipRecoilParam`) is missing, their shots go exactly where the cross points.
 
 ## Every attack from every distance
 
@@ -82,7 +91,9 @@ Buffs 1050041 and 1050042 call a tiger (10000086) and a healer (10000087), an ac
 
 ## Another body and another bar
 
-A buff of type 10 changes the body of a player (`transform_params`: 1 the model, 2 and 12 the sets of moves outside and in a fight), `action_bar_params` gives him a bar in place of his own ones (`skill_transform`). `Fight.Forms` does what the common program of all buffs did on the original server. Companions wait meanwhile and come back. While such a bar lasts the client allows only its skills, and the server accepts them without their having been learned. It ends with a skill of the bar, a right click on the buff if the table allows it, or the button beside the bar if the bar has one (message 14). What a form forbids (jumping, gestures, using items) is not told to the client yet, nor the extra health and energy some bars bring.
+A buff of type 10 changes the body of a player (`transform_params`: 1 the model, 2 and 12 the sets of moves outside and in a fight), `action_bar_params` gives him a bar in place of his own ones (`skill_transform`). `Fight.Forms` does what the common program of all buffs did on the original server. Companions wait meanwhile and come back. While such a bar lasts the client allows only its skills, and the server accepts them without their having been learned. It ends with a skill of the bar, a right click on the buff if the table allows it, or the button beside the bar if the bar has one (message 14). What a form forbids (jumping, gestures, using items) is not told to the client yet.
+
+A buff can also give a body its own health (`prop_num_cover_hp_max`, 1584) and a second energy with a bar (`MP2` in the costs of a skill, property 771 of at most 307). Then blows between players take what stands in the rows, an enemy takes the same share as from the player himself, and the client only begins a skill if the server has told it how much energy is left. A share of an effect without a property (`property1` empty) is a share of nothing, so a fixed amount stays what it is.
 
 ## Skills the client asks for
 

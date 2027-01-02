@@ -38,7 +38,7 @@ static partial class SelfTest
         var boss = fight.Add(new(990050, 990050, 0, 0, 0, 0, []) { Boss = true, Size = 1000, Level = Levels.Last }, 5);
         static Lua.Table Row(params (string Name, object? Value)[] all) { var t = new Lua.Table(); foreach (var (name, value) in all) t[name] = value; return t; }
         static Lua.Table Set(params (long Number, object? Value)[] all) { var t = new Lua.Table(); foreach (var (n, value) in all) t[n] = value; return t; }
-        static Lua.Table Blow(params (string Name, object? Value)[] more) => Row([("effect_type", 1L), ("IFF", 1L), ("target_relation", 1L), ("target_require", 2L), ("range_type", 1L), ("ratio1", 0.01), ("resource", 1L), ("max_effected", 20L), ("threat_rate", 1L), .. more]);
+        static Lua.Table Blow(params (string Name, object? Value)[] more) => Row([("effect_type", 1L), ("IFF", 1L), ("target_relation", 1L), ("target_require", 2L), ("range_type", 1L), ("property1", 17L), ("ratio1", 0.01), ("resource", 1L), ("max_effected", 20L), ("threat_rate", 1L), .. more]);
         static Lua.Table Uses(long effect) => Row(("launch_time", 200L), ("ie_id", Lua.Table.Of(effect)), ("ie_time", Lua.Table.Of(0L)));
         Lua.Table? RowOf(string kind, int id) => (kind, id) switch
         {

@@ -672,14 +672,14 @@ sealed partial class Fight
         int _effects;
 
         /// <summary>An effect starts. Values given along replace those of its row.</summary>
-        public EffectAct? Launch(Figure by, int id, Figure? target, Spot? at, Lua.Table? custom, Lua.Table? values, Act? source, Figure? spared = null, bool seen = false, Figure? front = null)
+        public EffectAct? Launch(Figure by, int id, Figure? target, Spot? at, Lua.Table? custom, Lua.Table? values, Act? source, Figure? spared = null, bool seen = false, Figure? front = null, Ray? ray = null)
         {
             if (Row(by.Real.Uid, "effect", id) is not { } row) { Tell($"effect {id} has no row"); return null; }
             if (_second != Clock / 1000) (_second, _effects) = (Clock / 1000, 0);
             if (_running >= Deepest || ++_effects > MostEffects) { Tell($"effect {id}: too many effects at once"); return null; }
             row = row.Copy(true);
             foreach (var (key, value) in values?.Pairs() ?? []) row[key] = value;
-            var act = new EffectAct(this, by, id, row, target, at, custom, source, front) { Spared = spared };
+            var act = new EffectAct(this, by, id, row, target, at, custom, source, front) { Spared = spared, Ray = ray };
             if (seen) Announce(act, by, target, at, custom, values);
             Soon(act.Begin);
             return act;

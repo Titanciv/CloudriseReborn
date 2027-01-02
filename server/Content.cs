@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 157; // raise it when the exported files change, then they are created again
+    public const int Version = 158; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -1908,7 +1908,7 @@ static partial class Content
             if (give.Count > 0) gives[id] = [.. give];
             var list = new List<Combat.Hit>();
             foreach (var (n, v) in Sub(s, "ie_id") ?? [])
-                if (v is long effect && Sub(t["instant_effect"], effect) is { } e && Int(e, "effect_type") is >= 1 and <= 4 && Int(e, "IFF") == 1 && Num(e, "ratio1") > 0)
+                if (v is long effect && Sub(t["instant_effect"], effect) is { } e && Int(e, "effect_type") is >= 1 and <= 4 && Int(e, "IFF") == 1 && Num(e, "ratio1") > 0 && Int(e, "property1") != 0) // without a property it is a share of nothing
                     list.Add(new((int)effect, When(n, e), Int(e, "range_type"), Num(e, "range_param1"), Num(e, "range_param2"), Num(e, "ratio1"), Int(e, "max_effected"), Num(e, "basic_value"), Int(e, "effect_type") == 4, Unless(e), DentOf(e), JoltOf(e), Int(e, "target_require"), Num(e, "range_offset_w"), Num(e, "range_offset_x"), Num(e, "range_offset_y")));
             // Projectiles and scripts are not evaluated yet: such a skill hits its target once.
             if (list.Count == 0 && Int(s, "cast_target_relation") == 1 && Ints(Sub(s, "ie_id")) is { Length: > 0 } any) list.Add(new(any[0], 300, 1, 0, 0, 1, 1));

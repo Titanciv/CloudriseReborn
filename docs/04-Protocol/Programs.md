@@ -6,7 +6,9 @@
 |---|---|---|
 | 151 | Server | Effect only the server knows: template, values, by, target, place, custom data, source kind (1 skill, 2 buff, 3 passive, 4 item, 5 thing, 6 projectile), source actor, number, counter, master |
 | 77 | Server | Where a projectile starts: actor, (start of the skill << 8) + number, place, pitch, time |
-| 452, 122 | Server | Projectile begins or disappears: actor, the same number, 1 with whom it hit |
+| 452, 122 | Server | Projectile begins or disappears: actor, the same number, 1 with whom it hit. The client that has shot knows its projectile by its own start of the skill |
+| 291 | Client | A shot at what the cross points at: (start of the skill by its own clock << 8) + which shot, time of its last step, x, y, z of the point |
+| 173 | Server | The same for everybody else who sees the shooter: actor, number by the clock of the server, time, x, y, z. His own client gets none |
 | 264 | Server | Ends a move that 74 has started |
 | 74, 469, 516 | Server | Show a move or an effect of an actor, end both |
 | 11, 498, 105 | Server | Beam between two actors |

@@ -120,6 +120,13 @@ sealed partial class Game
             c?.Post(World.ScriptFrame, Pickle.Pack(World.ChatMessage, 60L, "", $"Come back to the flag within {seconds} seconds, or the duel is lost", null));
         };
         _fight.Cooling = _cooldowns;
+        _fight.TellsOthers = (scene, owner, message) =>
+        {
+            var frame = Pickle.Pack(message);
+            lock (_world) foreach (var o in Viewers(owner, scene)) if (o.Selected is not { } me || Pid(me) != owner) o.Post(World.ScriptFrame, frame);
+        };
+        _fight.HitInGame = (pid, by, effect) => { if (Player(pid)?.Place.Copy?.Contest is { } game && game.Of(pid) is { } p) game.Hears(() => game.Play.Struck(p, game.Of(by), effect)); };
+        _fight.StruckDown = (pid, by) => { if (Player(pid)?.Place.Copy?.Contest is { } game && game.Of(pid) is { } p) game.Hears(() => game.Play.Fell(p, game.Of(by))); };
         _fight.Recorded = (scene, record, key, value, pid) => _instances.ByUid(scene)?.Contest?.Show(Modes.Board.Value(record, pid, key), value);
         _fight.MealEnded = pid => _ = Task.Run(() => MealOver(pid));
         _fight.ToOthers = (scene, who, type, frame) => { lock (_world) foreach (var o in Viewers(who, scene)) if (o.Selected is not { } a || Pid(a) != who) o.Post(type, frame); };
@@ -173,7 +180,10 @@ sealed partial class Game
     readonly SharedBank _shared;
     readonly AuctionHouse _auction;
     readonly Cooldowns _cooldowns = new();
-    public Task RunWorld(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMatches(stop), RunContests(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunSight(stop), RunReports(stop));
+    Task? _goesOn;
+    /// <summary>Everything that goes on by itself. Only once, whoever asks for it: a test that lets a server run and its world as well would have everything twice.</summary>
+    public Task RunWorld(CancellationToken stop) { lock (_playing) return _goesOn ??= GoesOn(stop); }
+    Task GoesOn(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMatches(stop), RunContests(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunSight(stop), RunReports(stop));
 
     readonly HashSet<Task> _playing = [];
 

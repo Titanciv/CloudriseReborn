@@ -57,7 +57,7 @@ static partial class SelfTest
             ("skill", 900335) => Row(("cast_target_relation", 1L), ("cast_distance", 2500L), ("launch_time", 10L), ("ie_id", One(900135L)), ("ie_time", One(0L)), ("cost_property", Lua.Table.Of("HP", "KP2")), ("cost_point_type", Lua.Table.Of(2L, 1L)), ("cost_point_value", Lua.Table.Of(40L, 35L))),
             ("skill", 900336) => Row(("launch_time", 10L), ("ie_id", One(900136L)), ("ie_time", One(0L))),
             ("effect", 900133) => Gives(5), ("effect", 900134) => Gives(6),
-            ("effect", 900135) => Row(("effect_type", 1L), ("IFF", 1L), ("target_relation", 1L), ("range_type", 1L), ("ratio1", 1.0), ("resource", 1L)),
+            ("effect", 900135) => Row(("effect_type", 1L), ("IFF", 1L), ("target_relation", 1L), ("range_type", 1L), ("property1", 17L), ("ratio1", 1.0), ("resource", 1L)),
             ("effect", 900136) => Row(("effect_type", 5L), ("IFF", 2L), ("target_relation", 5L), ("range_type", 1L), ("property1", 1001L), ("ratio1", 0.1), ("resource", 1L)),
             // Two buffs that give a point again and again
             ("buff", 900631) => Row(("max_stack", 1L), ("duration_effect", One(900133L)), ("duration_effect_first", One(0L)), ("duration_effect_interval", One(300L)), ("duration_effect_interval_acc", One(true))),

@@ -30,12 +30,15 @@ sealed partial class Fight
         readonly Dictionary<long, int[]> _waiting = []; // by the number of the buff
 
         static object? In(Lua.Table row, string name, long at) => (row[name] as Lua.Table)?[at];
+        /// <summary>The body a buff makes. One that gets it along from a program has it in its values instead of its row.</summary>
+        static object? OfBody(Buffs.Active b, Lua.Table row, long at) => b.Values?["transform_params"] is LuaTable own ? at <= own.Array.Count ? own.Array[(int)at - 1] : own[at] : In(row, "transform_params", at);
+        static bool Makes(Buffs.Active b, Lua.Table row) => b.Values?["transform_params"] is LuaTable || row["type"] is Transforms && (row["transform_params"] as Lua.Table)?.Pairs().Any() == true;
 
         /// <summary>A buff has begun, or it has ended.</summary>
         void Forms(long pid, Buffs.Active b, bool begins)
         {
             if (Closed || F._enemies.ContainsKey(pid) || Library.Row("buff", b.Tid) is not { } row) return;
-            bool body = row["type"] is Transforms && (row["transform_params"] as Lua.Table)?.Pairs().Any() == true, bar = In(row, "action_bar_params", 1) is long and > 0;
+            bool body = Makes(b, row), bar = In(row, "action_bar_params", 1) is long and > 0;
             if (!body && !bar) return;
             Reshape(pid);
             if (!body) return;
@@ -43,7 +46,7 @@ sealed partial class Fight
             {
                 int[] waits = [.. Companions.Where(c => F.Buffs.Has(pid, c))];
                 if (waits.Length > 0) _waiting[b.Uid] = waits;
-                foreach (int tid in In(row, "transform_params", 18) is 1L ? waits.Concat(OfOwnBody) : waits) F.Buffs.Lose(pid, tid, 0);
+                foreach (int tid in OfBody(b, row, 18) is 1L ? waits.Concat(OfOwnBody) : waits) F.Buffs.Lose(pid, tid, 0);
             }
             else if (_waiting.Remove(b.Uid, out var waits) && Of(pid) is { IsGone: false } who)
                 foreach (int tid in waits) Give(who, tid, pid, 1, 0);
@@ -57,11 +60,11 @@ sealed partial class Fight
             foreach (var b in F.Buffs.AllOf(pid))
             {
                 if (Library.Row("buff", b.Tid) is not { } row) continue;
-                if (row["type"] is Transforms)
+                if (Makes(b, row))
                 {
-                    long moves = In(row, "transform_params", 2) as long? ?? 0;
-                    if (In(row, "transform_params", 1) is string { Length: > 0 } model) now = now with { Model = model };
-                    if (moves != 0) now = now with { Moves = moves, InFight = In(row, "transform_params", 12) as long? ?? moves };
+                    long moves = OfBody(b, row, 2) as long? ?? 0;
+                    if (OfBody(b, row, 1) is string { Length: > 0 } model) now = now with { Model = model };
+                    if (moves != 0) now = now with { Moves = moves, InFight = OfBody(b, row, 12) as long? ?? moves };
                 }
                 if (In(row, "action_bar_params", 1) is long and > 0 and var bar && SkillsOf((int)bar).Length > 0) now = now with { Bar = (int)bar, By = b.Tid };
             }
@@ -70,14 +73,18 @@ sealed partial class Fight
             if (now == before && does == did) return;
             if (now == Own) _shapes.Remove(pid); else _shapes[pid] = (now, does);
             if (F.PlaceOf(pid) is not { } at) return;
+            Note(() => $"  body of {pid}: {(now.Model == "" ? "its own" : now.Model)}, moves {does}, bar {now.Bar}");
             if (now.Model != before.Model) F.Show(at.Scene, pid, Wire.SyncUpdate, Wire.Shape(pid, now.Model, does));
             else if (does != did) F.Show(at.Scene, pid, Wire.SyncUpdate, Wire.Stance(pid, (int)does));
-            if (now.Bar != before.Bar) F.Send(pid, Wire.SyncUpdate, Wire.OtherBar(pid, now.Bar, SkillsOf(now.Bar)));
+            if (now.Bar == before.Bar) return;
+            F.Send(pid, Wire.SyncUpdate, Wire.OtherBar(pid, now.Bar, SkillsOf(now.Bar)));
+            if (now.By != 0 && Library.Row("buff", now.By) is { } given && In(given, "action_bar_params", 4) is long and > 0 and var most) Player(pid).Set(Resources.MostExtra, most);
         }
 
         /// <summary>For somebody who meets him, or for himself on another map.</summary>
         void Reveal(long owner, bool himself, List<(int, byte[])> frames)
         {
+            if (F._ofGame.Count > 0 && _figures.GetValueOrDefault(owner) is { } playing) foreach (var part in playing.OfGame(himself)) frames.Add((Wire.SyncUpdate, part));
             if (!_shapes.TryGetValue(owner, out var shape)) return;
             if (shape.What.Model != "") frames.Add((Wire.SyncUpdate, Wire.Shape(owner, shape.What.Model, shape.Moves)));
             else if (shape.Moves != 0) frames.Add((Wire.SyncUpdate, Wire.Stance(owner, (int)shape.Moves)));

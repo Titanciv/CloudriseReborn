@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
 
@@ -97,6 +98,17 @@ static partial class SelfTest
         public string[] LastHeard { get { lock (_gate) return [.. _heard.Where(h => h.StartsWith("Server", StringComparison.Ordinal)).TakeLast(3)]; } }
         public void Forget() { lock (_gate) { _heard.Clear(); _frames.Clear(); _messages.Clear(); } }
         public Task Say(params object?[] m) => Send(0xFF, Pickle.Pack(m));
+        /// <summary>He uses a skill, begun at this time by the clock of his client.</summary>
+        public Task Cast(int skill, long target, long time)
+        {
+            var body = new byte[233];
+            BinaryPrimitives.WriteInt64LittleEndian(body, time);
+            BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(165), skill);
+            BinaryPrimitives.WriteInt64LittleEndian(body.AsSpan(169), target);
+            return Send(World.ClientCast, body);
+        }
+        /// <summary>He lets go of a skill he was holding.</summary>
+        public Task LetGo() => Send(World.ClientChargeEnd, new byte[24]);
         async Task Send(byte type, byte[] data)
         {
             await _sends.WaitAsync();

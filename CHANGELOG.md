@@ -4,6 +4,18 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- New: **Hide and seek with pumpkins** Turn into a candle or a bucket at the banquet of Halloween and hide, or throw pumpkins and shoot arrows until everybody is found. Type `!play pumpkins`.
+  - Great Golden Pumpkins Banquet, search 215, map 2053. Skills, bodies and flight are programs of the client, things and sweets lie where the original had them, the rules are what players wrote in 2021 and 2022. EVT-005, W86.
+  - For every game to come: any body (`Wear`), being out without being dead, a second energy with its bar, a bright edge around a thing, hooks for skills and hits.
+
+- New: **Snowball fight, for servers that want it** Everybody is a snowman with 24 snowballs, and hits on the head count twice. Type `!play snow`.
+  - Driving Snow, searches 50 and 51, complete in the client but never open in the west, so it is off until the host sets `modes.ownGames`. Alone there are snowmen to practise on. MIN-005, W85.
+
+- New: **Shots go where the cross points** Everything one aims with a cross in the middle of the screen can hit now, also the ballistas in raids.
+  - The client tells where it has aimed (291), the others see the shot (173). `StartAimAttack`, `LaunchAimedEffect` and `LaunchAimedProjectile`, which 114 skills use. [Shots at the cross](docs/03-Systems/Programs.md#shots-at-the-cross).
+  - A body with its own health counts for every blow (`prop_num_cover_hp_max`), `MP2` is paid and told to the client, a projectile also ends for the one who has shot it (122 by its own clock), and an effect without a property no longer adds the whole attack to a fixed amount.
+  - Export 158 also brings every buff that has a bar of its own. In the self-test the world runs once and no longer twice, and the test of the runes lets every blow fall before the next.
+
 - Improved: **Crowds are less work for the server** When very many players meet in one place, everybody appears to everybody sooner.
   - Entry and effects of a player are made once for all who get to see him, half the work.
   - The long waits in the first minute of the load test came from the test players, who unpacked every message up to twenty times to see its kind. The whole self-test is faster without that.

@@ -217,7 +217,7 @@ sealed partial class Fight
                 var from = off is null ? mark.From.Copy() : Ahead(mark.From, off.X, off.Y, off.Z);
                 if (to is null) (from.W, pitch) = (from.W + turn, mark.Pitch + pitch);
                 else (from.W, pitch) = (Math.Atan2(to.Y - from.Y, to.X - from.X) * 180 / Math.PI, Math.Atan2(to.Z - from.Z, from.Way(to)) * 180 / Math.PI);
-                var shot = new ShotAct(S, Owner, tid, row, from, pitch, to, with, this, (Seen << 8) + ++_shots);
+                var shot = new ShotAct(S, Owner, tid, row, from, pitch, to, with, this, (Seen << 8) + ++_shots) { Mine = (Started << 8) + _shots };
                 S.Later(mark.At + after - Clock, shot.Begin);
             }
 
@@ -384,7 +384,7 @@ sealed partial class Fight
         }
 
         /// <summary>An effect: it flies to its place, finds out whom it hits, and hits them.</summary>
-        public sealed class EffectAct : Act
+        public sealed partial class EffectAct : Act
         {
             public Figure? Target;
             public Figure? Brought; // the thing it has put on the ground or whom it has called, for its program
@@ -558,6 +558,7 @@ sealed partial class Fight
                     ["target"] = target, ["effect"] = It, ["attacker"] = Owner, ["uid"] = target.Uid, ["hp"] = 0L, ["mp"] = 0L, ["kp"] = 0L, ["kp2"] = 0L, ["kp3"] = 0L, ["shield"] = 0L, ["extra_hp"] = 0L, ["hp_over"] = 0L, ["endure_bar"] = 0L, ["endure"] = 1L, ["add_shield"] = 0L, ["counter_tid"] = 0L, // endure: what the golden shell loses is multiplied with it (passive/1200003)
                     ["is_cri"] = false, ["is_con"] = false, ["is_miss"] = false, ["is_immune"] = false, ["shield_absorb"] = new Lua.Table(),
                 };
+                if (Marks.TryGetValue(target.Uid, out var mark)) r["hit_pos"] = mark;
                 S.Emit(by.Uid, 10, r);
                 S.Emit(target.Uid, 11, r);
                 // In a lesson a blow counts even if he is protected from it, that is what he learns there
@@ -592,12 +593,13 @@ sealed partial class Fight
                 else if (type is >= 1 and <= 4 && OfPlace && target.IsPlayer && resource is 0 or 1) r["hp"] = property == HealthOfTarget ? -S.F.PartOf(target.Uid, ratio * factor, type == 4) : 0;
                 else if (type is >= 1 and <= 4 && (enemy is not null || foe) && resource is 0 or 1)
                 {
-                    // Up to two shares, each of a property. All kinds of attack are the same here, for the others see Of.
+                    // Up to two shares, each of a property. All kinds of attack are the same here, for the others see Of. Without a property the share is of nothing: a snowball or a fixed amount (closure 5 of
+                    // combat/compute_result_system).
                     double mean = basic;
                     var strong = foe ? might! with { Attack = might.OnPlayers } : might!;
                     double Share(int n) => foe && Number("pvpratio" + n) is > 0 and var special ? special : Number("ratio" + n);
-                    foreach (var (of, share) in new[] { (property, Share(1)), ((int)Number("property2"), Number("property2") > 0 ? Share(2) : 0) })
-                        mean += (of is 11 or 117 or 120 or 506 or 510 ? S.F.Of(of, strong, by.Uid, target.Uid) : of == HealthOfTarget ? enemy?.MaxHp ?? S.F.StatsOf(target.Uid).Health : strong.Attack) * Math.Max(0, share);
+                    foreach (var (of, share) in new[] { (property, Share(1)), ((int)Number("property2"), Number("property2") > 0 ? Share(2) : 0) }.Where(x => x.Item1 != 0))
+                        mean += (of is 11 or 117 or 120 or 506 or 510 ? S.F.Of(of, strong, by.Uid, target.Uid) : of == HealthOfTarget ? enemy?.MaxHp ?? S.F.HealthOf(target.Uid) : strong.Attack) * Math.Max(0, share);
                     mean *= factor * _each;
                     if (mean > 0)
                     {

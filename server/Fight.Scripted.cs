@@ -46,7 +46,7 @@ sealed partial class Fight
     void Leaves(long pid, double health)
     {
         if (!_players.TryGetValue(pid, out var p) || p.Part <= 0 || _fallen.ContainsKey(pid) || where(pid) is not { } at) return;
-        double most = statsOf(pid).Health, was = p.Part;
+        double most = HealthOf(pid), was = p.Part;
         p.Part = Math.Clamp(health, 1, most) / most;
         _stage?.Changes(pid, 1458, Math.Round(was * most), Math.Round(p.Part * most));
         frameToViewers(at.Scene, pid, World.SyncUpdate, World.Health(pid, p.Part, true));
@@ -672,7 +672,7 @@ sealed partial class Fight
                 // Its body and its set of moves come from the file of the encounter, see Choreography.Form.
                 ["SetNewModel"] = (_, _) => null, ["SetActionStateTID"] = (_, _) => null, ["SetCombatActionStateTID"] = (_, _) => null, ["SetNamePos"] = (_, _) => null, ["EnableClientFastSync"] = (_, _) => null,
                 ["SetSpanMask"] = (f, a) => { if (f.IsPlayer) f.S.F.SetFloorFor(f.Uid, (int)N(a, 1), false); return null; }, ["UnSetSpanMask"] = (f, a) => { if (f.IsPlayer) f.S.F.SetFloorFor(f.Uid, (int)N(a, 1), true); return null; },
-                ["SetInvincibleLevel"] = (f, a) => { f.S.F.Buffs.Shelter(f.Real.Uid, D(a, 1)); return null; }, ["SetCampOverlapID"] = (_, _) => null, ["SetCampCoverID"] = (_, _) => null, ["DelayAdjustCamera"] = (_, _) => null, ["RemoveCampOverlapID"] = (_, _) => null, ["SetInteractable"] = (_, _) => null, ["SetOrientation"] = (_, _) => null,
+                ["SetInvincibleLevel"] = (f, a) => { f.S.F.Buffs.Shelter(f.Real.Uid, D(a, 1)); return null; }, ["SetCampOverlapID"] = (_, _) => null, ["SetCampCoverID"] = (_, _) => null, ["DelayAdjustCamera"] = (_, _) => null, ["AddZoomFactor"] = (_, _) => null, ["RemoveZoomFactor"] = (_, _) => null, ["RemoveCampOverlapID"] = (_, _) => null, ["SetInteractable"] = (_, _) => null, ["SetOrientation"] = (_, _) => null,
             };
 
             /// <summary>It goes to a place. A player is carried there, whatever he does himself.</summary>
@@ -725,6 +725,8 @@ sealed partial class Fight
                     if (how != ' ') S.F.Show(Uid, Wire.SyncUpdate, Wire.Look(Uid, n, beast.Seen[n] = Shown(how, value)));
                     return value;
                 }
+                if (IsPlayer && n is Resources.Extra or Resources.MostExtra) S.F.Send(Uid, Wire.SyncUpdate, Wire.Look(Uid, n, Shown('i', value)));
+                if (IsPlayer && (n == Size || Veil.Contains(n)) && S.F._ofGame.ContainsKey(Uid)) S.F.Show(Uid, Wire.SyncUpdate, Wire.Look(Uid, n, Shown(n == Size ? 's' : 'b', value)));
                 if (IsPlayer && n == 30) S.F.Show(Uid, Wire.SyncUpdate, Wire.Look(Uid, 30, Lua.Number(value) is long pet ? pet : 0L));
                 if (IsPlayer && n is InPeace or InFight && IsOfClass(S._program) && Lua.Number(value) is { } moves && Lua.Real(moves) > 0) S.F.Show(Uid, Wire.SyncUpdate, Wire.Look(Uid, n, Shown('i', value)));
                 if (n == 1 && Enemy is { } called && value is string { Length: > 0 and < 80 } name)
@@ -740,6 +742,27 @@ sealed partial class Fight
                 if (Enemy is { } e) { e.Seen[n] = now; S.F.Show(e.Scene, Uid, Wire.SyncUpdate, Wire.Look(Uid, n, now)); }
                 else S.F.Send(Uid, Wire.SyncUpdate, Wire.Look(Uid, n, now));
                 return now;
+            }
+
+            // Nobody can choose a snowman or a pumpkin among pumpkins (58), and there is no health bar (67) and no name (68) above it.
+            static readonly int[] Veil = [58, 67, 68];
+            /// <summary>How large the body of somebody is, as the rows of the figures have it: "3". Nothing is the usual size.</summary>
+            public const int Size = 1116;
+            /// <summary>For somebody who meets a player in a small game. Himself: what only his own client has to know.</summary>
+            public IEnumerable<byte[]> OfGame(bool himself)
+            {
+                if (!IsPlayer || !S.F._ofGame.ContainsKey(Uid)) yield break;
+                foreach (int n in Veil) if (_set.TryGetValue(n, out var seen) && Shown('b', seen) is false) yield return Wire.Look(Uid, n, false);
+                if (_set.GetValueOrDefault(Size) is string { Length: > 0 } size) yield return Wire.Look(Uid, Size, size);
+                if (himself) foreach (int n in new[] { Resources.MostExtra, Resources.Extra }) if (_set.TryGetValue(n, out var has)) yield return Wire.Look(Uid, n, Shown('i', has));
+            }
+
+            /// <summary>Before he leaves a small game: his own size, and everybody can see and choose him again.</summary>
+            public void Unveil()
+            {
+                if (_set.GetValueOrDefault(Size) is string { Length: > 0 }) Set(Size, "");
+                foreach (int n in Veil) if (_set.TryGetValue(n, out var seen) && Shown('b', seen) is false) Set(n, true);
+                foreach (int n in new[] { Resources.Extra, Resources.MostExtra }) if (_set.TryGetValue(n, out var has) && Shown('i', has) is not 0L) Set(n, 0L);
             }
 
             void DressAs(long pid)

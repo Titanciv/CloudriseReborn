@@ -81,11 +81,34 @@ sealed partial class Game
             p.Rises = 0;
             game._fight.Refresh(p.Pid);
             if (Play.Fights) game._fight.Spare(p.Pid, (int)(SparedFor * ContestScale));
+            Play.Risen(p);
             Move(p, Play.Start(p));
         }
         /// <summary>A buff of the client with all its program does. It ends with the game at the latest.</summary>
-        public void Give(Contestant p, int buff, int ms = 0) => game._fight.GameBuff(p.Pid, buff, ms);
+        public void Give(Contestant p, int buff, int ms = 0, int stacks = 1) => game._fight.GameBuff(p.Pid, buff, ms, stacks);
+        /// <summary>
+        /// The body of somebody or something else. Buff: one of the client that is there for this and takes the body from what it gets along, like that of Halloween (5175). Size: as the rows of the figures have
+        /// it. Plain: nobody can choose him and nothing stands above him, as if he were a thing.
+        /// </summary>
+        public void Wear(Contestant p, int buff, string model, int moves = 0, double size = 1, bool plain = false)
+        {
+            string large = size == 1 ? "" : size.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var body = new Lua.Table { [1L] = model, [5L] = 1L, [6L] = 0L, [7L] = 1L, [8L] = 1L, [18L] = 1L };
+            if (moves != 0) (body[2L], body[12L]) = ((long)moves, (long)moves);
+            game._fight.LoseGameBuff(p.Pid, buff);
+            game._fight.GameBuff(p.Pid, buff, along: new() { ["transform_params"] = body, ["nNpcScale"] = large });
+            game._fight.GameSet(p.Pid, Fight.BodySize, large);
+            foreach (int shows in new[] { 58, 67, 68 }) game._fight.GameSet(p.Pid, shows, !plain); // one can choose him, his health, his name
+        }
+        /// <summary>After another body: his own size, and one can choose him again.</summary>
+        public void Plain(Contestant p) { game._fight.GameSet(p.Pid, Fight.BodySize, ""); foreach (int shows in new[] { 58, 67, 68 }) game._fight.GameSet(p.Pid, shows, true); }
+        /// <summary>He gets more of the second energy of the client, which has a bar of its own: how long he can fly, how many snowballs he has.</summary>
+        public void Raise(Contestant p, double by, double most) => game._fight.GameRaise(p.Pid, Resources.Extra, by, most);
         public void Take(Contestant p, int buff) => game._fight.LoseGameBuff(p.Pid, buff);
+        public bool Has(Contestant p, int buff) => game._fight.HasBuff(p.Pid, buff);
+        /// <summary>He does not lie there when he has no health left. The rules hear of it all the same (<see cref="Play.Fell"/>) and decide what becomes of him.</summary>
+        public void NeverFalls(Contestant p, bool so = true) => game._fight.NeverFalls(p.Pid, so);
+        public bool IsDown(Contestant p) => game._fight.DeathOf(p.Pid) is not null;
         /// <summary>A bar with the skills of the game in the place of his own, 0 for his own.</summary>
         public void Bar(Contestant p, int bar) => game._fight.GameBar(p.Pid, bar);
         public void Finish(Contestant p) { if (p.Done == 0) p.Done = Math.Max(1, Environment.TickCount64 - Began); }
@@ -175,12 +198,27 @@ sealed partial class Game
         public IEnumerable<(long Id, int Tid, double Far)> Around(Contestant p, double within) => At(p) is not { } at ? [] : _things.Where(t => t.Value.For(p.Pid))
             .Select(t => (t.Key, t.Value.Npc.Tid, Math.Sqrt(Math.Pow(t.Value.Npc.X - at.X, 2) + Math.Pow(t.Value.Npc.Y - at.Y, 2) + Math.Pow(t.Value.Npc.Z - at.Z, 2)))).Where(t => t.Item3 <= within).OrderBy(t => t.Item3);
         internal bool Has(long thing) => _things.ContainsKey(thing);
+        public int KindOf(long thing) => _things.TryGetValue(thing, out var t) ? t.Npc.Tid : 0;
+        public Place? PlaceOf(long thing) => _things.TryGetValue(thing, out var t) ? new(Map, t.Npc.X, t.Npc.Y, t.Npc.Z, t.Npc.Face) : null;
+
+        /// <summary>A thing looks different for one player for a while, by an effect of the client: it has a bright edge around it, or fades away.</summary>
+        public void Glow(long thing, int buff, Contestant p, int ms)
+        {
+            if (!_things.TryGetValue(thing, out var t) || !t.SeenBy.Contains(p.Pid) || game.Player(p.Pid) is not { } c) return;
+            long uid = Interlocked.Increment(ref _glows);
+            c.Post(World.ScriptFrame, Pickle.Pack(Buffs.OnThing(thing, buff, p.Pid, ms, uid)));
+            _dims.Enqueue((Environment.TickCount64 + ms, p, thing, uid), Environment.TickCount64 + ms);
+        }
+        readonly PriorityQueue<(long At, Contestant Who, long Thing, long Uid), long> _dims = new();
+        static long _glows = 1_600_000_000;
+        void Dim(long now) { while (_dims.TryPeek(out var next, out _) && next.At <= now) { _dims.Dequeue(); game.Player(next.Who.Pid)?.Post(World.ScriptFrame, Pickle.Pack(Buffs.OffThing(next.Thing, next.Uid))); } }
 
         /// <summary>A few times a second: everybody sees what is near him. There can be hundreds of things on a map.</summary>
         internal void Look(long now)
         {
             if (_things.Count == 0 || now - _looked < 300) return;
             _looked = now;
+            Dim(now);
             foreach (var p in There)
             {
                 if (At(p) is not { } at || game.Player(p.Pid) is not { } c) continue;
@@ -308,7 +346,8 @@ sealed partial class Game
 
     readonly Lock _entrantGate = new();
     readonly List<Entrant> _entrants = [];       // in the order of signing up
-    readonly HashSet<string> _hurry = [];        // games that do not wait for more
+    readonly Dictionary<string, long> _hurry = []; // games that do not wait for more, and since when
+    const int HoldsOn = 10_000; // but for those on the list who are still in a fight or on their way
     readonly ConcurrentDictionary<int, Contest> _contests = [];
     int _lastContest;
     /// <summary>Numbers of contests for the fight, apart from those of the arena.</summary>
@@ -438,7 +477,7 @@ sealed partial class Game
         if (now)
         {
             if (EntrantOf(c) is not { } mine) { await Tell(c, "You are on no list", stop); return true; }
-            lock (_entrantGate) _hurry.Add(mine.Mode.Word);
+            lock (_entrantGate) _hurry.TryAdd(mine.Mode.Word, Environment.TickCount64);
             return true;
         }
         var open = Modes.All.Where(m => MayPlay(c, m)).ToArray();
@@ -498,6 +537,7 @@ sealed partial class Game
     {
         lock (_entrantGate)
         {
+            foreach (string word in _hurry.Keys.Where(w => !_entrants.Exists(e => e.Mode.Word == w)).ToArray()) _hurry.Remove(word);
             if (_entrants.Count == 0) return;
             foreach (var e in _entrants.ToArray())
                 if (e.Players.Any(o => o.Selected is not { } me || Player(Pid(me)) != o || o.Team != e.Team) || e.Team != 0 && e.Players.Length > 1 && _teams.SizeOf(Pid(e.Players[0].Selected!)) != e.Players.Length) TakeOff(e, "Your group has changed, so you are off the list");
@@ -509,7 +549,9 @@ sealed partial class Game
                 foreach (var e in _entrants.Where(e => e.Mode == mode && e.Players.All(MayFight)))
                     if (sum + e.Players.Length <= mode.Most) { chosen.Add(e); sum += e.Players.Length; }
                 if (sum < Math.Max(1, mode.Least)) continue;
-                if (sum < mode.Most && !_hurry.Contains(mode.Word) && Environment.TickCount64 - chosen.Max(e => e.Since) < Modes.Rules.WaitSeconds * 1000 * ContestScale) continue;
+                if (sum < mode.Most)
+                    if (!_hurry.TryGetValue(mode.Word, out long said)) { if (Environment.TickCount64 - chosen.Max(e => e.Since) < Modes.Rules.WaitSeconds * 1000 * ContestScale) continue; }
+                    else if (Environment.TickCount64 - said < HoldsOn && _entrants.Exists(e => e.Mode == mode && !e.Players.All(MayFight))) continue;
                 _hurry.Remove(mode.Word);
                 foreach (var e in chosen) TakeOff(e, null);
                 Begin(mode, [.. chosen.Select(e => e.Players)]);

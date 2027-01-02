@@ -48,8 +48,9 @@ static partial class Content
                 var theirs = ScriptRows(programs, kinds, all, ofEnemies, new HashSet<int>(), [], Choreography.Named().Concat(Stagings.Named).Concat(Fight.OfWaters));
                 File.WriteAllBytes(Path.Combine(_dir, BossRowFile), PackRows(theirs));
                 Program.Log($"The skills of the enemies know {string.Join(", ", theirs.Select(r => $"{r.Value.Count} {r.Key}"))} rows");
-                // The small games put other skills in place of somebody's own, and nobody learns those
-                var played = ScriptRows(programs, kinds, all, [], new HashSet<int>(), [], kinds["bar"].Keys.Select(b => ("bar", (int)b)).Concat(Play.Programs));
+                // The small games put other skills in place of somebody's own, and nobody learns those. Most of them do it with a buff that changes the body as well
+                var dressed = kinds["buff"].Keys.Where(b => kinds["buff"].Row(b) is { } row && Sub(row, "action_bar_params") is { } bars && Num(bars, 1L) > 0).Select(b => ("buff", (int)b));
+                var played = ScriptRows(programs, kinds, all, [], new HashSet<int>(), [], kinds["bar"].Keys.Select(b => ("bar", (int)b)).Concat(dressed).Concat(Play.Programs));
                 foreach (var (kind, known) in played) foreach (int id in known.Keys.Where(id => rows[kind].ContainsKey(id) || theirs[kind].ContainsKey(id)).ToArray()) known.Remove(id);
                 File.WriteAllBytes(Path.Combine(_dir, GameRowFile), PackRows(played));
                 Program.Log($"The bars of the small games know {string.Join(", ", played.Select(r => $"{r.Value.Count} {r.Key}"))} more rows");

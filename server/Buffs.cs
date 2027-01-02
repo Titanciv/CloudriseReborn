@@ -160,6 +160,10 @@ sealed class Buffs(Action<long, object?[]> toOwnersMap)
 
     // Without a time a buff stays until it is taken away.
     // The seventh value makes the client run the buff's own script. Flying, for one, happens only there.
+    /// <summary>An effect on a thing that is no part of any fight, for the eyes of a client.</summary>
+    public static object?[] OnThing(long thing, int tid, long from, int ms, long uid) => [Begin, thing, new LuaTable(), new LuaTable(), ms, Now + ms, true, 0, from, 1, tid, uid];
+    public static object?[] OffThing(long thing, long uid) => [End, thing, uid];
+
     static object?[] Message(long owner, Active b) =>
         [Begin, owner, new LuaTable(), b.Values ?? new LuaTable(), b.Time, b.Ends, KindOf(b.Tid)!.Script, 0, b.From, b.Stack, b.Tid, b.Uid];
 

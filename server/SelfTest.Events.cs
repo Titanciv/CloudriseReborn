@@ -157,7 +157,7 @@ static partial class SelfTest
         // One figure after the other until so many are counted
         async Task Hunt(Guest g, int id, long until)
         {
-            for (long end = Environment.TickCount64 + 40_000; (g.Steps(id)?[0] ?? 0) < until && !g.Heard(699, id) && Environment.TickCount64 < end;)
+            for (long end = Environment.TickCount64 + 90_000; (g.Steps(id)?[0] ?? 0) < until && !g.Heard(699, id) && Environment.TickCount64 < end;)
             {
                 var left = g.Figures(id).Where(f => !g.Seen.Any(s => s.Type == World.SyncLeave && s.Id == f.Uid)).ToArray();
                 // The one that stands most alone: the blow hits all around

@@ -91,7 +91,7 @@ static partial class SelfTest
         {
             ("skill", 900311) => Row(("launch_time", 20L), ("cast_distance", 2000L), ("ie_id", Lua.Table.Of(900111L))),
             // Its table puts a thing half a metre before the target, turned to it, and calls the cauldron 1.5 m to the left of the player
-            ("effect", 900111) => Row(("effect_type", 4L), ("IFF", 1L), ("range_type", 1L), ("ratio1", 1.0), ("resource", 1L),
+            ("effect", 900111) => Row(("effect_type", 4L), ("IFF", 1L), ("range_type", 1L), ("property1", 17L), ("ratio1", 1.0), ("resource", 1L),
                 ("addition_result1", 6L), ("addition_params1", Set((1, 900502L), (2, 50L), (4, "目标到自己"), (5, "面对目标"))),
                 ("addition_result2", 7L), ("addition_params2", Set((1, 5810L), (3, 150L), (4, "相对自己"), (5, "同自己")))),
             ("dummy", 900501) => Row(("life_time", 900L), ("collision_param1", 500L), ("collision_interval", 100L), ("run_script_on_client", true)),

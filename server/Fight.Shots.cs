@@ -33,6 +33,8 @@ sealed partial class Fight
 
             /// <summary>By which the clients know it: the start of its skill and how many came before.</summary>
             public long Known { get; }
+            /// <summary>The same for the client of whoever has shot, which knows the skill by its own clock.</summary>
+            public long Mine { get; init; }
             public Spot? Aim { get; }
             public TinyMt Same { get; }
             /// <summary>1 it flies, 2 it is spent, 4 it is gone.</summary>
@@ -165,7 +167,11 @@ sealed partial class Fight
                 if (outOfTime) { Look(); if (Over || State == 4) return; }
                 State = 4;
                 if (Says("OnProjectileEnd", this, It, Owner, outOfTime ? 3L : (long)why) && outOfTime) { State = 1; Effects(TimeOut, _nobody, _at.Copy()); State = 4; }
-                if (!outOfTime) S.F.Say(Owner.Scene, Owner.Real.Uid, [122L, Owner.Uid, Known, (long)why, by?.Uid]);
+                if (!outOfTime)
+                {
+                    S.F.Say(Owner.Scene, Owner.Real.Uid, [122L, Owner.Uid, Known, (long)why, by?.Uid]);
+                    if (Mine != 0 && Mine != Known && Owner.Real.IsPlayer) S.F.Send(Owner.Real.Uid, CloudriseReborn.World.ScriptFrame, Pickle.Pack(122L, Owner.Uid, Mine, (long)why, by?.Uid));
+                }
                 End();
             }
 

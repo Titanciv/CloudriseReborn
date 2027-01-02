@@ -136,8 +136,10 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 6 | 2 | [MIN-002](Tasks/MIN-002.md) · Give all small games one common frame | review | — | W82 |
 | 6 | 2 | [MIN-004](Tasks/MIN-004.md) · Drive hundreds off together | review | — | W84 |
 | 6 | 3 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal festivals | backlog | — | T50 |
+| 6 | 3 | [EVT-005](Tasks/EVT-005.md) · Hide and seek at the banquet of the pumpkins | review | — | W86 |
 | 6 | 3 | [MIN-001](Tasks/MIN-001.md) · Identify playable card and leisure games | backlog | — | T25 |
 | 6 | 3 | [MIN-003](Tasks/MIN-003.md) · Run from boss to boss | review | — | W83 |
+| 6 | 3 | [MIN-005](Tasks/MIN-005.md) · Throw snowballs at each other | review | — | W85 |
 
 ## Housing
 

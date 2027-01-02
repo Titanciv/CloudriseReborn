@@ -57,6 +57,7 @@ sealed partial class Fight
     /// <summary>How hard a player hits the one it duels with.</summary>
     internal (double Damage, bool Critical) BlowOn(long target, Might might, double mean, Stroke how, bool focused = true)
     {
+        if (_stage?.Covered(target) is > 0) return (mean, false); // what a snowball takes from a snowman stands in its row
         var own = MightOf(target, out var sum);
         mean *= DuelStrength * Buffs.Through(target) * Behind(target);
         if (how.Kind != 4) mean *= might.Dealt * (how.Pure ? 1 : 1 - ArmourOf(own, how)) * (focused ? 1 : 1 - Missing(sum));
