@@ -37,6 +37,14 @@ static class Origin
         }
     }
     /// <summary>Anybody and anything else: people, portals, levers. Name is what the programs of the original called it.</summary>
+    public sealed record Piece(int Tid, float[] At, string Name)
+    {
+        public int[] Modes { get; init; } = [];
+        /// <summary>The floor or wall that is firm as long as it stands, see <see cref="Footing"/>. 0 if it has none.</summary>
+        public int Number { get; init; }
+        public bool On(int mode) => Modes.Length == 0 || Modes.Contains(mode);
+    }
+
     public sealed record Someone(int Tid, float[] At)
     {
         public int[] Modes { get; init; } = [];
@@ -63,6 +71,12 @@ static class Origin
         /// <summary>What its window counts, by difficulty. The secret encounter of one has the number of the difficulty and a 1.</summary>
         public SortedDictionary<int, Line[]> Lines { get; init; } = [];
         public Someone[] Folk { get; init; } = [];
+        /// <summary>Pieces of the map itself that the original puts up as figures, because they can move: the lid over a pit, a floor, a whole ship. Without them one falls. In the dungeons of this version only those a floor belongs to.</summary>
+        public Piece[] Pieces { get; init; } = [];
+        /// <summary>What the scripts call somebody who stands there from the beginning, only for dungeons: the programs of the skills look for these names.</summary>
+        public SortedDictionary<string, int> Names { get; init; } = [];
+        /// <summary>The floor of somebody who is no thing and can be fought, by his name. A program makes it firm while he lies there.</summary>
+        public SortedDictionary<string, int> Numbers { get; init; } = new(StringComparer.Ordinal);
         public SortedDictionary<int, Dungeons.Round> Ways { get; init; } = [];
         public SortedDictionary<string, Place> Areas { get; init; } = new(StringComparer.Ordinal);
         public SortedDictionary<int, string> Fights { get; init; } = [];

@@ -3,7 +3,7 @@ id: SYS-ORIGINAL-TABLES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 5a8bb85f2d4d050f893398864597d3857471640a24091709effd56f7e8ffd746
+source_digest: 6778cc9ba8734755c5cbd898e891e7c4eb08642f82a611240326122268a90c8a
 review_interval_days: 30
 sources: [server/Original.cs, server/Origin.cs, server/Content.Original.cs, server/Fight.Habits.cs]
 tests: [D98, D99, W77]
@@ -30,6 +30,7 @@ The western client does not say where most enemies stood, how they fought or wha
 | Table | For |
 |---|---|
 | `maps/<map>/actors.tab`, `actors_quest.tab` | Places of ordinary enemies by difficulty, of people whose place was guessed, of secret bosses and levers |
+| `relate_hmap_mask` in `actors.tab` | The [floor](Footing.md) that is firm while a figure stands: tiles, doors, walls |
 | `maps/<map>/path_list.tab`, `path/*.tab`, `npc/ai/patrol/patrol_array.tab` | Patrols: the way, the waiting times, and the formation of a group |
 | `maps/<map>/triggers.tab` | The area of a boss fight, a circle, a box or a polygon |
 | `maps/transport_config.tab` | Where one arrives in a dungeon |

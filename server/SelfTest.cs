@@ -16,6 +16,8 @@ static partial class SelfTest
     {
         Config.Now = Config.Now with { Bosses = new() { Health = 0.05 }, Enemies = new() { Attack = false, Stroll = false }, Events = new() { Enabled = false }, SkillsByLevel = false }; // the fights should not take minutes
         Loot.Now = new() { Field = Loot.FieldRules.Off };
+        Game.HasAllMaps = account => !account.StartsWith(WithoutMaps, StringComparison.Ordinal);
+        if (part.Split(':')[0] == "staerke") return await StrengthPart(part); // measures, does not test
         if (part.Split(':')[0] == "rundgang") return await EveryDungeon(part); // these two take long and only run when asked for
         if (part.Split(':')[0] == "kaempfe") return await EveryFight(part);
         if (part.Split(':')[0] == "gegner") return await EveryEnemy(part);
@@ -84,6 +86,15 @@ static partial class SelfTest
             await tcp.ConnectAsync((IPEndPoint)listener.LocalEndpoint, stop.Token);
             var c = new Peer(tcp.GetStream(), stop.Token);
             await c.Start();
+            // The server asks which later maps a client has, if its content knows some. Every other message counts
+            async Task<byte[]> Heard()
+            {
+                while (true)
+                {
+                    var said = await c.Next();
+                    if (c.LastType != 0 || Pickle.Unpack(said) is not [(long)World.InvokeClient, "SYSTEM", "DoClientEnvScript", ..]) return said;
+                }
+            }
 
             var auth = new byte[22].Concat(Pickle.Pack("ticket", 0, "tester", 1, 1, "2.1.19", "", 0, new string('x', 3000), "de")).ToArray();
             await c.Send(0, auth);
@@ -98,15 +109,15 @@ static partial class SelfTest
             var list = Pickle.Unpack(await c.Next());
             Expect((long)list[0]! == 228 && ((LuaTable)list[2]!).Array.Count == 0, "leere Charakterliste");
             await c.Send(0xFF, Pickle.Pack(304, new LuaTable().Set("prop_base_name", "Tester").Set("prop_base_vocation", 1).Set("blob", new string('y', 9000))));
-            Expect(Id(await c.Next()) == 628, "Charakter erstellt");
+            Expect(Id(await Heard()) == 628, "Charakter erstellt");
             await c.Ping();
             await c.Send(0xFF, Pickle.Pack(292));
-            list = Pickle.Unpack(await c.Next());
+            list = Pickle.Unpack(await Heard());
             var actor = (LuaTable)((LuaTable)list[2]!).Array[0]!;
             Expect((string)actor["prop_base_name"]! == "Tester" && ((string)actor["blob"]!).Length == 9000, "Charakter in der Liste, großes Paket geteilt");
             Expect(c.Pings == 2, "zweiter Ping beantwortet");
             await c.Send(0xFF, Pickle.Pack(10, actor["pid"]));
-            var load = Pickle.Unpack(await c.Next());
+            var load = Pickle.Unpack(await Heard());
             Expect((long)load[0]! == 772 && Equals(load[1], actor["pid"]) && (long)load[4]! == 4706187382722034291, "Karte laden (772)");
             await c.Send(3, new byte[21]);
             var enter = await c.Next();

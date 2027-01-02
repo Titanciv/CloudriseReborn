@@ -16,7 +16,8 @@ static partial class Content
         if (tables is null) { try { File.Delete(Path.Combine(_dir, Origin.FileName)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } return; }
         Optional<object?>("The tables of the original server", null, () =>
         {
-            from.Original = OriginalContent(tables, from.Tables["scene"].Keys.OfType<long>().Select(id => (int)id), tid => Sub(from.Tables["new_npcs"], (long)tid), skill => Sub(from.Tables["skill"], (long)skill) is not null);
+            from.Original = OriginalContent(tables, from.Tables["scene"].Keys.OfType<long>().Select(id => (int)id), tid => Sub(from.Tables["new_npcs"], (long)tid), skill => Sub(from.Tables["skill"], (long)skill) is not null,
+                map => Int(Sub(from.Tables["scene"], (long)map), "type") == 1, map => IsLater(from, map));
             Write(Origin.FileName, from.Original, true);
             return null;
         });
@@ -30,9 +31,44 @@ static partial class Content
         return original.Habits.Where(h => all.Contains((int)(h.Key & uint.MaxValue))).SelectMany(h => h.Value.Skills.Select(s => s.Skill).Append(h.Value.Basic)).Where(s => s > 0).Distinct();
     }
 
+    /// <summary>A map the western game only knows by name, and that has been added.</summary>
+    static bool IsLater(Source from, int map) => Str(Sub(from.Tables["scene"], (long)map), "map") is { Length: > 0 } name && from.Archive.IsAdded(ClientCopy.HeightsOf(name));
+
+    /// <summary>
+    /// The things of a map that are figures. On a map of a later version everything made of a building that nobody fights, on any other one only what a floor or wall belongs to, such as the tiles a boss tears away. Gates stay away, only
+    /// a script would open them and here nobody does, except for those that lead to a boss by their name: they open when the one before has fallen.
+    /// </summary>
+    static Origin.Piece[] PiecesOf(Original.Actor[] actors, Func<int, Table?> npc, SortedDictionary<int, Dictionary<string, JsonElement>> looks, bool later)
+    {
+        List<Origin.Piece> all = [];
+        foreach (var a in actors.Where(a => a.Usual && a.Quest == 0 && (!a.Name.StartsWith("door", StringComparison.Ordinal) || !later && Footing.IsSwitched(a.Number) && Footing.DoorTo(a.Name) > 0)))
+        {
+            if (npc(a.Tid) is not { } row || IsFought(row)) continue;
+            bool numbered = Footing.IsSwitched(a.Number);
+            if (!numbered && (!later || !Str(row, "prop_base_model_id").Contains("_building_", StringComparison.Ordinal))) continue;
+            looks.TryAdd(a.Tid, LookOf(row).ToDictionary(f => f.Key, f => JsonSerializer.SerializeToElement(f.Value)));
+            all.Add(new(a.Tid, a.At, a.Name) { Modes = a.Modes, Number = numbered ? a.Number : 0 });
+        }
+        return [.. all];
+    }
+
+    static bool IsFought(Table row) => Int(row, "prop_npc_org") is 15 or 16;
+
+    /// <summary>The hands of a giant: only firm while a program says so.</summary>
+    static SortedDictionary<string, int> NumbersOf(Original.Actor[] actors, Func<int, Table?> npc) => new(actors
+        .Where(a => a.Usual && a.Quest == 0 && a.Name != "" && Footing.IsSwitched(a.Number) && npc(a.Tid) is { } row && IsFought(row))
+        .GroupBy(a => a.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Number), StringComparer.Ordinal);
+
+    /// <summary>"boss3" and the like. Most others only have a number, and where one comes back to life is no person.</summary>
+    static SortedDictionary<string, int> NamesOf(Original.Actor[] actors, Func<int, Table?> npc) => new(actors
+        .Where(a => a.Name.Length > 1 && a.Name.All(c => char.IsAsciiLetterOrDigit(c) || c == '_') && !a.Name.StartsWith("scene_", StringComparison.Ordinal) && !a.Name.StartsWith("systemrevive", StringComparison.Ordinal) && npc(a.Tid) is not null)
+        .GroupBy(a => a.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Tid), StringComparer.Ordinal);
+
     /// <param name="npc">The row of somebody in the installed client. Whoever it does not know is left out: it could not show him.</param>
     /// <param name="knows">Whether the installed client knows a skill.</param>
-    internal static Origin.File OriginalContent(Original tables, IEnumerable<int> maps, Func<int, Table?> npc, Func<int, bool> knows)
+    /// <param name="copies">Whether a map is a dungeon.</param>
+    /// <param name="later">Whether the installed client only has a map because somebody has added it, see ClientCopy.</param>
+    internal static Origin.File OriginalContent(Original tables, IEnumerable<int> maps, Func<int, Table?> npc, Func<int, bool> knows, Func<int, bool>? copies = null, Func<int, bool>? later = null)
     {
         var habits = HabitContent(tables, npc, knows);
         var trails = tables.Rows("npc/ai/ai_data.tab").Where(r => r.Own("trigger") != "").GroupBy(r => r.Int("ID")).ToDictionary(g => g.Key, g => g.Select(r => r.Own("trigger")).First());
@@ -45,7 +81,11 @@ static partial class Content
         foreach (int map in wanted)
         {
             var actors = tables.ActorsOf(map);
-            if (actors.Length == 0) continue;
+            if (actors.Length == 0)
+            {
+                if (later?.Invoke(map) == true && tables.ArrivalOf(map) is { } start) all[map] = new([], start); // whoever stands there only came with a script
+                continue;
+            }
             strange += actors.Count(a => npc(a.Tid) is null);
             var crew = new List<Origin.Fellow>();
             var folk = actors.Where(a => npc(a.Tid) is { } who && Int(who, "prop_npc_org") != Hostile)
@@ -82,7 +122,8 @@ static partial class Content
             // A boss who only comes later waits on a layer of his own, often twice: there the one with the name of a place is for those who walk through (trail)
             var bosses = new SortedDictionary<int, float[]>();
             foreach (var a in actors.Where(a => a.Quest == 0 && !a.Name.StartsWith("trail", StringComparison.Ordinal) && npc(a.Tid) is { } who && Str(who, "prop_npc_intensity") == "BOSS").OrderBy(a => !a.Usual)) bosses.TryAdd(a.Tid, a.At);
-            all[map] = new([.. crew], tables.ArrivalOf(map)) { Bosses = bosses, Lines = tables.LinesOf(map), Folk = folk, Ways = new(ways.Where(w => walked.Contains(w.Key)).ToDictionary()), Areas = areas, Fights = fights };
+            all[map] = new([.. crew], tables.ArrivalOf(map)) { Bosses = bosses, Lines = tables.LinesOf(map), Folk = folk, Ways = new(ways.Where(w => walked.Contains(w.Key)).ToDictionary()), Areas = areas, Fights = fights, Names = copies?.Invoke(map) == true ? NamesOf(actors, npc) : [],
+                Numbers = copies?.Invoke(map) == true ? NumbersOf(actors, npc) : [], Pieces = copies?.Invoke(map) == true || later?.Invoke(map) == true ? PiecesOf(actors, npc, looks, later?.Invoke(map) == true) : [] };
         }
         Program.Log($"The original server: {all.Values.Sum(p => p.Crew.Length)} enemies on {all.Count} maps, {all.Values.Sum(p => p.Ways.Count)} ways, {all.Values.Sum(p => p.Fights.Count)} places of fights, {habits.Count} ways of fighting. {strange} are unknown to this version");
         return new(all, looks, habits) { Sizes = tables.SizesOf(tid => npc(tid) is not null) };

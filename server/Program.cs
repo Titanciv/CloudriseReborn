@@ -109,6 +109,7 @@ static class Program
         {
             try { Oodle.Init(Path.Combine(client, "bin64")); }
             catch (Exception e) when (e is FileNotFoundException or DllNotFoundException) { Console.Error.WriteLine(e.Message); return 1; }
+            if (args.Contains("--add-maps")) return ClientCopy.Run(client, Original.Find(config.SecondClient), Opt("--add-maps", ""), data);
             if (args.Contains("--make-pack")) return GamePack.Make(client, Opt("--make-pack", Path.Combine("game", "game.pack")));
         }
         if ((pack ?? client) is { } source)

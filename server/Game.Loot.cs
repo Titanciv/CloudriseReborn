@@ -73,7 +73,10 @@ sealed partial class Game
         foreach (var (item, count) in finds) bag.Await(item, count, Binds(item));
         bag.Claim(map, mode, source, period);
         Store(c, ItemKey, bag.Save());
-        if (finds.Count == 0) await Tell(c, "No personal drop this time.", stop);
+        if (finds.Count == 0)
+            await Tell(c, Loot.Now.HasAny(map, mode, source) ? "No personal drop this time."
+                : Dungeons.All[map].Rewards.Any(r => r.Tid != source && Loot.Now.HasAny(map, mode, r.Tid)) ? "At this difficulty only the chest at the end has a reward."
+                : "At this difficulty there is nothing in the chests.", stop);
         else if (bag.Waiting > 0) await Tell(c, "Your dungeon loot waits for room in your bag.", stop);
         await ItemNews(c, stop);
         await ShowFinds(c, source, finds, stop);

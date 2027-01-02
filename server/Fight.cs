@@ -77,6 +77,8 @@ sealed class Enemy(Quests.Npc npc, int map, int scene)
     public bool Puppet; // a program says what it does, so it does nothing by itself
     public bool Ends; // its last skill runs, then it goes
     public bool Airy; // only there to be seen or to mark a place: nobody can hit it
+    public Stagings.Opening[] Openings = []; // what it has before the fight, see Fight.Stagings.cs
+    public long NextOpening;
     public long After, Since; // for a helper that walks to somebody: which player, and since when it is on its way
     public long NextFar; // when it leaps again at a target that stays away
     public double Arena; // how far the place of its fight reaches, 0 before somebody asked, see Fight.Arena.cs
@@ -195,13 +197,13 @@ sealed partial class Fight(Action<int, long, int, byte[]> frameToViewers, Action
                 Stride(e, now);
                 TurnCorner(e, now);
                 if (e.Attackers.Count > 0 || e.Listed.Count > 0) TellThreat(e, now);
-                if (!e.Dead) { Sense(e, now); Shifts(e, now, fell); }
+                if (!e.Dead) { Sense(e, now); Shifts(e, now, fell); if (e.Attackers.Count == 0) { Open(e, now); if (e.Npc.Boss) Mend(e); } }
                 if (e.Attackers.Count == 0 && e.Aim == 0 || e.Dead) continue; // with an aim but no attackers left it goes home
                 if (now < e.NextAct) { Beside(e, now); continue; }
                 e.NextAct = now + ActEvery;
                 if (e.Npc.Dummy) { Endure(e, now); continue; }
                 if (e.Puppet && (e.CalledBy == 0 || e.Ends || Follows(e, now) is null)) continue; // one with a file of its own does what that says
-                if (Buffs.IsHelpless(e.Npc.Uid) || _tumbles.ContainsKey(e.Npc.Uid)) continue;
+                if (Buffs.IsHelpless(e.Npc.Uid) || _tumbles.ContainsKey(e.Npc.Uid) || Waits(e)) continue;
                 Act(e, now);
             }
             Shelter();
@@ -473,6 +475,8 @@ sealed partial class Fight(Action<int, long, int, byte[]> frameToViewers, Action
             foreach (var e in _enemies.Values.Where(e => e.Scene == scene).ToArray()) { e.Attackers.Clear(); Buffs.Clear(e.Npc.Uid); Buffs.Release(e.Npc.Uid); _stage?.Leave(e.Npc.Uid); _enemies.Remove(e.Npc.Uid); }
             _stage?.Empty(scene);
             _lines.Remove(scene);
+            _furnished.Remove(scene);
+            _floors.Remove(scene);
         }
     }
 
@@ -515,7 +519,7 @@ sealed partial class Fight(Action<int, long, int, byte[]> frameToViewers, Action
     {
         var e = new Enemy(npc, map, scene ?? map);
         lock (_lock) Prepare(e);
-        lock (_lock) { _enemies[npc.Uid] = e; Enlist(e); }
+        lock (_lock) { _enemies[npc.Uid] = e; Enlist(e); if (npc.Boss) Surround(e); }
         if (npc.Boss && e.Scene != map) _ = Task.Run(() => ArenaOf(e)); // measuring takes a moment, better now than when the fight begins
         return e;
     }
@@ -811,7 +815,7 @@ sealed partial class Fight(Action<int, long, int, byte[]> frameToViewers, Action
     }
 
     /// <summary>The player has left the world.</summary>
-    public void Left(long pid) { lock (_lock) { _brawls.Remove(pid); _lent.Remove(pid); _raising.Remove(pid); _stage?.Leave(pid); StopActing(pid); Unhand(pid, told: false); _gestured.Remove(pid); Dismount(pid); Buffs.Clear(pid); _legs.Remove(pid); _waits.Remove(pid); _pace.Remove(pid); _shields.Remove(pid); _hidden.Remove(pid); _bonds.Remove(pid); _perks.Remove(pid); Buffs.Always.Remove(pid); _fallen.Remove(pid); _breath.Remove(pid); _boostRests.Remove(pid); _sprinting.Remove(pid); _descending.Remove(pid); _pilots.Remove(pid); _spared.Remove(pid); _leapt.Remove(pid); _soaring.Remove(pid); _foes.Remove(pid); } }
+    public void Left(long pid) { lock (_lock) { _footing.Remove(pid); _switchedFor.Remove(pid); _brawls.Remove(pid); _lent.Remove(pid); _raising.Remove(pid); _stage?.Leave(pid); StopActing(pid); Unhand(pid, told: false); _gestured.Remove(pid); Dismount(pid); Buffs.Clear(pid); _legs.Remove(pid); _waits.Remove(pid); _pace.Remove(pid); _shields.Remove(pid); _hidden.Remove(pid); _bonds.Remove(pid); _perks.Remove(pid); Buffs.Always.Remove(pid); _fallen.Remove(pid); _breath.Remove(pid); _boostRests.Remove(pid); _sprinting.Remove(pid); _descending.Remove(pid); _pilots.Remove(pid); _spared.Remove(pid); _leapt.Remove(pid); _soaring.Remove(pid); _foes.Remove(pid); } }
 
     static async Task Later(int ms, Action what)
     {

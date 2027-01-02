@@ -244,6 +244,10 @@ sealed class Loot
         return Math.Min(1, Math.Min((double)spec / Math.Max(1, sameSpec), (double)all / Math.Max(1, sameClass)));
     }
 
+    /// <summary>Whether there can be anything in a chest or on a boss at this difficulty. For some the client lists nothing, such as the first chests of a story run.</summary>
+    public bool HasAny(int map, int mode, int source) => Enemies.ContainsKey(source) || Items.ExactLoot(map, source, mode).Length > 0
+        || Dungeons.All[map].Modes[mode].Token > 0 && Dungeons.All[map].Rewards.All(c => c.Tid != source);
+
     /// <summary>Whether this source has equipment for everybody by chance only, so that bad luck counts.</summary>
     public bool CountsMisses(int map, int mode, int source) => Fairness.SureAfter > 0 && Dungeons.IsRaid(map) && Dungeons.All[map].Modes[mode].Gear > 0
         && !Fairness.SureGear.Contains(map) && !Enemies.ContainsKey(source) && Dungeons.All[map].Rewards.All(c => c.Tid != source);

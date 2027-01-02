@@ -17,6 +17,7 @@ Connection handles a 64-byte greeting, length-prefixed packets, ping replies and
 | Server | 7 | i64 ID, u8 kind 1 player, 2 NPC or 4 thing on the ground, u8 difficulty (255 for players), u32 template and properties |
 | Server | 8, 9, 10 | Complete ID, remove IDs, update ID and properties |
 | Server | 13–19 | Direction, destination, cast, jump, stop, turn, charge end |
+| Server | 24, 25 | Which floors are firm, for one figure and for everybody. See [floors](#floors) |
 | Server | 27–29 | Drawn along, around somebody, by a formula |
 
 The table includes client formats beyond the implemented handlers. WorldFrame takes facing from client frame 8. Position comes from script message 97. HandleNative routes frames to WorldFrame and FightFrame. Current movement broadcasts use 14, 15, 16, 17, 19 and 27, their formats are under [Control](Control.md).
@@ -28,6 +29,10 @@ Movement timestamps must be multiples of 16 ms. After the actor ID use time, xyz
 Names and numbers of client frames 5 to 7 come from the protocol list and the senders in the client. Frame 5 follows `actor_filter.lua`, which wants to hear less of others when the connection is busy, 32 marks an actor that fights the player. Every 1600 ms frame 6 with kind 0 asks where all actors more than 10000 units (100 m) away are. Kind 1 has not been seen. Frame 7 asks once for the move of each actor that has come closer than that.
 
 The server accepts all three without an answer, because it tells everybody on the map about each move of an NPC, and players leave the sight at 120 m. Which frame the original answered with is unknown. If the server ever limits moves of NPCs by distance, it has to answer 6 and 7. Frames of a wrong length are still logged as unknown.
+
+## Floors
+
+Frame 25 (OVERALL_HMAP_MASK_REFRESH): u8 the first byte, u8 the one behind the last, then one bit per number, 1 is the lowest bit of the first byte. The client has 128 of these bytes and clears them for every map, except for 1 (ground) and 2 (water). Frame 24 (ACTOR_HMAP_MASK_REFRESH) is the same with the i64 of a figure in front and takes floors away from it. The server only sends 25, each client its own set. Read from the client's handlers (14020E880, 14020E680), see [switched floors](../03-Systems/Footing.md).
 
 ## Pickle
 

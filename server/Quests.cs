@@ -44,6 +44,8 @@ static partial class Quests
         /// <summary>What the client calls it: 0 ordinary, 1 elite, 2 boss. Kind is its rank for the loot lists, from 1 for ordinary ones, 0 has none.</summary>
         public int Rank { get; init; }
         public int Kind { get; init; }
+        /// <summary>The body of a boss who cannot be seen himself, see <see cref="Dungeons.Boss.Shown"/>.</summary>
+        public Npc? Shown { get; init; }
         /// <summary>The patrol it belongs to, see Fight.Patrols.cs.</summary>
         public Dungeons.Patrol? Walks { get; init; }
         /// <summary>How far it strolls around its place where the original says so, 0 for one that stands still. Null: like all others of its kind.</summary>

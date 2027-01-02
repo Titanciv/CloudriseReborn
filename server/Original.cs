@@ -155,6 +155,8 @@ sealed class Original : IDisposable
         public int Formation { get; init; }
         public int Position { get; init; }
         public double[]? Size { get; init; }
+        /// <summary>The floor or wall of the heights that belongs to him, 0 if none does.</summary>
+        public int Number { get; init; }
         public bool Usual => Layer.Split('#').Any(l => l is "" or "0" or "-1");
         public bool On(int mode) => Modes.Length == 0 || Modes.Contains(mode);
     }
@@ -163,7 +165,7 @@ sealed class Original : IDisposable
     [
         .. from r in Rows($"maps/{map}/actors.tab") where r.Int("templ_id") > 0 && HasPlace(r)
            select new Actor(r.Int("templ_id"), Spot(r), r.Ints("difficult")) { Name = r.Own("uuid"), Way = r.Int("path"), Wander = r.Int("random_move_range"), Layer = r["planes"], Seed = r.Own("seed_tid"), Script = r.Own("scripts"),
-               Leader = r.Own("patrol_array_leader_nickName"), Formation = r.Int("patrol_array_id"), Position = r.Int("patrol_array_pos_id"), Size = SizeOf(r.Own("scale_range")) },
+               Leader = r.Own("patrol_array_leader_nickName"), Formation = r.Int("patrol_array_id"), Position = r.Int("patrol_array_pos_id"), Size = SizeOf(r.Own("scale_range")), Number = r.Int("relate_hmap_mask") },
         .. from r in Rows($"maps/{map}/actors_quest.tab") where r.Int("templ_id") > 0 && HasPlace(r)
            select new Actor(r.Int("templ_id"), Spot(r), []) { Name = r.Own("uuid"), Way = r.Int("path"), Wander = r.Int("rand_move_range"), Quest = r.Int("quest_id") },
     ];

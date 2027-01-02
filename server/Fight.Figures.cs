@@ -438,7 +438,7 @@ sealed partial class Fight
             // Times are multiplied with the first ones. Haste is only built for players.
             static object? Other(int n) => n is WaitForSkills or WaitForQi or WaitForBeats or WaitForCasts ? 1.0 : Truths.Contains(n) ? false : Others.Contains(n) ? null : n == 1278 ? new Spot(100, 100, 180) : 0L;
 
-            void Set(int n, object? value)
+            public void Set(int n, object? value)
             {
                 double v = Lua.Number(value) is { } number ? Lua.Real(number) : 0;
                 if (n is 282 or 284 && Enemy is { } shell) { S.F.Shells(shell, n == 284 ? v : value is true ? shell.MostShell : 0, whole: n == 282); return; }
@@ -819,7 +819,9 @@ sealed partial class Fight
 
         public void Give(long pid, int buff, long from, int ms, Lua.Table? along = null) => Safely($"buff {buff}", () => Give(Player(pid), buff, from, 1, ms, along));
         /// <summary>An enemy gives himself a buff, also one no skill leads to.</summary>
-        public void Take(Enemy e, int buff, int ms, int stacks = 1) => Safely($"buff {buff}", () => { if (Of(e.Npc.Uid) is { } who) Give(who, buff, e.Npc.Uid, stacks, ms); });
+        public void Take(Enemy e, int buff, int ms, int stacks = 1, Lua.Table? along = null) => Safely($"buff {buff}", () => { if (Of(e.Npc.Uid) is { } who) Give(who, buff, e.Npc.Uid, stacks, ms, along); });
+        public void NameIt(int scene, string name, long uid) => _names[(scene, name)] = uid;
+        public void Mark(long uid, int property, object value) => Of(uid)?.Set(property, value);
         Lua.Table? _along; // what a program gives a buff along
         public Item? Give(Figure who, int tid, long from, int stack, int time, Lua.Table? custom = null, bool stays = false)
         {

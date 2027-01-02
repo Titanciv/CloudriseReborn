@@ -3,7 +3,7 @@ id: SYS-INVENTORY
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 176f34b55bf472ce9b21e72d6fcf7af93141593ea06ebad1e620f2d248c80465
+source_digest: 4aa2b589cc09865aff6cd1a3b0241a08ade94fc60552ee1687a73eed11c935d7
 review_interval_days: 30
 sources: [server/Items.cs, server/Bag.Sets.cs, server/Bag.Rest.cs, server/Cooldowns.cs, server/Game.Items.cs, server/Equips.cs, server/SharedBank.cs, server/Game.SharedBank.cs, server/SelfTest.Sets.cs, server/SelfTest.SetSwitching.cs]
 tests: [B06, B51, B52, W05, T28, T33, T59]

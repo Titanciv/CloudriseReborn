@@ -625,6 +625,8 @@ sealed partial class Fight
         if (e.Holds is { } cage) Buffs.Remove(cage.Pid, cage.Buff);
         _stage?.Quiet(e.Npc.Uid);
         e.Deaths++;
+        Erase(e);
+        HandOver(e);
         Fallen(e);
         Gather(e, true);
         SendAway(e);

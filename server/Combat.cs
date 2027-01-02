@@ -443,8 +443,19 @@ static class Combat
     /// <summary>What a new character wears: slot and item template.</summary>
     public static Dictionary<int, long> StartEquips(int vocation) => Data.Equips.GetValueOrDefault(vocation, []);
 
-    /// <summary>By level: damage and health of a simple fighter, health of a tough one, share of the damage a simple one keeps off.</summary>
-    public static double[] Fighter(int level) => Data.Fighters[level];
+    /// <summary>
+    /// By level: damage and health of a simple fighter, health of a tough one, share of the damage a simple one keeps off. The client's table breaks off below 295: from there on it has the numbers of version 3,
+    /// which are a quarter as large, while the equipment of this client grows on as before. So the last steps go on, our own rule.
+    /// </summary>
+    public static double[] Fighter(int level)
+    {
+        int last = LastFighter.Value;
+        if (level <= last) return Data.Fighters[level];
+        double[] end = Data.Fighters[last], before = Data.Fighters[last - FighterSteps];
+        return [.. end.Select((v, i) => i < 3 ? v + (v - before[i]) / FighterSteps * (level - last) : v)];
+    }
+    const int FighterSteps = 20;
+    static readonly Lazy<int> LastFighter = new(() => Data.Fighters.Keys.Order().FirstOrDefault(l => l > FighterSteps && Data.Fighters.TryGetValue(l + 1, out var next) && next[1] < Data.Fighters[l][1] / 2, int.MaxValue));
     /// <summary>The attribute that makes the class strong, such as prop_num_add_str.</summary>
     public static string MainOf(int vocation) => Data.Mains.GetValueOrDefault(vocation, "prop_num_add_str");
     /// <summary>The same for one of its ways of fighting, by the number of the mastery.</summary>
@@ -503,6 +514,9 @@ static class Combat
     static readonly int[] Posts = [20695, 11406, 20953, 1220, 1];
     /// <summary>One to practise on in front of the player, as strong as an enemy of this level and with very much health.</summary>
     public static Quests.Npc? Post(int level, Place at) => Posts.Append(615).Select(tid => Create(tid, at)).FirstOrDefault(n => n is not null) is { } post ? post with { Level = level, Size = 1000, Dummy = true } : null;
+
+    /// <summary>A figure with this look, exactly there.</summary>
+    public static Quests.Npc Made(int tid, float[] at, Dictionary<string, JsonElement> look) => new(tid, Interlocked.Increment(ref _nextUid), at[0], at[1], at[2], at[3], look);
 
     /// <summary>An enemy in front of the player, for testing.</summary>
     public static Quests.Npc? Create(int tid, Place at) => Data.Monsters.TryGetValue(tid, out var template)

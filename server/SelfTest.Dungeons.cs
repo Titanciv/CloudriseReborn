@@ -87,7 +87,7 @@ static partial class SelfTest
         var doors = Dungeons.All.Where(d => d.Value.Door is not null).Select(d => (Id: d.Key, Door: d.Value.Door!)).ToArray();
         Expect(doors.All(d => d.Door.Template["prop_base_model_id"].GetString()!.StartsWith("portal_", StringComparison.Ordinal)), "Dungeons: every entrance has the portal the client made for it");
         Console.WriteLine("     doors over the ground: " + string.Join(", ", doors.Select(d => $"{d.Id} {d.Door.Place[2] - Floor.At(d.Door.Map, d.Door.Place[0], d.Door.Place[1], d.Door.Place[2]):0}")));
-        Expect(Dungeons.All.Where(d => d.Value.Door is null).Select(d => d.Key).SequenceEqual([1064]), "Dungeons: only one entrance is still unknown");
+        Expect(Dungeons.All.Where(d => d.Value.Door is null && !Travel.Later.ContainsKey(d.Key)).Select(d => d.Key).SequenceEqual([1064]), "Dungeons: only one entrance is still unknown");
         // Yemo City: a walk to every boss, soldiers of Hezhao on the first two and the changed ones on the last
         var yemo = Dungeons.All[1028].Stops;
         int[][] who = [.. yemo.Select(s => s.Ordinary.Select(k => k["tid"].GetInt32()).ToArray())];

@@ -8,6 +8,7 @@ sealed class ClientArchive : IDisposable
 {
     readonly Dictionary<string, string> _files = new(StringComparer.OrdinalIgnoreCase); // path to sha1
     readonly Dictionary<string, (string File, uint At, uint Size)> _where = [];
+    readonly HashSet<string> _added = []; // what lies in the archives of ClientCopy
 
     readonly GamePack? _pack;
     readonly string _program = "";
@@ -18,7 +19,7 @@ sealed class ClientArchive : IDisposable
         if (File.Exists(client)) { _pack = new(client); return; }
         _program = Path.Combine(client, "bin64", "gujianol.exe");
         var data = Path.Combine(client, "data");
-        foreach (var l in Encoding.UTF8.GetString(Unpack(File.ReadAllBytes(Path.Combine(data, "_index")))).Split('\n'))
+        foreach (var l in Encoding.UTF8.GetString(ArchiveFiles.Unwrap(File.ReadAllBytes(Path.Combine(data, "_index")))).Split('\n'))
             if (l.TrimEnd('\r').Split('\t') is [var sha, var name]) _files[name] = sha.ToUpperInvariant();
         foreach (var f in Directory.GetFiles(data, "data*"))
         {
@@ -31,7 +32,9 @@ sealed class ClientArchive : IDisposable
                 uint at = BitConverter.ToUInt32(head, i + 20), size = BitConverter.ToUInt32(head, i + 24);
                 if (at == 0 || size == 0 || at + (long)size > s.Length) break;
                 if (head[i + 31] == 0xFF) continue; // encrypted by the maker, we leave those alone
-                _where.TryAdd(Convert.ToHexString(head, i, 20), (f, at, size));
+                string sha = Convert.ToHexString(head, i, 20);
+                _where.TryAdd(sha, (f, at, size));
+                if (ClientCopy.IsOwn(f)) _added.Add(sha);
             }
         }
     }
@@ -56,6 +59,9 @@ sealed class ClientArchive : IDisposable
     /// <summary>False for files that are only listed, and for encrypted ones.</summary>
     public bool Has(string name) => _pack?.Has(name) ?? _files.TryGetValue(name, out var sha) && _where.ContainsKey(sha);
 
+    /// <summary>Whether it has been added to the game by <see cref="ClientCopy"/>.</summary>
+    public bool IsAdded(string name) => _pack is not null ? _pack.IsAdded(name) : _files.TryGetValue(name, out var sha) && _added.Contains(sha);
+
     public byte[] Read(string name)
     {
         if (_pack is not null) return _pack.Read(name);
@@ -65,41 +71,7 @@ sealed class ClientArchive : IDisposable
         var packed = new byte[w.Size];
         s.Position = w.At;
         s.ReadExactly(packed);
-        return Unpack(packed);
-    }
-
-    /// <summary>
-    /// Oodle: u32 raw size, from 0x20 one u32 per block with its packed size, then per block: u32 raw size, data.
-    /// LZMA: u32 size without the first 32 bytes, at 0x20 u32 raw size, at 0x38 u32 block size, from 0x40 one u32 per block with its packed size, then the data.
-    /// </summary>
-    static byte[] Unpack(byte[] d)
-    {
-        int U32(int at) => BitConverter.ToInt32(d, at);
-        byte[] r;
-        int at = 0;
-        if (U32(0) == d.Length - 32)
-        {
-            r = new byte[U32(0x20)];
-            int block = U32(0x38), count = (r.Length + block - 1) / block, from = 0x40 + 4 * count;
-            for (int i = 0; i < count; i++)
-            {
-                Lzma.Decompress(d.AsSpan(from, U32(0x40 + 4 * i)), r.AsSpan(at, Math.Min(block, r.Length - at)));
-                at += block;
-                from += U32(0x40 + 4 * i);
-            }
-            return r;
-        }
-        const int Block = 0x80000;
-        r = new byte[U32(0)];
-        int blocks = (r.Length + Block - 1) / Block, o = 0x20 + 4 * blocks;
-        for (int i = 0; i < blocks; i++)
-        {
-            int size = U32(0x20 + 4 * i), want = U32(o);
-            Oodle.Decompress(d.AsSpan(o + 4, size - 4), r.AsSpan(at, want));
-            at += want;
-            o += size;
-        }
-        return r;
+        return ArchiveFiles.Unwrap(packed);
     }
 }
 

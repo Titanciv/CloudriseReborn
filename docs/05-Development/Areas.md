@@ -53,8 +53,10 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 1 | 1 | [GRP-001](Tasks/GRP-001.md) · Verify a complete cooperative dungeon run | review | — | T08, K08, K13, S06, S09, D11, D14, D04 |
 | 2 | 1 | [DNG-001](Tasks/DNG-001.md) · Reach and finish every dungeon by its original route | in-progress | — | T06, D01, D02, D04, D12, D13, D15 |
 | 3 | 1 | [BOS-001](Tasks/BOS-001.md) · Give the remaining dungeon bosses their own fights | in-progress | [CMB-001](Tasks/CMB-001.md) | T51, D08 |
+| 3 | 1 | [DNG-004](Tasks/DNG-004.md) · Make bridges, tiles and doors firm | review | — | W81 |
 | 3 | 2 | [BOS-002](Tasks/BOS-002.md) · Give the raid bosses their own fights | in-progress | [BOS-001](Tasks/BOS-001.md) | T52, D14 |
 | 3 | 2 | [DNG-002](Tasks/DNG-002.md) · Bring NPC allies into small dungeon parties | review | [DNG-001](Tasks/DNG-001.md) | T07 |
+| 3 | 3 | [DNG-003](Tasks/DNG-003.md) · Play the dungeons of version 3 | in-progress | — | W79, W80 |
 | 4 | 1 | [TRM-001](Tasks/TRM-001.md) · Challenge bosses through trial memories | review | [GRP-001](Tasks/GRP-001.md) | T54 |
 
 ## Equipment and economy

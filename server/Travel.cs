@@ -46,8 +46,10 @@ static class Travel
     {
         double said = Maps.GetValueOrDefault(id)?.Bottom ?? double.MinValue;
         if (!Dungeons.All.TryGetValue(id, out var dungeon)) return Math.Min(said, Quests.LowestOn(id) - 3000);
-        double known = dungeon.Stops.SelectMany(s => s.Bosses.Select(b => (double)b.Place[2]).Append(s.Arrive[2])).DefaultIfEmpty(double.MaxValue).Min();
+        double known = dungeon.Stops.SelectMany(s => s.Bosses.Select(b => b.Place[2]).Append(s.Arrive[2]).Concat(s.Packs.SelectMany(p => p).Select(p => p[2])))
+            .Concat(Origin.Of(id)?.Crew.Select(f => f.At[2]) ?? []).Select(z => (double)z).DefaultIfEmpty(double.MaxValue).Min();
         double? ground = Floor.Lowest(id);
+        if (said > known - 300) said = double.MinValue; // copied from another map: the Giant Sandworm lies 65,000 below it
         return known == double.MaxValue ? said : Math.Max(said, Math.Min(known, ground ?? known) - (ground is null ? 6000 : 3000));
     });
     static readonly System.Collections.Concurrent.ConcurrentDictionary<int, double> Bottoms = [];
@@ -63,7 +65,7 @@ static class Travel
     public static Lift? LiftAt(Place at) => Array.Find(Lifts, l => l.From.Map == at.Map && Math.Abs(at.Z - l.From.Z) < 1000
         && Math.Pow(at.X - l.From.X, 2) + Math.Pow(at.Y - l.From.Y, 2) < 1500 * 1500);
     sealed record File(Dictionary<int, Station> Stations, Dictionary<int, MapInfo> Maps, Dictionary<int, Place> Births, Dictionary<int, string[]> Names,
-        Dictionary<int, string[]>? Titles = null, Dictionary<int, string[]>? Spots = null);
+        Dictionary<int, string[]>? Titles = null, Dictionary<int, string[]>? Spots = null, Dictionary<int, string>? Later = null);
     static readonly ILookup<string, int> Destinations;
     static string Key(string name) => string.Concat(name.Where(char.IsLetterOrDigit)).ToUpperInvariant();
     public static int[] Named(string name) => Destinations[Key(name)].Distinct().Order().ToArray();
@@ -71,6 +73,8 @@ static class Travel
     static readonly Dictionary<int, Place> Births;
 
     static readonly Dictionary<int, string[]> Titles, Spots;
+    /// <summary>Maps the western game only knows by name, with the file that tells whether a client has one: somebody can add them with <see cref="ClientCopy"/>. Only replaced as a whole, by the self-test.</summary>
+    public static IReadOnlyDictionary<int, string> Later { get; internal set; }
     /// <summary>The names of a map or of a travel point in Chinese, English and German, as far as the client has them.</summary>
     public static string[] TitleOf(int map) => Titles.GetValueOrDefault(map) ?? [Plain(Maps.GetValueOrDefault(map)?.Name), "", ""];
     public static string[] SpotOf(int station) => Spots.GetValueOrDefault(station) ?? [Plain(Stations.GetValueOrDefault(station)?.Name), "", ""];
@@ -90,6 +94,7 @@ static class Travel
         Births = c.Births;
         Titles = c.Titles ?? c.Names;
         Spots = c.Spots ?? [];
+        Later = c.Later ?? new Dictionary<int, string>();
         Destinations = c.Names.SelectMany(m => m.Value.Select(n => (Name: Key(n), Id: m.Key)))
             .Where(m => m.Name.Length > 0).ToLookup(m => m.Name, m => m.Id);
     }

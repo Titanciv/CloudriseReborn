@@ -10,7 +10,7 @@ sealed partial class Fight
     {
         public readonly Place From = from, To = to;
         public readonly bool Blocks = blocks; // whoever builds there walks through
-        public readonly HashSet<long> Seen = [];
+        public readonly HashSet<long> Seen = [], Had = []; // Had: also those who loaded the map again and are about to get it once more
         public (double X, double Y, double Turn, double Size)[] Pieces = [];
     }
 
@@ -35,7 +35,7 @@ sealed partial class Fight
     void LowerLine(int scene, int id)
     {
         if (_lines.GetValueOrDefault(scene) is not { } here || !here.Remove(id, out var line)) return;
-        foreach (long pid in line.Seen) for (int n = 0; n < line.Pieces.Length; n++) frameToPlayer(pid, World.ScriptFrame, Pickle.Pack(516L, pid, LineName(id, n)));
+        foreach (long pid in playersOn(scene).Where(line.Had.Contains)) for (int n = 0; n < line.Pieces.Length; n++) frameToPlayer(pid, World.ScriptFrame, Pickle.Pack(516L, pid, LineName(id, n)));
         if (here.Count == 0) _lines.Remove(scene);
     }
 
@@ -68,7 +68,7 @@ sealed partial class Fight
         {
             line.Seen.IntersectWith(there);
             foreach (long pid in there)
-                if (line.Seen.Add(pid)) foreach (var (n, piece) in line.Pieces.Index()) frameToPlayer(pid, World.ScriptFrame, Pickle.Pack(WallPiece(pid, Math.Min(line.From.Z, line.To.Z), piece, LineName(id, n))));
+                if (line.Seen.Add(pid) | line.Had.Add(pid)) foreach (var (n, piece) in line.Pieces.Index()) frameToPlayer(pid, World.ScriptFrame, Pickle.Pack(WallPiece(pid, Math.Min(line.From.Z, line.To.Z), piece, LineName(id, n))));
         }
     }
 

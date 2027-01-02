@@ -214,6 +214,7 @@ static partial class SelfTest
         // The second one leaves the game. The first one ends it, and both have their reward
         await Closes(game, b.Tcp);
         Expect(Tokens(a) == 0 && Tokens(b) == 0, "Events: no reward before the end");
+        await a.Say(115, 0, "!safe on"); // alone against enemies for two it would sometimes fall
         await Hunt(a, Hunting, hunt.Goals[0].Num);
         Expect(await a.Until(() => a.Heard(699, Hunting)) && a.Steps(Hunting)![0] == hunt.Goals[0].Num, "Events: done after the last one");
         int gives = HeroicEvents.TokensOf(hunt);

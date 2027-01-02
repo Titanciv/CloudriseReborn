@@ -22,6 +22,9 @@ static partial class SelfTest
             Directory.CreateDirectory(dir);
             ExplorationRules();
             await ExplorationTrip(dir, new Accounts(dir), stop.Token);
+            LaterMapRules(dir);
+            FootingRules();
+            await LaterMapTrip(dir, new Accounts(dir), stop.Token);
             Console.WriteLine("Teil Erkundung bestanden");
             return true;
         }

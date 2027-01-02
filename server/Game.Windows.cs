@@ -77,6 +77,9 @@ sealed partial class Game
                 c.PoseMode = mode;
                 ShowAround(Pid(c.Selected!), World.PosesBy(Pid(c.Selected!), mode));
                 break;
+            case InvokeServer when a is [LaterMapsScript, _, ..]: // also before a character is chosen
+                if (!HasLaterMaps(c, a[2..])) c.Log("The answer about the later maps has unexpected values");
+                break;
             case InvokeServer when a is [string script, string function, ..]:
                 if (!Buttons.TryGetValue((script, function), out var button)) c.Log($"Window button {Pickle.Dump(function)} is not answered yet");
                 else if (c.InWorld && c.Selected is not null && Holds(c) && !await button(c, a[2..], stop)) c.Log($"Window button {function}: unexpected values");

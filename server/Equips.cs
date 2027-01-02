@@ -43,9 +43,21 @@ static class Equips
         return (Draw(k, m.Basic, m.BasicDepth, k.BasicKeys), Draw(k, m.Random, m.RandomDepth, k.RandomKeys));
     }
 
+    /// <summary>Least and most of a value at this level of equipment. The curves of the client end at 315 although it has pieces up to 390. By then they are straight lines, so they go on, our own rule.</summary>
+    static double[]? ValueOf(int curve, int level)
+    {
+        var known = Data.Curves[curve];
+        if (known.TryGetValue(level, out var own)) return own;
+        var (last, before) = Ends.Value[curve];
+        if (level < last || before == last) return null;
+        double steps = (double)(level - last) / (last - before);
+        return [.. known[last].Zip(known[before], (end, earlier) => end + (end - earlier) * steps)];
+    }
+    static readonly Lazy<(int Last, int Before)[]> Ends = new(() => [.. Data.Curves.Select(c => c.Count == 0 ? (int.MaxValue, int.MaxValue) : c.Keys.Max() is var last && last >= 300 ? (last, c.Keys.Where(l => l <= last - 15).DefaultIfEmpty(last).Max()) : (last, last))]);
+
     // The client also has pieces that never get a value: outfits, test pieces and a few sets without keys.
     static bool HasValues(int tid, Kind k) => Data.Mothers.GetValueOrDefault(MotherKey(tid, k.Class, k.Quality, k.Pvp))?.Basic is { } name && Data.Pools.GetValueOrDefault(name) is { } pool
-        && pool.Groups.Values.SelectMany(g => g.Entries).Any(e => Fits(e, k, k.BasicKeys) && Data.Curves[e.Curve].ContainsKey(k.Level));
+        && pool.Groups.Values.SelectMany(g => g.Entries).Any(e => Fits(e, k, k.BasicKeys) && ValueOf(e.Curve, k.Level) is not null);
     static bool Fits(Entry e, Kind k, string[] keys) => (e.Vocations & k.Vocations) != 0 && (e.Qualities & 1 << k.Quality) != 0 && (e.Key == "" || keys.Contains(e.Key));
 
     // Equipment for characters by item level: with values, not for fights against players, and not one of the client's test pieces.
@@ -140,7 +152,7 @@ static class Equips
         foreach (var (id, _, entries) in taken)
             foreach (var e in entries)
             {
-                if (Data.Curves[e.Curve].GetValueOrDefault(k.Level) is not [var least, var most]) continue;
+                if (ValueOf(e.Curve, k.Level) is not [var least, var most]) continue;
                 double part = least == most ? 1 : Random.Shared.Next(100, 301) / 1000.0; // new equipment gets 10 to 30 % of the range
                 r.Add(new(e.Prop, least + (most - least) * (least == most ? 0 : part), part, name, id, e.Key, e.Vocations, e.Qualities));
             }

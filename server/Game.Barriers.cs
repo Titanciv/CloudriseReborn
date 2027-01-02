@@ -13,6 +13,8 @@ sealed partial class Game
     {
         if (c.Place.Copy is not { } copy || Barriers.Of(copy.Book, copy.Difficulty) is not { } b) return;
         for (int piece = copy.HasSeen(BarrierOpen) ? 1 : 0; piece <= b.Switches.Length; piece++) Present(c, Barriers.Piece(copy.Book, b, piece));
+        // It may have opened just now, by somebody else's hand
+        if (copy.HasSeen(BarrierOpen) && Barriers.Piece(copy.Book, b, 0).Uid is var gate && c.Hide(gate)) c.Post(World.SyncLeave, World.Leave([gate]));
     }
 
     /// <summary>The bosses behind a gate wait: nobody can hit them over it, and they do not notice anybody.</summary>

@@ -21,7 +21,14 @@ static partial class ClientFolder
             if (!IsClient(dir)) dir = SteamLibraries().Select(InLibrary).FirstOrDefault(IsClient);
         }
         if (!IsClient(dir)) return null;
-        dir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir!));
+        return Remember(dir!, dataDir);
+    }
+
+    /// <summary>The server and the scripts that start the game take this one from now on.</summary>
+    public static string Remember(string dir, string dataDir)
+    {
+        var file = Path.Combine(dataDir, Remembered);
+        dir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir));
         Directory.CreateDirectory(dataDir);
         if (!File.Exists(file) || File.ReadAllText(file) != dir) File.WriteAllText(file, dir);
         return dir;

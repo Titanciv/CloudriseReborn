@@ -408,6 +408,7 @@ sealed partial class Fight
             F._enemies[helper.Npc.Uid] = helper;
             boss.Called.Add(tid);
             F.Enter(helper);
+            F.Draw(helper);
             Note(() => $"  calls NPC {tid} at {at.X:0} {at.Y:0}{(life > 0 ? $" for {life:0} ms" : "")}");
             var figure = Of(helper.Npc.Uid)!;
             if (life > 0) figure.Vanish(helper.Role is { Shatters: > 0 } ? life * 1.5 : life); // the boss counts on them, and after a broken shell he may come late
@@ -504,6 +505,9 @@ sealed partial class Fight
 
         sealed partial class Stadium
         {
+            /// <summary>The floor that belongs to a figure of the map, 0 if it has none.</summary>
+            long NumberOf(string nick) => CloudriseReborn.Origin.Of(Who.Map) is { } map && nick != "" ? map.Numbers.TryGetValue(nick, out int number) ? number : map.Pieces.FirstOrDefault(p => p.Name == nick)?.Number ?? 0 : 0;
+
             /// <summary>The players here who are alive.</summary>
             Lua.Table Players(double near = 0, Spot? at = null) => Lua.Table.Of([.. S.F.PlayersOn(who.Scene).Select(p => (object?)S.Of(p)).OfType<Figure>().Where(p => !p.IsGone && (at is null || p.Spot.Way(at) <= near))]);
 
@@ -527,7 +531,13 @@ sealed partial class Fight
                 // The zones of the maps are not in the client. Those of a boss are the place he fights at.
                 ["GetActorsByTrigger"] = (t, _) => Lua.Table.Of([.. t.S.Near(t.Who, 3, t.Who.Spot, 6000, 0)]),
                 ["SetCustomValue"] = (t, a) => { if (a.Length > 2) t.S._sceneNotes[(t.Who.Scene, Figure.Key(a, 1, a.Length - 1))] = a[^1]; return null; }, ["GetCustomValue"] = (t, a) => Figure.Key(a, 1, a.Length) is var key && t.S._sceneNotes.TryGetValue((t.Who.Scene, key), out var noted) ? noted : Figure.Counted(key),
-                ["GetAttachedGroundZ"] = (t, a) => t.Who.Ground(SpotOf(V(a, 1)) ?? t.Who.Spot).Z, ["SetFightNpcFightPos"] = (_, _) => null, ["UnSetSpanMask"] = (_, _) => null, ["Trail_IsTrailDungeon"] = (_, _) => false, ["SetFightNpcFightingMessage"] = (_, _) => null, ["SetFightNpcAvoidArea"] = (_, _) => null, ["SetSceneAreaGroup"] = (_, _) => null, ["SetSceneZoneVisible"] = (_, _) => null,
+                ["GetAttachedGroundZ"] = (t, a) => t.Who.Ground(SpotOf(V(a, 1)) ?? t.Who.Spot).Z, ["SetFightNpcFightPos"] = (_, _) => null,
+                // Floors and walls of the map, see Footing.cs
+                ["SetSpanMask"] = (t, a) => { t.S.F.SetFloor(t.Who.Map, t.Who.Scene, (int)N(a, 1), true); return null; }, ["UnSetSpanMask"] = (t, a) => { t.S.F.SetFloor(t.Who.Map, t.Who.Scene, (int)N(a, 1), false); return null; },
+                ["GetNicknameRelateHmapMask"] = (t, a) => t.NumberOf(T(a, 1)),
+                ["EnableNicknameRelateHmapMask"] = (t, a) => { t.S.F.SetFloor(t.Who.Map, t.Who.Scene, (int)t.NumberOf(T(a, 1)), true); return null; },
+                ["DisableNicknameRelateHmapMask"] = (t, a) => { t.S.F.SetFloor(t.Who.Map, t.Who.Scene, (int)t.NumberOf(T(a, 1)), false); return null; },
+                ["Trail_IsTrailDungeon"] = (_, _) => false, ["SetFightNpcFightingMessage"] = (_, _) => null, ["SetFightNpcAvoidArea"] = (_, _) => null, ["SetSceneAreaGroup"] = (_, _) => null, ["SetSceneZoneVisible"] = (_, _) => null,
             };
         }
         /// <summary>Places of a map the programs ask for by name. Their outlines were on the original server. These are circles around the points the programs themselves send somebody to.</summary>
@@ -546,6 +556,8 @@ sealed partial class Fight
         Figure? Named(Figure who, string name)
         {
             if (_names.TryGetValue((who.Scene, name), out long uid) && F._enemies.ContainsKey(uid)) return Of(uid);
+            // What the scripts of the original called those who stand there from the beginning
+            if (CloudriseReborn.Origin.Of(who.Map)?.Names.GetValueOrDefault(name) is > 0 and var tid && F._enemies.Values.Where(e => e.Scene == who.Scene && !e.Dead && e.Npc.Tid == tid).MinBy(e => Way(e.Npc, who.Spot.X, who.Spot.Y)) is { } placed) return Of(placed.Npc.Uid);
             if (name != "" && F._enemies.Values.FirstOrDefault(e => e.Scene == who.Scene && !e.Dead && e.Npc.Text("prop_base_name") == $"L(\"{name}\")") is { } called) return Of(called.Npc.Uid);
             if (name.Length > 1 && F._enemies.Values.FirstOrDefault(e => e.Scene == who.Scene && !e.Dead && (e.Run?.Plan ?? Choreography.Of(e.Npc.Tid, e.Npc.Fights))?.Names.Contains(name) == true) is { } known) return Of(known.Npc.Uid);
             // The original server gave its bosses names of their own, often with a title in front: "Prince Yunqing" is Yunqing.
@@ -645,7 +657,8 @@ sealed partial class Fight
                 ["AI_SetActionTime"] = (f, a) => { if (f.Enemy is { } e) e.NextAct = Environment.TickCount64 + Math.Clamp(N(a, 1), 0, 60_000); return null; },
                 ["HasTimer"] = (f, a) => f._timers.ContainsKey(T(a, 1)), ["GetTimerRemainingTimeMS"] = (f, a) => f._timers.TryGetValue(T(a, 1), out var runs) ? Math.Max(0, runs.Ends - Clock) : 0L, ["KeepRotateToActor"] = (f, a) => { if (SpotOf(V(a, 1)) is { } to) f.LookAt(to); return null; }, ["StopRotate"] = (_, _) => null,
                 ["GetBindSlaveUID"] = (f, a) => f.S.F.OnSeat(f.Uid, (int)N(a, 1)) is > 0 and var one ? one : null, ["GetBindPosOffset"] = (_, _) => new Spot(0, 0, 0), ["SetFightingMessage"] = (_, _) => null, ["DisablePlayerSkillInvincible"] = (_, _) => null,
-                ["RemoveAOIDummy"] = (_, _) => null, ["SetSceneAreaGroup"] = (_, _) => null, ["SetSceneZoneVisible"] = (_, _) => null,
+                ["RemoveAOIDummy"] = (_, _) => null, ["SetSceneAreaGroup"] = (_, _) => null,
+                ["SetSceneZoneVisible"] = (f, a) => { if (f.IsPlayer) f.S.F.ShowZone(f.Uid, T(a, 1), Lua.True(V(a, 2))); return null; },
                 ["Say"] = (f, a) => { f.S.Speak(f, a); return null; }, ["GetAnimLength"] = (_, _) => 0L, ["DelayCall"] = (f, a) => { if (V(a, 2) is { } does) f.Wait(D(a, 1), does, null, null); return null; },
                 ["SetDummyTrackingTarget"] = (f, a) => { f.Dummy?.Hunt(Whom(a)); return null; },
                 ["SetDelayKillTimeMS"] = (f, a) => { if (f.Dummy is null) f.Vanish(Math.Max(1, D(a, 1))); return null; }, ["Kill"] = (f, _) => { if (f.Dummy is null) f.Perish(); return null; },
@@ -655,8 +668,9 @@ sealed partial class Fight
                 ["AI_SetForceAttack"] = (_, _) => null, // whoever has been called fights anyway
                 ["SetNickName"] = (f, a) => { if (T(a, 1) is { Length: > 0 } nick) f.S._names[(f.Scene, nick)] = f.Uid; return null; }, ["GetNickName"] = (f, _) => f.S._names.FirstOrDefault(n => n.Value == f.Uid).Key.Item2 ?? f.Enemy?.Run?.Plan.Names.FirstOrDefault() ?? "",
                 // Its body and its set of moves come from the file of the encounter, see Choreography.Form.
-                ["SetNewModel"] = (_, _) => null, ["SetActionStateTID"] = (_, _) => null, ["SetCombatActionStateTID"] = (_, _) => null, ["SetNamePos"] = (_, _) => null, ["EnableClientFastSync"] = (_, _) => null, ["SetSpanMask"] = (_, _) => null,
-                ["UnSetSpanMask"] = (_, _) => null, ["SetInvincibleLevel"] = (f, a) => { f.S.F.Buffs.Shelter(f.Real.Uid, D(a, 1)); return null; }, ["SetCampOverlapID"] = (_, _) => null, ["SetCampCoverID"] = (_, _) => null, ["DelayAdjustCamera"] = (_, _) => null, ["RemoveCampOverlapID"] = (_, _) => null, ["SetInteractable"] = (_, _) => null, ["SetOrientation"] = (_, _) => null,
+                ["SetNewModel"] = (_, _) => null, ["SetActionStateTID"] = (_, _) => null, ["SetCombatActionStateTID"] = (_, _) => null, ["SetNamePos"] = (_, _) => null, ["EnableClientFastSync"] = (_, _) => null,
+                ["SetSpanMask"] = (f, a) => { if (f.IsPlayer) f.S.F.SetFloorFor(f.Uid, (int)N(a, 1), false); return null; }, ["UnSetSpanMask"] = (f, a) => { if (f.IsPlayer) f.S.F.SetFloorFor(f.Uid, (int)N(a, 1), true); return null; },
+                ["SetInvincibleLevel"] = (f, a) => { f.S.F.Buffs.Shelter(f.Real.Uid, D(a, 1)); return null; }, ["SetCampOverlapID"] = (_, _) => null, ["SetCampCoverID"] = (_, _) => null, ["DelayAdjustCamera"] = (_, _) => null, ["RemoveCampOverlapID"] = (_, _) => null, ["SetInteractable"] = (_, _) => null, ["SetOrientation"] = (_, _) => null,
             };
 
             /// <summary>It goes to a place. A player is carried there, whatever he does himself.</summary>

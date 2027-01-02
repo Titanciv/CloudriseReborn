@@ -191,13 +191,13 @@ static partial class SelfTest
         Choreography.Open(Path.Combine(root, "data"));
         const double Seconds = 150, Most = 420; // of blows that get through, and of the whole fight
         var jobs = RoundsOf(MapsOf(part)).SelectMany(r => Dungeons.All[r.Map].Stops.SelectMany(s => s.Bosses).Concat(Dungeons.All[r.Map].Hidden?.Bosses ?? [])
-            .Where(b => b.Difficulties.Contains(r.Mode) && Choreography.Of(b.Tid, r.Mode) is not null).Select(b => (r.Map, r.Mode, Boss: b))).ToArray();
+            .Where(b => b.Difficulties.Contains(r.Mode) && (Choreography.Of(b.Tid, r.Mode) is not null || Origin.HabitOf(b.Tid, r.Mode) is not null)).Select(b => (r.Map, r.Mode, Boss: b))).ToArray();
         try
         {
             return await Rounds("Kampf", jobs, Environment.ProcessorCount * 8, async (job, n) =>
             {
                 var (map, mode, chosen) = job;
-                var plan = Choreography.Of(chosen.Tid, mode)!;
+                var plan = Choreography.Of(chosen.Tid, mode); // without one the table of the original server says how he fights
                 var dungeon = Dungeons.All[map];
                 var npc = Dungeons.Spawn(dungeon.Modes[mode], mode, chosen, dungeon.Raid) with { Power = 0.02 };
                 var copy = new Instance(2000 + n, map, mode, "test", new(5, 0, 0, 0, 0));
@@ -225,11 +225,11 @@ static partial class SelfTest
                     if (boss.Attackers.Count == 0) foreach (long p in players) fight.Provoke(boss, p);
                     how = fight.StruckForTest(2 + tick % 4, boss, 0.5 / Seconds);
                     // what he has called falls within ten seconds, but of the signs that carry a blessing (swaps) only the right ones
-                    foreach (var h in fight.On(copy.Uid).Where(h => h != boss && !h.Airy && (!plan.Swaps.TryGetValue(h.Npc.Tid, out int blessing) || fight.HasBuffForTest(boss.Npc.Uid, blessing)))) fight.StruckForTest(3, h, 0.05);
+                    foreach (var h in fight.On(copy.Uid).Where(h => h != boss && !h.Airy && (plan?.Swaps.TryGetValue(h.Npc.Tid, out int blessing) != true || fight.HasBuffForTest(boss.Npc.Uid, blessing)))) fight.StruckForTest(3, h, 0.05);
                 }
                 end.Cancel();
                 await runs.ContinueWith(_ => { }, CancellationToken.None);
-                return (boss.Dead, $"{map} auf {mode}, {plan.Name} ({chosen.Tid}): " + (boss.Dead ? $"besiegt nach {(Environment.TickCount64 - start) / 1000} s" : $"steht noch mit {boss.Hp / boss.MaxHp:P0} in \"{boss.Run?.Phase.Name}\" ({how})"));
+                return (boss.Dead, $"{map} auf {mode}, {plan?.Name ?? "nach der Tabelle"} ({chosen.Tid}): " + (boss.Dead ? $"besiegt nach {(Environment.TickCount64 - start) / 1000} s" : $"steht noch mit {boss.Hp / boss.MaxHp:P0} in \"{boss.Run?.Phase.Name}\" ({how})"));
             });
         }
         finally { Choreography.Open(Path.Combine(Path.GetTempPath(), "none")); }

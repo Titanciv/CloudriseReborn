@@ -200,6 +200,7 @@ static partial class SelfTest
         Expect(await Comes(() => ids.All(i => Off(i, pidA) < 600)), "Companions: they are there when the player is taken somewhere");
         Expect(ids.All(i => fight.AllyOf(i)!.Level == Dungeons.GearFor(Cave, 2)) && Dungeons.GearFor(Cave, 2) < 160, "Companions: in an old dungeon they are only as strong as it asks for");
         fight.Toughen(boss.Npc.Tid, 30); // the fight has to last
+        await Comes(() => boss.For == 2); // counted with the next look at him
         double two = boss.MaxHp;
         // The film before this boss: both have seen it
         for (int i = 0; i < 60 && boss.Airy; i++) { await Do(a, 303, true); await Do(b, 303, true); await Task.Delay(100, all); }
@@ -218,7 +219,7 @@ static partial class SelfTest
             if (boss.Aim != guard && !(Origin.IsThere && boss.Doing is { Attack.Kind: not "basic" })) lost++; // by the table some of his skills are for anybody
         }
         Expect(lost * 10 < looks && !boss.Dead, $"Companions: the tank keeps the boss ({lost} of {looks} looks at somebody else, threat {string.Join(", ", new[] { pidA, guard, healer }.Select(i => fight.ThreatOf(boss, i).ToString("0")))})");
-        Expect(boss.MaxHp == two && boss.For == 2, "Companions: the health of a boss follows the players alone");
+        Expect(boss.MaxHp == two && boss.For == 2, $"Companions: the health of a boss follows the players alone ({boss.For} players, {boss.MaxHp:0} of {two:0})");
         fight.Leave(pidB, 0.3);
         Expect(await Comes(() => fight.LifeOfTest(pidB) > 0.5), "Companions: the healer heals whoever is hurt");
         fight.Leave(guard, 0.3);

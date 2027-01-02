@@ -90,7 +90,10 @@ static partial class SelfTest
                 Expect(await Click(lever, lever == levers - 1 ? "One more" : "more, and") && Boss(scene).Airy && await Click(lever, "already") && (lever < levers - 1 || await Click(0, "One more switch")), $"Tor: {lever} von {levers} Schaltern reichen nicht");
             }
             await Step(b.Switches[^1][0] + 100, b.Switches[^1][1], b.Switches[^1][2]);
-            Expect(await Click(levers, "is open") && !there.Contains(pieces[0].Uid) && there.Contains(pieces[1].Uid) && !Boss(scene).Airy && light.Count == 0, "Tor: mit dem letzten geht es auf, und die Wand ist weg");
+            bool told = await Click(levers, "is open");
+            bool Opened() => !there.Contains(pieces[0].Uid) && there.Contains(pieces[1].Uid) && !Boss(scene).Airy && light.Count == 0;
+            for (int i = 0; i < 60 && !Opened(); i++) { await Task.Delay(50, all); await Hear(); } // the line comes before the gate goes
+            Expect(told && Opened(), $"Tor: mit dem letzten geht es auf, und die Wand ist weg ({told}, {!there.Contains(pieces[0].Uid)}, {there.Contains(pieces[1].Uid)}, {!Boss(scene).Airy}, {string.Join(' ', light)})");
             await Step(-12000, 10900, 1030);
             Expect(slid is null, "Tor: und der Weg ist frei");
             await Say(115, 0, "!again"); // close to the boss: whoever only looks at a fight has no gate in the way

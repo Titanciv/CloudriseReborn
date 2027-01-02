@@ -7,7 +7,7 @@ namespace CloudriseReborn;
 /// <summary>
 /// One file with everything from the owner's game that <see cref="Content"/> may read, so that a server without the game, for example in a container on Linux, can make data/content itself.
 /// It is made once on the Windows PC with the game (--make-pack), because only there the DLL of the game can unpack its archive. It contains data of the game and must never be published.
-/// A ZIP: "about.txt" (form of the pack, length and time of the game's index), "names.txt" (a line for each file of the game: state, SHA-1, name), "files/SHA-1" packed with Brotli, among them the program of the game with the programs of its skills.
+/// A ZIP: "about.txt" (form of the pack, length and time of the game's index), "names.txt" (a line for each file of the game: state, SHA-1, name, and a word for what ClientCopy has added), "files/SHA-1" packed with Brotli, among them the program of the game with the programs of its skills.
 /// </summary>
 sealed class GamePack : IDisposable
 {
@@ -20,6 +20,7 @@ sealed class GamePack : IDisposable
 
     readonly ZipArchive _zip;
     readonly Dictionary<string, (State State, string Hash)> _files = new(StringComparer.OrdinalIgnoreCase);
+    readonly HashSet<string> _added = new(StringComparer.OrdinalIgnoreCase); // not from the game itself, see ClientCopy
     readonly SortedSet<string> _missing = new(StringComparer.Ordinal), _damaged = new(StringComparer.Ordinal);
 
     /// <summary>Length and time of the index of the game, as in the note of <see cref="Content"/>. The same game gives the same note with and without a pack.</summary>
@@ -34,7 +35,7 @@ sealed class GamePack : IDisposable
             if (Text("about.txt").Split('\n') is not [Form, var index, ..]) throw new InvalidDataException("made by another version of the server");
             Index = index;
             foreach (var line in Text("names.txt").Split('\n', StringSplitOptions.RemoveEmptyEntries))
-                if (line.Split('\t') is [[var state], var hash, var name]) _files[name] = ((State)state, hash);
+                if (line.Split('\t') is [[var state], var hash, var name, .. var more]) { _files[name] = ((State)state, hash); if (more.Length > 0) _added.Add(name); }
         }
         catch (InvalidDataException e)
         {
@@ -42,6 +43,8 @@ sealed class GamePack : IDisposable
             throw new InvalidDataException($"The game pack {file} cannot be used: {e.Message}. Make it again on the PC with the game, or copy it again.", e);
         }
     }
+
+    public bool IsAdded(string name) => _added.Contains(name);
 
     string Text(string entry) => Encoding.UTF8.GetString(Bytes(entry));
 
@@ -138,7 +141,7 @@ sealed class GamePack : IDisposable
             {
                 if (Interlocked.Increment(ref done) is var now && now % 5000 == 0) Console.WriteLine($"  {now} of {all} files, {clock.Elapsed.TotalSeconds:0} seconds");
                 return archive.Read(name);
-            }, File.ReadAllBytes(Path.Combine(client, Program)));
+            }, File.ReadAllBytes(Path.Combine(client, Program)), archive.IsAdded);
             Console.WriteLine($"Ready: {file} ({new FileInfo(file).Length / 1e9:0.0} GB, {clock.Elapsed.TotalSeconds:0} seconds)");
             Console.WriteLine("It contains data of your game. Copy it only to your own server and never publish it.");
             return 0;
@@ -147,7 +150,7 @@ sealed class GamePack : IDisposable
     }
 
     /// <param name="read">Is called on several threads at once.</param>
-    public static void Write(string file, string index, IEnumerable<(string Name, State State)> files, Func<string, byte[]> read, byte[] program)
+    public static void Write(string file, string index, IEnumerable<(string Name, State State)> files, Func<string, byte[]> read, byte[] program, Predicate<string>? added = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file))!);
         var part = file + ".part";
@@ -158,7 +161,7 @@ sealed class GamePack : IDisposable
                 var names = new StringBuilder();
                 var known = new HashSet<string>();
                 void Put(string entry, byte[] all) { using var s = zip.CreateEntry(entry, CompressionLevel.NoCompression).Open(); s.Write(all); }
-                void Name(State state, string hash, string name) => names.Append((char)state).Append('\t').Append(hash).Append('\t').Append(name).Append('\n');
+                void Name(State state, string hash, string name) => names.Append((char)state).Append('\t').Append(hash).Append('\t').Append(name).Append(added?.Invoke(name) == true ? "\tadded\n" : "\n");
                 var cores = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 2) }; // the PC stays usable
                 // Some at a time are read and packed side by side, then written in their order.
                 foreach (var some in files.Append((Name: Program, State: State.In)).Chunk(512))

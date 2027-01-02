@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 155; // raise it when the exported files change, then they are created again
+    public const int Version = 156; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -121,6 +121,8 @@ static partial class Content
         public ClientArchive Archive => archive;
         public readonly Dictionary<string, Table> Tables = tables;
         public Story.Scene[] Story = []; // see StoryScenes, known before the quests are written
+        /// <summary>Whether the client has the map of a row of the table scene, and not only its name.</summary>
+        public bool HasMap(Table scene) => Str(scene, "map") is { Length: > 0 } map && Listed(ClientCopy.HeightsOf(map));
         public bool Listed(string file) => (_listed ??= new(archive.Files, StringComparer.OrdinalIgnoreCase)).Contains(file); // also encrypted ones
         HashSet<string>? _listed;
         public string Client = ""; // the folder of the game and all of its tables, for what is not read as a whole
@@ -144,7 +146,10 @@ static partial class Content
 
         string HeightsAt(int map) => $"asset/hmaps/{Str(Sub(Tables["scene"], (long)map), "map")}/";
         /// <summary>The exact heights of a map, read part by part. Not kept here, they are large.</summary>
-        public HeightMap? HeightsOf(int map) => HeightsAt(map) is var at && archive.Has(at + "info.block") ? new(archive.Read(at + "info.block"), name => archive.Has(at + name) ? archive.Read(at + name) : null) : null;
+        public HeightMap? HeightsOf(int map) => HeightsAt(map) is var at && archive.Has(at + "info.block")
+            ? new(archive.Read(at + "info.block"), name => archive.Has(at + name) ? archive.Read(at + name) : null) { Numbers = Numbers.GetOrAdd(map, _ => []) } : null;
+        /// <summary>The floors with a number of their own that were met while the heights were read, by map. One map is never read twice at the same time.</summary>
+        public readonly System.Collections.Concurrent.ConcurrentDictionary<int, SortedDictionary<int, HeightMap.Tally>> Numbers = [];
 
         public Ground? GroundOf(int map)
         {
@@ -211,6 +216,7 @@ static partial class Content
         WriteGuilds(from);
         WriteHomes(from);
         WriteFloor(from);
+        WriteFooting(from); // after everything that reads the heights
         WriteAstral(from); // after the fight, which reads the programs
         WritePets(from);
         WriteCards(from);
@@ -639,6 +645,7 @@ static partial class Content
     /// </summary>
     static Dungeons.File DungeonContent(Source from)
     {
+        var gears = ListedGear(from.Tables);
         // new_npcs: a dungeon's entrance, a circle and a door. Nobody can see the circle: it has the model of the spots where herbs grow (gear_146), so the door stands there under its name.
         const int Entrance = 89, Circle = 148, Door = 11546;
         var npcs = from.Tables["new_npcs"];
@@ -670,17 +677,21 @@ static partial class Content
         {
             int id = Int(d, "ID");
             if (Sub(from.Tables["scene"], (long)id) is not { } scene || Int(scene, "type") != 1) continue;
+            // The client lists dungeons of the next region that never opened in the west, and it has no map for them. Whoever has added the map can play them.
+            bool added = Sub(d, "open_time") is { Count: > 0 } times && times.Values.All(t => t is "0") && from.HasMap(scene);
             var modes = new SortedDictionary<int, Dungeons.Mode>();
             foreach (var (i, difficulty) in Sub(d, "difficulty") ?? [])
-                if (IsOpen(Str(Sub(d, "open_time"), i)) && Str(Sub(d, "array"), i).Split('-') is [var least, var most] && int.TryParse(least, out int min) && int.TryParse(most, out int max))
+                if ((added || IsOpen(Str(Sub(d, "open_time"), i))) && Str(Sub(d, "array"), i).Split('-') is [var least, var most] && int.TryParse(least, out int min) && int.TryParse(most, out int max))
                 {
                     int number = (int)(long)difficulty!;
                     // The lines of the progress window: one for each stop, in small dungeons one more for the ordinary enemies.
                     string[] Lines(long list) => Sub(from.Tables["pubquest_target"], list) is { } t ? [.. Enumerable.Range(1, 14).Select(n => Str(t, "target" + n)).Where(s => s != "")] : [];
-                    modes[number] = DungeonMode(process[(id, number)].FirstOrDefault(), (int)Num(Sub(d, "level"), i), min, max, searches.GetValueOrDefault((id, number)))
+                    modes[number] = DungeonMode(process[(id, number)].FirstOrDefault(), Math.Min((int)Num(Sub(d, "level"), i), Levels.Last), min, max, searches.GetValueOrDefault((id, number)))
                         with { Targets = Lines(Dungeons.Mode.List(id, number)), Secret = Lines(Dungeons.Mode.SecretList(id, number)).FirstOrDefault() };
                 }
             if (modes.Count == 0) continue;
+            // The rows of these do not say what their equipment is like, their lists of loot do.
+            if (added) foreach (var (number, mode) in modes.ToArray()) if (mode is { Gear: 0, Practice: false }) modes[number] = mode with { Gear = gears.GetValueOrDefault((id, number)) };
 
             var ground = from.GroundOf(id);
             // Without a waypoint net nearby a few steps to the side have to do.
@@ -694,6 +705,9 @@ static partial class Content
                 return [at[0] + (float)(few * Math.Cos(way)), at[1] + (float)(few * Math.Sin(way)), at[2], (float)((at[3] + toward + 180) % 360)];
             }
             var stops = new List<Dungeons.Stop>();
+            // On a map of a later version its own list knows better than the book where somebody stands: the book has the Giant Sandworm 680 m below the ship, and one boss on the wrong side.
+            float[] PlaceOf(int tid, float[] usual) => added && from.Original?.Maps.GetValueOrDefault(id)?.Bosses.GetValueOrDefault(tid) is { } known ? known : usual;
+            var spots = new List<float[]>(); // of the stops, as the book has them
             foreach (var r in rows.Where(r => Int(r, "sceneID") == id && r.GetValueOrDefault("isBoss") is not true && (int)Num(Sub(r, "MapID"), 1L) == id))
             {
                 if (At(r) is not { } at) continue;
@@ -701,13 +715,22 @@ static partial class Content
                 var tids = Ints(Sub(r, "npcID")).Where(n => Sub(npcs, (long)n) is not null).ToArray();
                 if (when.Length == 0 || tids.Length == 0) continue;
                 // The book lists some bosses once for each difficulty.
-                if (stops.FindIndex(s => s.Bosses[0].Tid == tids[0] && s.Bosses[0].Place.AsSpan().SequenceEqual(at)) is >= 0 and var same)
+                if (stops.Index().FirstOrDefault(s => s.Item.Bosses[0].Tid == tids[0] && spots[s.Index].AsSpan().SequenceEqual(at), (-1, null!)).Index is >= 0 and var same)
                 {
                     stops[same] = stops[same] with { Bosses = [.. stops[same].Bosses.Select(b => b with { Difficulties = [.. b.Difficulties.Union(when)] })] };
                     continue;
                 }
-                var arrive = Beside(at, 1500);
-                stops.Add(new(arrive, Beside(arrive, 400, 90), [.. tids.Select((n, i) => new Dungeons.Boss(n, i == 0 ? at : [.. Beside(at, 250 + 150 * i)[..3], at[3]], when, Template(n)))]));
+                // Two that fight together can have a row each, at the same spot and for the same difficulties.
+                if (stops.Index().FirstOrDefault(s => spots[s.Index].AsSpan().SequenceEqual(at) && s.Item.Bosses[0].Difficulties.SequenceEqual(when) && !s.Item.Bosses.Any(b => tids.Contains(b.Tid)), (-1, null!)).Index is >= 0 and var pair)
+                {
+                    int beside = stops[pair].Bosses.Length;
+                    stops[pair] = stops[pair] with { Bosses = [.. stops[pair].Bosses, .. tids.Select((n, i) => new Dungeons.Boss(n, PlaceOf(n, [.. Beside(at, 250 + 150 * (beside + i))[..3], at[3]]), when, Template(n)))] };
+                    continue;
+                }
+                spots.Add(at);
+                var first = PlaceOf(tids[0], at);
+                var arrive = Beside(first, 1500);
+                stops.Add(new(arrive, Beside(arrive, 400, 90), [.. tids.Select((n, i) => new Dungeons.Boss(n, i == 0 ? first : PlaceOf(n, [.. Beside(first, 250 + 150 * i)[..3], first[3]]), when, Template(n)))]));
             }
             // The most difficult ones of some have no bosses in the book, although the lists of the dungeons have the difficulty. They are those of the closest one.
             bool Known(int mode) => stops.Any(s => s.Bosses.Any(b => b.Difficulties.Contains(mode)));
@@ -728,7 +751,7 @@ static partial class Content
                     door ??= new(map, at, Template(byModel.TryGetValue("portal_dungeons_" + Str(scene, "map"), out var own) ? own : NamedPortal(from, Unwrapped(Str(d, "name"))) ?? Entrance, Str(d, "name")));
             door ??= RaidDoor(from, Str(d, "name"), modes.Keys.Min(), Template);
             var kinds = ordinary.GetValueOrDefault(id, []);
-            (stops, var start) = RouteContent(from, id, stops, kinds.Length > 0);
+            (stops, var start) = RouteContent(from, id, stops, kinds.Length > 0 && !IsLater(from, id)); // on a map of a later version only those of the original stand
             var before = Routes.GetValueOrDefault(id)?.Kinds ?? KindsByStop(from, id, stops, kinds);
             for (int i = 0; i < stops.Count && i < before.Length; i++) stops[i] = stops[i] with { Ordinary = [.. before[i].Where(kinds.Contains).Select(k => Template(k))] };
             var exit = Beside(start, 400, 180);
@@ -759,10 +782,25 @@ static partial class Content
                 stops[i] = WithChests(stops[i], stops[i].Bosses[0].Place);
             // The net has a point every two meters at most, and the closest one was often the same for both
             Dungeons.Stop WithChests(Dungeons.Stop s, float[] boss) => Beside(boss, 300, 90) is var chest ? s with { ChestAt = chest, RewardAt = Beside(boss, 600, 90, chest) } : s;
-            Dungeons.Boss Rated(Dungeons.Boss b) => b with { Usual = usual.GetValueOrDefault(b.Tid), Levels = b.Difficulties.Select(m => (Mode: m, Level: LevelOf(b.Tid, m) is > 0 and var known ? known : Guessed(b.Tid, m))).Where(x => x.Level > 0).ToDictionary(x => x.Mode, x => x.Level) };
+            // The book names the one that can be seen. Where the original counts somebody else of the same name who stands there too, that one fights: the dragon on the wall of the Redwater Crypt only moves with him.
+            Dungeons.Boss Fighter(Dungeons.Boss b)
+            {
+                if (from.Original?.Maps.GetValueOrDefault(id) is not { } there) return b;
+                string NameOf(int tid) => Str(Sub(npcs, (long)tid), "prop_base_name");
+                int[] counted = [.. there.Lines.Values.SelectMany(l => l).Where(l => !l.Bar).SelectMany(l => l.Worth.Keys).Distinct()];
+                return counted.Contains(b.Tid) || NameOf(b.Tid) == "" || counted.FirstOrDefault(tid => NameOf(tid) == NameOf(b.Tid)) is not (> 0 and var tid) || !there.Bosses.TryGetValue(tid, out var at) ? b
+                    : b with { Tid = tid, Place = at, Template = Template(tid), Shown = new(b.Tid, b.Place, b.Template) };
+            }
+            Dungeons.Boss Rated(Dungeons.Boss b) => b with { Usual = usual.GetValueOrDefault(b.Tid), Levels = Rising(b.Difficulties.Select(m => (Mode: m, Level: LevelOf(b.Tid, m) is > 0 and var known ? known : Guessed(b.Tid, m))).Where(x => x.Level > 0)) };
+            // The client never finished the hardest forms of the last dungeons of version 3, they ask for level 1 there. None asks for less than an easier one
+            Dictionary<int, int> Rising(IEnumerable<(int Mode, int Level)> levels)
+            {
+                int most = 0;
+                return levels.OrderBy(l => modes[l.Mode].Name switch { Dungeons.Story => 0, Dungeons.Practice => 1, var name => name }).Select(l => (l.Mode, Level: most = Math.Max(most, l.Level))).ToDictionary(l => l.Mode, l => l.Level);
+            }
             // Where the client has no level for an extreme form: raids ask for 5 to 10 more than for the hard one, small dungeons for 25 to 30
             int Guessed(int tid, int mode) => modes[mode] is { Name: Dungeons.Extreme, Like: > 0 and var like } && LevelOf(tid, like) is > 0 and var hard ? hard + (modes[like].Name == Dungeons.Hard ? 0 : usual.GetValueOrDefault(tid) - hard + 15) + (Int(scene, "is_raid") == 1 ? 10 : 25) : 0;
-            stops = [.. stops.Select(s => s with { Bosses = [.. s.Bosses.Select(Rated)] })];
+            stops = [.. stops.Select(s => s with { Bosses = [.. s.Bosses.Select(Fighter).Select(Rated)] })];
             if (hidden is not null) hidden = hidden with { Bosses = [.. hidden.Bosses.Select(Rated)] };
             // A difficulty the book leaves out has no chest there either, so it is the one of the closest form with the finds of its own
             Dungeons.Chest[] Also(Dungeons.Chest[] chests)
@@ -1012,7 +1050,11 @@ static partial class Content
         // For people to choose from: the names of the dungeons, too, and of the travel points.
         var titles = LocalNames(from, from.Maps.Where(m => IsText(m.Value.Name)).ToDictionary(m => m.Key, m => m.Value.Name[3..^2]));
         var spots = LocalNames(from, from.Stations.Where(s => s.Value.Shown && IsText(s.Value.Name)).ToDictionary(s => s.Key, s => s.Value.Name[3..^2]));
-        Write("travel.json", new { stations = from.Stations, maps = from.Maps, births, names, titles, spots });
+        // Maps the game only knows by name: it has none of them, or somebody has added them, see ClientCopy. The server asks each client which ones it has, see Game.LaterMaps.cs.
+        var later = from.Tables["scene"].Where(m => m is { Key: long, Value: Table }).Select(m => (Id: (int)(long)m.Key, Row: (Table)m.Value!)).Where(m => Str(m.Row, "map") != "")
+            .Select(m => (m.Id, File: ClientCopy.HeightsOf(Str(m.Row, "map")), Here: from.HasMap(m.Row))).Where(m => !m.Here || from.Archive.IsAdded(m.File)).OrderBy(m => m.Id).ToArray();
+        if (later.Count(m => m.Here) is > 0 and var ours) Program.Log($"{ours} maps of a later version have been added to the game");
+        Write("travel.json", new { stations = from.Stations, maps = from.Maps, births, names, titles, spots, later = later.ToDictionary(m => m.Id, m => m.File) });
     }
 
     static void WriteCombat(Source from) => Write("combat.json", CombatContent(from));
@@ -1233,6 +1275,21 @@ static partial class Content
             maps[(int)id] = new(Str(m, "name"), Int(m, "type"), here.FirstOrDefault(s => s.Value.Shown, here.FirstOrDefault()).Key, Sub(m, "zlimit") is { } deep && Num(deep, 1L) is > -90_000 and var bottom ? bottom : null);
         }
         return (stations, maps);
+    }
+
+    /// <summary>The highest item level of the equipment in the lists of loot, as pieces or as a box with one, by map and difficulty.</summary>
+    static Dictionary<(int Map, int Mode), int> ListedGear(Dictionary<string, Table> t)
+    {
+        var levels = new Dictionary<(int, int), int>();
+        foreach (var (key, lists) in LootLines(t["item_source"], t["items"]))
+            foreach (var (mode, ids) in lists)
+                foreach (int id in ids)
+                {
+                    var item = Sub(t["items"], (long)id);
+                    int level = id >> 24 is 5 or 6 or 7 ? Int(item, "templ_lv") : id >> 24 == 1 && GearBox.Match(Str(item, "tips_desc")) is { Success: true } box ? int.Parse(box.Groups[1].Value) : 0;
+                    if (level > levels.GetValueOrDefault((key.Map, mode))) levels[(key.Map, mode)] = level;
+                }
+        return levels;
     }
 
     /// <summary>The texts of the boxes with "one random piece of equipment of item level N", from a certain boss or for the own class.</summary>
@@ -1868,7 +1925,7 @@ static partial class Content
         foreach (var (b, _, changes) in Buffs.OfCompany) if (Keep(b) && buffs[b] is { Changes.Length: 0 } band) buffs[b] = band with { Changes = changes };
         foreach (var (id, b) in t["buff"]) if (id is long n && n > 0 && b is Table other && Str(other, "name") != "" && !buffs.ContainsKey((int)n)) from.OtherBuffs[(int)n] = Kept(other, true);
         // Whom the programs of the skills call: many of them have no name, some are only there to be seen or to mark a place
-        foreach (int n in from.Helpers.Concat(Fight.Pills.Keys).Concat(AllyContent(t).Kinds.Select(k => k.Tid))) if (Sub(t["new_npcs"], (long)n) is { } helper && Str(helper, "prop_base_model_id") != "") monsters.TryAdd(n, helper);
+        foreach (int n in from.Helpers.Concat(Stagings.Figures).Concat(Fight.Pills.Keys).Concat(AllyContent(t).Kinds.Select(k => k.Tid))) if (Sub(t["new_npcs"], (long)n) is { } helper && Str(helper, "prop_base_model_id") != "") monsters.TryAdd(n, helper);
         Program.Log($"{hits.Count} skills with hits, {gives.Count} with {buffs.Count} buffs");
         // How much threat an effect makes, where it is not simply as much as the damage
         var threats = new SortedDictionary<int, double[]>();

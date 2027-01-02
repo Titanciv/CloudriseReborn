@@ -4,6 +4,18 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- New: **Bridges, tiles and doors hold** You no longer fall through a bridge of light or the floor of a boss, and a closed door is closed.
+  - Every floor in the heights of a map has a number, and all but the ground and the water are only firm for a client after the server has named them (frame 25). It never did. [Switched floors](docs/03-Systems/Footing.md), W81.
+  - Numbers come from the figures in the tables of the original (`relate_hmap_mask`), from the programs of skills and buffs (`SetSpanMask` and the like) and from the heights themselves: a plate over nothing is a bridge, a wall waits until somebody asks for it. The third boss of Wild Demon Isle has his 52 tiles and tears eleven of them away.
+  - What is different for one player alone is only told to him. When a boss goes home the floor is as it was before. `SetSceneZoneVisible` shows hidden parts of a map. Export 156.
+  - A gate that somebody else opens at the same moment no longer stays in view, and its wall of light also goes for those who are just arriving.
+
+- New: **Dungeons of version 3, for whoever wants them** Nine dungeons and raids that never came to the west can be entered, if you own a Chinese client as well.
+  - Optional. `add-maps.cmd` makes a copy of your game that has the maps of your own Chinese installation too. Both games are only read, nothing of them is part of this project, and encrypted files stay closed. [Dungeons of version 3](docs/03-Systems/Later-Maps.md), W79, W80.
+  - Bloodthirsty Vineyard, Ruined City of Jichang, Desert Ship, Redwater Crypt, Wuye Village, Eye of the Flame and Yinming Spring, with their secret bosses 13 maps. The bosses, their looks, skills and voices were in the western client all the time.
+  - The server asks each client which maps it has. Whoever lacks one is told so and stays where he is, instead of waiting at a loading screen for ever.
+  - Bosses who come one after another or lurk until others are down (1060), a boss whose body only shows him (1059), friends who fight along, patterns on the ground that a program draws by itself.
+
 - New: **Enemies stand where they stood in the original** Dungeons and maps are full of the enemies of that time again, with their patrols and their way of fighting.
   - Optional: for a server that has the tables of the original server as a second source. They come from an installed Chinese live client, or as `data/original.zip` or finished content from somebody who has one. Nothing of them is part of this project, and without them everything stays as it was. [Tables of the original server](docs/03-Systems/Original-Tables.md).
   - 6691 enemies on 164 maps, 206 ways with their formations, 118 areas of boss fights, 4793 ways of fighting: a usual attack, skills with their first time, pause, distance and conditions, how far somebody looks and follows. Files in `bosses/` come first. Export 155. D98, D99, W77.

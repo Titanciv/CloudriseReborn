@@ -14,6 +14,16 @@ sealed class HeightMap
     readonly Func<string, byte[]?> _file;
     readonly Dictionary<(int, int), Tile[]?> _blocks = [];
 
+    /// <summary>What was found of the numbers of floors other than the ground and the water, in all blocks that have been read, see <see cref="Footing"/>. Only kept if somebody wants it.</summary>
+    public sealed class Tally
+    {
+        public int[] Box = [int.MaxValue, int.MaxValue, int.MaxValue, int.MinValue, int.MinValue, int.MinValue];
+        public readonly HashSet<(int, int)> Tiles = [];
+        public int All, Thin, Free;
+    }
+    public SortedDictionary<int, Tally>? Numbers;
+    const int Plate = 50, Under = 300; // no thicker is a plate, and ground this far below it catches whoever goes through
+
     /// <summary>Picture: 3 bytes for each cell, the first is the number of its leaf. A leaf is a square of cells that are all alike.</summary>
     sealed record Tile(byte[] Data, int Picture, short[][] Leaves, int[] Places)
     {
@@ -161,9 +171,51 @@ sealed class HeightMap
             }
     }
 
+    readonly HashSet<(int, int)> _counted = [];
+
+    /// <summary>
+    /// Behind the pictures of a block stand its marks, 16 bytes each: eight numbers as u16. The marks of a place say which of them are meant, and the bits of a floor which of those it belongs to. So the first bit is mostly the
+    /// ground (1) and the second the water (2), but in other marks the second bit is a bridge with a number of its own.
+    /// </summary>
+    void Count(byte[] b, Tile[] tiles, int across, int down, int wide)
+    {
+        int marks = 16 + BinaryPrimitives.ReadInt32LittleEndian(b.AsSpan(8));
+        foreach (var (t, tile) in tiles.Index())
+            foreach (int at in tile.Places.Distinct())
+            {
+                int mark = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(at + 1)), floors = b[at];
+                if (mark == 0) continue; // only ground and water
+                int NumberOf(int bit) => BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(marks + 16 * mark + 2 * bit));
+                int Of(int floor, int of) => BinaryPrimitives.ReadInt16LittleEndian(b.AsSpan(at + 3 + 7 * floor + of)) * Step;
+                for (int f = 0; f < floors; f++)
+                    for (int bit = 0; bit < 8; bit++)
+                        if ((b[at + 3 + 7 * f] >> bit & 1) != 0 && NumberOf(bit) is > Footing.Water and <= Footing.Most and var number)
+                        {
+                            if (!Numbers!.TryGetValue(number, out var found)) Numbers[number] = found = new();
+                            var (tx, ty) = (across * _across + t % wide, down * _down + t / wide);
+                            found.Tiles.Add((tx, ty));
+                            int x = (int)_x + tx * Side * Cell, y = (int)_y + ty * Side * Cell, top = Of(f, 1);
+                            int[] low = [x, y, Of(f, 3)], high = [x + Side * Cell, y + Side * Cell, top];
+                            for (int i = 0; i < 3; i++) (found.Box[i], found.Box[i + 3]) = (Math.Min(found.Box[i], low[i]), Math.Max(found.Box[i + 3], high[i]));
+                            found.All++;
+                            if (top - Of(f, 3) <= Plate) found.Thin++;
+                            bool caught = false;
+                            for (int o = 0; o < floors && !caught; o++) caught = o != f && (b[at + 3 + 7 * o] & 1) != 0 && NumberOf(0) == Footing.Ground && Of(o, 1) < top && Of(o, 1) >= top - Under;
+                            if (!caught) found.Free++;
+                        }
+            }
+    }
+
     Tile[]? BlockAt(int across, int down)
     {
-        try { return _file($"{across}_{down}.block") is { } b ? Read(b, Math.Min(_across, _wide - across * _across), Math.Min(_down, _high - down * _down)) : null; }
+        try
+        {
+            if (_file($"{across}_{down}.block") is not { } b) return null;
+            int wide = Math.Min(_across, _wide - across * _across);
+            var tiles = Read(b, wide, Math.Min(_down, _high - down * _down));
+            if (Numbers is not null && _counted.Add((across, down))) Count(b, tiles, across, down, wide);
+            return tiles;
+        }
         catch (ArgumentOutOfRangeException) { throw new InvalidDataException("a block is cut off"); }
         catch (IndexOutOfRangeException) { throw new InvalidDataException("a block is cut off"); }
     }

@@ -151,6 +151,7 @@ sealed partial class Game
                 c.Team = _teams.IdOf(pid);
                 _guilds.Prepare(c);
                 c.Area = Areas.At(c.Place.Map, c.Place.X, c.Place.Y);
+                _fight.Ground(pid, arriving: true); // before the figure stands on it
                 await c.SendFrame(World.SyncEnter, World.Enter(pid, actor, c.Place, c.Outfit, c.Items, c.Resources, c.Team, c.Mounts, c.Guild.Entered, GrowthOf(c), c.Titles), stop);
                 await c.SendFrame(World.SyncEnterFinish, World.EnterFinish(pid), stop);
                 await ShowDaylight(c, stop);
@@ -169,6 +170,7 @@ sealed partial class Game
                 var (daily, over) = ArrivingActivities(c);
                 var absent = Quests.DoublesFor(c.Quests, c.Place.Map, _ => false, n => !IsNotThereYet(c.Place, n)).Where(d => !d.Shown).Select(d => d.Npc.Uid).ToHashSet();
                 await Quests.Enter(c, c.Quests, stop, n => c.Place.Copy?.Site is not null || IsNotThereYet(c.Place, n) || IsPicked(pid, n.Uid) || IsOfMausoleum(c.Place.Map, n.Tid) || absent.Contains(n.Uid) || Quests.IsIdle(c.Quests, c.Place.Map, n) || n.Tid == RespawnPoint && !UsesRespawnPoints(c), daily, over);
+                await AskForLaterMaps(c, stop);
                 await GrantCollections(c, stop, listed: true, back: true); // before the biographies, which can ask for them
                 await ShowDeeds(c, stop); // these too
                 await Biographies.Send(c, c.Quests, stop);
@@ -177,6 +179,7 @@ sealed partial class Game
                 await SaveQuests(c, stop, arriving: true); // some begin and end on arrival
                 await EnterMausoleumMap(c, stop);
                 await ShowZones(c, stop);
+                _fight.Ground(pid, arriving: false); // once more, in case the client has begun anew with the map
                 PresentChests(c);
                 _fight.Blank(pid);
                 PresentSite(c);
@@ -303,6 +306,7 @@ sealed partial class Game
     /// <summary>Loads a map on the client. It answers with "client enter", then the player appears there.</summary>
     async Task GoTo(Connection c, Place at, CancellationToken stop)
     {
+        if (!CanShow(c, at.Map)) { await Tell(c, $"Your game does not have the map {Travel.TitleOf(at.Map)[1]}. It belongs to a later version and has to be added first", stop); return; }
         _fight.StopSprint(Pid(c.Selected!));
         _fight.StopGesture(Pid(c.Selected!));
         CloseProgress(c);

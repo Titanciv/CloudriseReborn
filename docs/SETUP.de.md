@@ -154,6 +154,12 @@ Freiwillig. Ist auf demselben PC auch der chinesische Client des Spiels installi
 
 `secondClient` in `data/server.json`: leer sucht dort, wo WeGame Spiele installiert, ein Ordner wird so genommen, `"off"` lässt es weg. Zurück geht es mit `"off"` und dem Löschen von `data/original.zip`. Diese Tabellen gehören dem Hersteller des Spiels: nur auf den eigenen Server kopieren und nie weitergeben. [Was benutzt wird](03-Systems/Original-Tables.md)
 
+### Die Dungeons aus Version 3
+
+Freiwillig und nur etwas für dich, wenn auf demselben PC auch der chinesische Client des Spiels installiert ist. Starte einmal `add-maps.cmd`. Das macht in `data\game` eine Kopie deines Spiels, die auch die Karten aus Version 3 hat, etwa 12 GB auf demselben Laufwerk, und der Launcher startet ab dann diese Kopie. Beide Spiele bleiben, wie sie sind. Der nächste Start des Servers dauert ein paar Minuten länger.
+
+Jeder Spieler, der dorthin möchte, muss das auf dem eigenen PC machen, weil ein Server keine Karten verteilen kann. Alle anderen spielen wie bisher und bekommen gesagt, wenn ein Weg für sie zu ist. Welche Dungeons es gibt, steht hier auf Englisch: [Dungeons aus Version 3](03-Systems/Later-Maps.md). Zurück geht es, indem du im Launcher deinen alten Spielordner wählst und `data\game` löschst.
+
 ## Was mit deinem Spiel passiert
 
 Es wird keine Datei des Spiels geändert. `start-client.ps1` setzt nur für den einen Programmstart drei Umgebungsvariablen,

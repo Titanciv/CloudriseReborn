@@ -64,7 +64,10 @@ static class Dungeons
         /// <summary>The equipment level the client recommends against it for each difficulty, which is its own level in the table of strengths, and that of the normal difficulty.</summary>
         public Dictionary<int, int> Levels { get; init; } = [];
         public int Usual { get; init; }
+        /// <summary>He cannot be seen himself. What one sees is this one, who only moves when he does and whom nobody can reach.</summary>
+        public Body? Shown { get; init; }
     }
+    public sealed record Body(int Tid, float[] Place, Dictionary<string, JsonElement> Template);
     /// <summary>A reward chest and the difficulties for which the client lists loot in it.</summary>
     public sealed record Chest(int Tid, int[] Difficulties, Dictionary<string, JsonElement> Template);
     /// <summary>One or more bosses who stand together, where one arrives, the portal that leads on and the spots for groups of ordinary enemies.</summary>
@@ -319,7 +322,8 @@ static class Dungeons
         var (health, foe) = Against(mode, difficulty, boss);
         return new(boss.Tid, Interlocked.Increment(ref _nextUid), boss.Place[0], boss.Place[1], boss.Place[2], boss.Place[3], boss.Template, mode.Level)
             { Boss = true, Size = (group ? GroupHealth : AloneHealth) * Config.Now.Bosses.Health * health, Power = group && foe <= 0 ? 1.5 : 1, Foe = foe, Party = mode.Min, Tier = health, Mode = difficulty, Like = mode.Like,
-                MadeFor = boss.Levels.GetValueOrDefault(difficulty), Bars = raid ? RaidBars : Bars };
+                MadeFor = boss.Levels.GetValueOrDefault(difficulty), Bars = raid ? RaidBars : Bars,
+                Shown = boss.Shown is { } body ? new(body.Tid, Interlocked.Increment(ref _nextUid), body.Place[0], body.Place[1], body.Place[2], body.Place[3], body.Template, mode.Level) { Mode = difficulty } : null };
     }
 
     /// <summary>
@@ -348,8 +352,9 @@ static class Dungeons
     /// <summary>
     /// Bosses of one stop who fight one after another, by map. The programs of the client call the three of Yemo City sboss1 to sboss3, and those who only watch
     /// act_sboss. Players of the original speak of three fights in a row.
+    /// In the Ruined City of Jichang only the witch stands in the hall, a script of the original brought the guardian after her.
     /// </summary>
-    static readonly Dictionary<int, int[]> Turns = new() { [1028] = [7790, 7791, 7792] };
+    static readonly Dictionary<int, int[]> Turns = new() { [1028] = [7790, 7791, 7792], [1053] = [18088, 18044] };
 
     /// <summary>Whether this boss is not there at the beginning, but comes when the one before has fallen.</summary>
     public static bool Waits(int map, int tid) => Turns.TryGetValue(map, out var row) && Array.IndexOf(row, tid) > 0;

@@ -102,6 +102,8 @@ sealed partial class Game
         foreach (var (i, _) in dungeon.Stops.Index())
             if (Dungeons.After(copy.Book, i, copy.Difficulty) >= 0 && Dungeons.ByPortal(copy.Book, i) && dungeon.Stops[i].Bosses.Any(b => b.Difficulties.Contains(copy.Difficulty)) && IsOver(copy, i) && copy.See($"gate/{i}"))
                 TellCopy(copy, OwnPortals.Of(copy.Book, i)?.Opens is null ? "A portal to the next boss has opened where this one stood" : "The portal to the next part has opened");
+        foreach (var door in Origin.Of(copy.Book)?.Pieces ?? []) // "door_boss_3" opens when the second one has fallen
+            if (Footing.DoorTo(door.Name) is > 1 and var boss && boss - 2 < dungeon.Stops.Length && IsOver(copy, boss - 2)) _fight.OpenDoor(copy.Book, copy.Uid, door.Name);
         foreach (var o in OnScene(copy.Uid)) if (o.InWorld) PresentGates(o);
     }
 

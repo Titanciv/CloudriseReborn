@@ -15,6 +15,7 @@ sealed partial class Game
                 break;
             case 292: // character list
                 await SendActors(c, stop);
+                await AskForLaterMaps(c, stop);
                 break;
             case 304: // create character
                 await Create(c, a.FirstOrDefault() as LuaTable, stop);
@@ -60,7 +61,7 @@ sealed partial class Game
                     c.Selected = actor;
                 }
                 Keep(c, LastPlayed, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-                await GoTo(c, StartingPlace(actor), stop);
+                await GoTo(c, WhereItCanBe(c, StartingPlace(actor)), stop);
                 break;
             }
             case ClientExit: // it waits for the server to close, and takes a close without the reason for a lost connection

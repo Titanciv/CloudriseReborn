@@ -89,7 +89,7 @@ static partial class SelfTest
                     Expect(plain.SelectMany(s => s.Plan.Modes.Select(m => (s.Plan.Boss, m))).GroupBy(b => b).All(g => g.Count() == 1) && stray.Length == 0, $"{plain.Length} Bossabläufe ohne die Programme des Clients, je Boss und Stufe höchstens einer {string.Join(' ', stray)}");
                 }
                 // The other way round. A boss whose number or difficulty no file names falls back to a pattern of his own, without a word.
-                string[] bare = [.. Dungeons.All.SelectMany(d => d.Value.Modes.Keys.SelectMany(m => Dungeons.StopsOf(d.Key, m).Concat(d.Value.Finale(m) is { } secret ? [secret] : []).SelectMany(s => s.Bosses).Select(b => (d.Key, b.Tid, m)))).Distinct()
+                string[] bare = [.. Dungeons.All.Where(d => !Travel.Later.ContainsKey(d.Key)).SelectMany(d => d.Value.Modes.Keys.SelectMany(m => Dungeons.StopsOf(d.Key, m).Concat(d.Value.Finale(m) is { } secret ? [secret] : []).SelectMany(s => s.Bosses).Select(b => (d.Key, b.Tid, m)))).Distinct()
                     .Where(b => !shipped.Any(s => (s.Plan.Boss == b.Tid || s.Plan.Also.Contains(b.Tid)) && (s.Plan.Modes.Length == 0 || s.Plan.Modes.Contains(b.m)))).Select(b => $"{b.Key}/{b.Tid} auf {b.m}")];
                 Expect(bare.Length == 0, $"und jeder Boss hat auf jeder Stufe einen {string.Join(", ", bare)}");
                 // One that only a program of the client names may have no row. Then the file calls those the program would have (by).

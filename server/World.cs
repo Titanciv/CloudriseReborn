@@ -10,6 +10,7 @@ namespace CloudriseReborn;
 static class World
 {
     // Frame types (names from the client's own protocol list)
+    public const int AllFloors = 25; // 24 does the same for a single figure and is not needed: each client only moves its own
     public const int ScriptFrame = 0, TimeSync = 2, SyncEnter = 7, SyncEnterFinish = 8, SyncLeave = 9, SyncUpdate = 10, MoveToPosition = 14, MoveCombat = 15, MoveJump = 16, MoveStop = 17, MoveTurn = 18, MoveChargeEnd = 19, MovePassive = 27;
     public const int ClientScript = 0, ClientTimeSync = 2, ClientEnter = 3, ClientLeave = 4, ClientFilter = 5, ClientAskPlaces = 6, ClientAskMoves = 7, ClientCast = 9, ClientChargeEnd = 10, ClientGateScript = 0xFF;
 
@@ -957,6 +958,20 @@ static class World
         }
         string of = guild is null ? "" : $" guildID=\"{guild.Id}\" guildName=\"{Escape(guild.Name)}\"";
         return $" [link type=\"player\" pid=\"{actor["pid"]}\" name=\"{Escape(actor["prop_base_name"] as string ?? "")}\" vocation=\"{actor["prop_base_vocation"] ?? 0L}\" gid=\"1\"{of}] ";
+    }
+
+    /// <summary>
+    /// STC_PROTOCOL_OVERALL_HMAP_MASK_REFRESH: which numbers of the floors are firm, see <see cref="CloudriseReborn.Footing"/>. u8 the first byte, u8 the one behind the last, then a bit for every number, 1 is the lowest one
+    /// of the first byte. The client keeps 1024 of them. Whatever it has not been told is not there, except for the ground (1) and the water (2).
+    /// </summary>
+    public static byte[] Footing(IEnumerable<int> firm)
+    {
+        const int Bytes = CloudriseReborn.Footing.Most / 8;
+        var all = new byte[2 + Bytes];
+        all[1] = Bytes;
+        foreach (int number in firm.Append(CloudriseReborn.Footing.Ground).Append(CloudriseReborn.Footing.Water))
+            if (number is > 0 and <= CloudriseReborn.Footing.Most) all[2 + (number - 1) / 8] |= (byte)(1 << (number - 1 & 7));
+        return all;
     }
 
     /// <summary>Removes actors: a plain list of i64 ids.</summary>

@@ -448,6 +448,7 @@ sealed partial class Fight
         if (helper.Holds is { } cage) Buffs.Remove(cage.Pid, cage.Buff); // whoever is in it is free
         _stage?.Leave(helper.Npc.Uid);
         _enemies.Remove(helper.Npc.Uid);
+        Erase(helper);
         frameToViewers(helper.Scene, helper.Npc.Uid, World.SyncLeave, World.Leave([helper.Npc.Uid]));
     }
 

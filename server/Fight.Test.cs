@@ -2,8 +2,24 @@ namespace CloudriseReborn;
 
 sealed partial class Fight
 {
+    /// <summary>He has lost everybody and is home again.</summary>
+    internal void CalmForTest(Enemy boss) { lock (_lock) { boss.Attackers.Clear(); Mend(boss); } }
     internal int LinesForTest(int scene) { lock (_lock) return _lines.GetValueOrDefault(scene)?.Count ?? 0; }
     internal void InterruptForTest(long pid) { lock (_lock) _stage!.Interrupt(pid); }
+    internal bool IsUsingForTest(long pid) { lock (_lock) return _stage?.Of(pid)?.Using is { Over: false }; }
+    /// <summary>Whether the client would let a skill begin: the condition in its own program, which the server leaves to it.</summary>
+    internal bool LetsForTest(long pid, int skill, long target) { lock (_lock) return _stage?.LetsForTest(pid, skill, target) != false; }
+    sealed partial class Stage
+    {
+        public bool LetsForTest(long pid, int skill, long target)
+        {
+            if (Row(pid, "skill", skill) is not { } row) return true;
+            var who = Player(pid);
+            bool may = true;
+            Safely($"skill {skill}", () => may = new SkillAct(this, who, skill, row.Copy(true), target, null, new()) is var act && act.Says("OnSkillRequire", act.It, who));
+            return may;
+        }
+    }
 
     internal Action<int>? FlightStartedForTest { get; set; }
 
