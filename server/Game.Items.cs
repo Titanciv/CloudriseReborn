@@ -58,6 +58,7 @@ sealed partial class Game
                 await ItemNews(c, stop);
                 break;
             case 502 when c.InWorld && c.Items is { } bag && At(a, 0) is { } uid && At(a, 1) is { } place && At(a, 2) is { } slot: // use
+                if (bag.Is((int)place, (int)slot, uid) && await UseLent(c, (int)place, (int)slot, stop)) break;
                 var before = bag.Is((int)place, (int)slot, uid) ? bag.At((int)place, (int)slot) : null;
                 var pause = before is { } it ? Items.PauseOf(it.Tid) : null;
                 bool worked = false;

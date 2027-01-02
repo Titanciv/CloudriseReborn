@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CloudriseReborn;
 
@@ -122,6 +123,22 @@ static class Origin
         public Measures.Crowd[] Crowds { get; init; } = [];
         /// <summary>What the shops of the western version asked, by the number of the shop.</summary>
         public SortedDictionary<int, Offer[]> Offers { get; init; } = [];
+        /// <summary>How somebody works on a thing of a map, and the things from the bag that are used for a quest. See Quests.Errands.cs.</summary>
+        public SortedDictionary<int, Bar> Bars { get; init; } = [];
+        public SortedDictionary<int, Tool> Tools { get; init; } = [];
+    }
+
+    /// <summary>Something that takes a while: the milliseconds, the words on the bar as the client translates them, empty if it cannot, and the row of sing_actions the figure moves by, 0 for none.</summary>
+    public sealed record Bar(int Time, string Text, int Move)
+    {
+        [JsonIgnore] public object Words => Text.Length > 0 ? new LText(Text) : "Working";
+    }
+    /// <summary>A thing from the bag. Spent: how many of it are gone afterwards. Map and Area: where it has to be, 0 and empty for anywhere. Whom: who has to be near, any of them will do.</summary>
+    public sealed record Tool(Bar Bar, int Spent)
+    {
+        public int Map { get; init; }
+        public string Area { get; init; } = "";
+        public int[] Whom { get; init; } = [];
     }
 
     /// <summary>
@@ -154,6 +171,8 @@ static class Origin
     public static double[]? SizeOf(int tid) => Data?.Sizes.GetValueOrDefault(tid);
     public static IReadOnlyDictionary<int, Offer[]> Offers => Data?.Offers ?? [];
     public static Offer? OfferOf(int shop, int tid) => Data?.Offers.GetValueOrDefault(shop)?.FirstOrDefault(o => o.Tid == tid);
+    public static Bar? BarOf(int tid) => Data?.Bars.GetValueOrDefault(tid);
+    public static Tool? ToolOf(int tid) => Data?.Tools.GetValueOrDefault(tid);
     public static (Measures.Measure Own, Measures.Crowd Curves)? MeasureOf(int tid, int mode) =>
         Data is { } d && d.Measures.TryGetValue(((long)mode << 32) + tid, out var own) && own.Crowd >= 0 && own.Crowd < d.Crowds.Length ? (own, d.Crowds[own.Crowd]) : null;
     /// <summary>A difficulty without a line of its own has that of the one before it, as the table says itself.</summary>

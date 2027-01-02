@@ -3,10 +3,10 @@ id: SYS-HEROIC-EVENTS
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 9154b9892d1547a0fb868ca20ea3387c56edd4680c22b8e201ce6d0429aa5ad4
+source_digest: a92d927e28aadcab9b084871940c2efa4984a9439dd403df8fab9485d72b834f
 review_interval_days: 30
-sources: [server/HeroicEvents.cs, server/Game.Events.cs, server/Fight.Events.cs, server/Content.Events.cs]
-tests: [T14]
+sources: [server/HeroicEvents.cs, server/Game.Events.cs, server/Fight.Events.cs, server/Content.Events.cs, server/Content.Errands.cs]
+tests: [T14, W92]
 ---
 # Heroic Events
 
@@ -46,6 +46,8 @@ So they were part of 2.1. No source names amounts, chances, times or how many we
 ## Estimates
 
 Which figures belong to an event and how many, every place and the size of the circle, levels taken from the enemies of the map, times, health, all rewards and the day as the limit, three for the activity and its reward (6 gold and 30 tokens). The name of an area in the text decides the place if there is one. In event 250 a visible egg stands for the original one, which has no model.
+
+With the [tables of the original server](Original-Tables.md) an event stands in its own area (`TriggerID` in `quest/areaquest_main.tab`, 33 of the 58), and a hunt wants as many as it did, mostly twelve (`areaquest_target.tab`). Our own places lay more than 100 m away for half of them. The figures stay ours, because the later version has given some events other ones. The export needs the heights of the installed game for it, so it has not run in a test without the game.
 
 Map 13 has no floor the server can read, because the file with its position is protected in the installed client and left alone. Its events stand on three flat places between enemies the client puts there, and only one of each place is open at a time.
 

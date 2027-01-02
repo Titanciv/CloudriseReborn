@@ -3,10 +3,10 @@ id: SYS-QUESTS
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 8d00afc1ab13027c8930175f9c75daf02b8507fdb59bfd2ba38ba93682098078
+source_digest: 2b509f9fb8e93acbc1ca844294b12b81eae653ff11f2dc33266bb887d2edcfbe
 review_interval_days: 30
-sources: [server/Content.cs, server/OnlineTime.cs, server/Quests.cs, server/Quests.Doubles.cs, server/Quests.Talks.cs, server/Crowd.cs, server/Game.Quests.cs, server/Game.Mausoleum.cs, server/Content.Scenes.cs, server/Story.cs, server/Game.Story.cs, server/Levels.cs, server/Travel.cs, server/SelfTest.Quests.cs, server/Biographies.cs, server/Game.Biographies.cs, server/Chapters.cs, server/Game.Chapters.cs, server/Content.Biographies.cs, server/SelfTest.Biographies.cs, server/SelfTest.Stories.cs, server/SelfTest.Walker.cs, server/SelfTest.MainStory.cs, server/SelfTest.Spots.cs, server/Game.Signs.cs, server/Secluded.cs, server/Game.Secluded.cs, server/Content.Friendship.cs, server/Friendship.cs, server/Game.Friendship.cs, server/SelfTest.Friendship.cs, server/Items.cs, server/Quests.Things.cs, server/SelfTest.Props.cs]
-tests: [W01, W02, W10, W11, W12, W13, W14, W16, W17, W18, W19, W52, W53, W64, W20, W21, W22]
+sources: [server/Content.cs, server/OnlineTime.cs, server/Quests.cs, server/Quests.Doubles.cs, server/Quests.Talks.cs, server/Crowd.cs, server/Game.Quests.cs, server/Content.Errands.cs, server/Quests.Errands.cs, server/Game.Errands.cs, server/Sayings.cs, server/Content.Sayings.cs, server/Game.Sayings.cs, server/SelfTest.Errands.cs, server/Game.Mausoleum.cs, server/Content.Scenes.cs, server/Story.cs, server/Game.Story.cs, server/Levels.cs, server/Travel.cs, server/SelfTest.Quests.cs, server/Biographies.cs, server/Game.Biographies.cs, server/Chapters.cs, server/Game.Chapters.cs, server/Content.Biographies.cs, server/SelfTest.Biographies.cs, server/SelfTest.Stories.cs, server/SelfTest.Walker.cs, server/SelfTest.MainStory.cs, server/SelfTest.Spots.cs, server/Game.Signs.cs, server/Secluded.cs, server/Game.Secluded.cs, server/Content.Friendship.cs, server/Friendship.cs, server/Game.Friendship.cs, server/SelfTest.Friendship.cs, server/Items.cs, server/Quests.Things.cs, server/SelfTest.Props.cs]
+tests: [W87, W88, W89, W90, W91, W01, W02, W10, W11, W12, W13, W14, W16, W17, W18, W19, W52, W53, W64, W20, W21, W22]
 ---
 # Quests
 
@@ -43,6 +43,20 @@ Steps of the running biography are the exception: there the server takes the pla
 A goal without coordinates or NPC takes the first of these that is known and can be reached on foot from the NPC of the quest: a person named in the name of the region, the stage of the cutscene of the quest (unless a named part of the map is more than 200 m away from it), the named part of the map, the taker or giver on that map, a part of the map named in the hint, then the nearest predecessor. Measured on goals with a known place, a named person is about 10 m off, a part of the map about 50 m. Objects and enemies follow the stage of the cutscene only if the quest leads to no place. NPCs of talks in the middle of a quest have the source `dialog`. The start chain on map 5 up to 2937 is unchanged.
 
 A giver without a known place is left out if a quest comes before: the quest then begins by itself. A taker without a known place is left out if there is something to do: the quest then ends by itself. This adds 114 quests, 64 of the main story. Whoever is already past such a quest has it done without a reward (`Quests.State.CatchUp`).
+
+## As in the original
+
+With the [tables of the original server](Original-Tables.md) the export tells every quest what the original said about its goals (`Content.Errands.cs`). Without them everything stays as described above. A goal of ours and one of the original are the same if they are after the same people or things, places are compared in their order. Where the later version has changed a quest, ours stays as it was. The quests of map 5, with the prologue and the vision of the mausoleum, only get their lines: they have been played in the real client, and where the original had some of their things there is water outside of the vision.
+
+- **The line of a goal.** The tracker says what to do, such as "Pick the Herb of Concentration in the courtyard". Before, the hint of the quest stood there, which is about the time after it. The client translates the Chinese line by itself. 2914 of 2931 goals have one, the others use words this client cannot translate or belong to a changed quest.
+- **The exact place.** A place to reach has the borders the original gave it: `TargetRegionID` names an area of `maps/<map>/triggers.tab`. That is so for 694 of 760 places and for 106 steps with a lost script. It counts inside of the borders or within 3 m of the middle. Our guesses were right within 30 m for half of them, more than a quarter lay over 100 m away.
+- **As many as the original wanted.** 305 goals want several enemies and 226 several things. Each thing stands in all of its places then (`Quests.Multiply`, at most 12). One that was used is gone for this player for a minute, so nothing counts twice. Nobody has to find or defeat more than there are. `"quests": { "counts": false }` in `server.json` makes everything count once again.
+- **Things to use.** 140 quests want something from the bag to be used: a letter to read, a mirror, a talisman. The quest lends it (`Gives`, `AcceptActionItemIDs`), it lies in the part of the bag for quests and beside the line in the tracker, where a click uses it. 47 only work in one area, a few only near somebody. When the quest is over or given up it is gone, and whoever has lost it gets it again. 129 of these quests could be handed in at once before, 70 of them of the main story.
+- **Working on a thing.** How long it takes, the words on the bar and the movement of the figure come from the original (`prop_npc_sing_time`, `_text` and `_action` in `npc_list`, `chant_*` at a thing from the bag). Walking away ends it without a result.
+
+- **A word from everybody.** Whoever has neither a quest nor goods for a player says his line when he is clicked (`npc_text`, `Sayings.cs`): 1070 of the 2713 people on our maps have one the client can translate. It appears above the head and in the chat (378 on channel 50). Somebody with quests and goods says it in the window that asks which of them it shall be.
+
+Still handed in at once are quests that ask for a skill book of a class (12), and about 260 whose step had its own script and leads nowhere in the tables: waiting for somebody, a ride, a setting of the client. Books that open a window on reading only show the bar, which message opened the window is not known.
 
 ## The same person under several numbers
 

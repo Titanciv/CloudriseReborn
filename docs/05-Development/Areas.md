@@ -29,6 +29,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 2 | 1 | [QST-002](Tasks/QST-002.md) · Show every quest giver close by its sign | review | — | W10 |
 | 2 | 1 | [QST-003](Tasks/QST-003.md) · Fix Blossoming Flowers and the phantom in the water | review | — | W11 |
 | 2 | 1 | [QST-004](Tasks/QST-004.md) · Restore missing scenes and journeys of the main story | in-progress | — | W17, W20, W22, W12, W13 |
+| 2 | 1 | [QST-005](Tasks/QST-005.md) · Let quests ask for what the original asked for | review | — | W87, W88, W89, W90, W91 |
 | 2 | 2 | [SKL-001](Tasks/SKL-001.md) · Teach the classes through lessons | review | — | T60 |
 | 2 | 2 | [TUT-001](Tasks/TUT-001.md) · Remember tutorial progress | review | — | T34, W01, W08 |
 | 6 | 2 | [BIO-001](Tasks/BIO-001.md) · Apply the missing conditions to biographies | review | [REP-001](Tasks/REP-001.md), [COL-001](Tasks/COL-001.md), [ACH-001](Tasks/ACH-001.md), [FRI-001](Tasks/FRI-001.md), [ONL-001](Tasks/ONL-001.md) | W14, W21 |
@@ -43,7 +44,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 4 | 2 | [EXP-001](Tasks/EXP-001.md) · Follow treasure maps and recover buried loot | review | — | T11 |
 | 6 | 1 | [GEN-001](Tasks/GEN-001.md) · Make the functions of the General page work | review | — | W74, S55 |
 | 6 | 2 | [EXP-002](Tasks/EXP-002.md) · Show exploration progress and area rewards | review | — | T12 |
-| 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | review | — | T14 |
+| 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | review | — | T14, W92 |
 | 6 | 3 | [MNT-001](Tasks/MNT-001.md) · Improve mounts and ride together | blocked | — | T61, K02 |
 
 ## Dungeons and raids

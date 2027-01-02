@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace CloudriseReborn;
@@ -19,6 +20,16 @@ static partial class Content
             from.Original = OriginalContent(tables, from.Tables["scene"].Keys.OfType<long>().Select(id => (int)id), tid => Sub(from.Tables["new_npcs"], (long)tid), skill => Sub(from.Tables["skill"], (long)skill) is not null,
                 map => Int(Sub(from.Tables["scene"], (long)map), "type") == 1, map => IsLater(from, map));
             from.Original = from.Original with { Offers = Optional<SortedDictionary<int, Origin.Offer[]>>("What the shops of the original asked", [], () => OfferContent(tables, HasOffers, tid => Sub(from.Tables["items"], (long)tid) is not null, CoinNamed(from.Tables["items"]))) };
+            from.Known = Optional<HashSet<string>>("The translations of the client", [], () => Translated(Encoding.UTF8.GetString(from.Archive.Read("data/tables/locale/en.tab"))));
+            var moves = Optional<HashSet<long>>("The movements of the client", [], () => [.. from.Raw!.Rows("sing_actions")["sing_actions"].Keys]);
+            from.Original = Optional("How one works on the things of the original", from.Original, () => from.Original with
+            {
+                Bars = BarContent(tables, tid => Sub(from.Tables["new_npcs"], (long)tid) is not null, from.Known.Contains, move => moves.Contains(move)),
+                Tools = ToolContent(tables, tid => Sub(from.Tables["items"], (long)tid) is not null, from.Known.Contains, move => moves.Contains(move)),
+            });
+            from.Errands = Optional<SortedDictionary<int, Errand>>("The quests of the original", [], () => ErrandContent(tables));
+            from.Gatherings = Optional<SortedDictionary<int, Gathering>>("The events of the original", [], () => GatheringContent(tables));
+            from.Sayings = Optional<SortedDictionary<int, Sayings.Line[]>>("What people say", [], () => SayingContent(tables, from.Known.Contains));
             Write(Origin.FileName, from.Original, true);
             return null;
         });

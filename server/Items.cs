@@ -283,6 +283,8 @@ sealed partial class Bag
     public int ClaimsSince(long period, Func<int, int, int, bool> which) => _claims.Count(c => c.Value >= period && which(c.Key.Map, c.Key.Mode, c.Key.Source));
     /// <summary>Whether one waits for room in the bag.</summary>
     public bool Awaits(int tid) => _waiting.Any(w => w.Tid == tid);
+    /// <summary>What lies in the part of the bag for quests.</summary>
+    public IEnumerable<int> LentOut => _items.Where(i => i.Key.Place == 6).Select(i => i.Value.Tid).Distinct();
     public bool Owns(int tid) => _items.Values.Any(i => i.Tid == tid);
     public bool Claimed(int map, int mode, int source, long period) =>
         period > 0 && _claims.GetValueOrDefault((map, mode, source)) >= period;

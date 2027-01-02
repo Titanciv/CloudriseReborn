@@ -30,7 +30,7 @@ static partial class SelfTest
         }
         async Task Go(int tid) { await c.Send(0xFF, Pickle.Pack(115, 0, "!npc " + tid)); await Get(772); await c.Send(3, new byte[21]); await Get(546); await Task.Delay(100); }
         var s = new Quests.State(1) { Level = Levels.Last };
-        var (id, q) = Quests.All.First(x => x.Value.AcceptNpc != 0 && x.Value.SubmitNpc != 0 && x.Value.Goals is [{ Kind: "TargetMonster" }] && x.Value.Goals[0].Map == x.Value.Map && x.Value.SubmitMap == x.Value.Map
+        var (id, q) = Quests.All.First(x => x.Value.AcceptNpc != 0 && x.Value.SubmitNpc != 0 && x.Value.Goals is [{ Kind: "TargetMonster", Count: 1 }] && x.Value.Goals[0].Map == x.Value.Map && x.Value.SubmitMap == x.Value.Map
             && s.CanAccept(x.Key) && Quests.All.All(o => o.Key == x.Key || o.Value.AcceptNpc != x.Value.AcceptNpc));
         await Go(q.AcceptNpc);
         await c.Send(0xFF, Pickle.Pack(307, id, 0));

@@ -28,7 +28,7 @@ static partial class SelfTest
         ThreadPool.GetMinThreads(out int workers, out int ports);
         ThreadPool.SetMinThreads(Math.Max(workers, 64), ports);
         var parts = new List<Task<bool>>();
-        bool Wanted(string name) => part == name || part is not ("allgemein" or "begegnungen" or "ereignisse" or "angeln" or "spiel" or "lektionen" or "schutz" or "post" or "auktion" or "gilden" or "schmiede" or "kampfplatz" or "runen" or "dungeons" or "housing" or "sterne" or "dinge" or "fenster" or "bosse" or "biografien" or "geschichten" or "hauptgeschichte" or "fortschritt" or "laterne" or "karten" or "taten" or "spiele" or "lager" or "sammlungen" or "begleiter" or "helfer" or "erkundung" or "sets" or "nachruecken" or "zauber");
+        bool Wanted(string name) => part == name || part is not ("allgemein" or "auftraege" or "begegnungen" or "ereignisse" or "angeln" or "spiel" or "lektionen" or "schutz" or "post" or "auktion" or "gilden" or "schmiede" or "kampfplatz" or "runen" or "dungeons" or "housing" or "sterne" or "dinge" or "fenster" or "bosse" or "biografien" or "geschichten" or "hauptgeschichte" or "fortschritt" or "laterne" or "karten" or "taten" or "spiele" or "lager" or "sammlungen" or "begleiter" or "helfer" or "erkundung" or "sets" or "nachruecken" or "zauber");
         if (Wanted("spiel")) parts.Add(Apart(Playing));
         if (Wanted("schutz")) parts.Add(Apart(Protection));
         if (Wanted("post")) parts.Add(Apart(Post));
@@ -40,6 +40,7 @@ static partial class SelfTest
         if (Wanted("schmiede")) parts.Add(Apart(Smithy));
         if (Wanted("sterne")) parts.Add(Apart(StarPart));
         if (Wanted("fortschritt")) parts.Add(Apart(ProgressPart));
+        if (Wanted("auftraege")) parts.Add(Apart(ErrandPart));
         if (Wanted("geschichten")) parts.Add(Apart(StoryPart));
         if (Wanted("hauptgeschichte")) parts.Add(Apart(MainStoryPart));
         if (Wanted("biografien")) parts.Add(Apart(BiographyPart));
@@ -74,6 +75,7 @@ static partial class SelfTest
 
     static async Task<bool> Playing()
     {
+        Game.CastScale = 0; // the bars of things for quests and of crafting have tests of their own
         var dir = Path.Combine(Path.GetTempPath(), "cloudrise-selftest-" + Guid.NewGuid().ToString("N"));
         using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         try

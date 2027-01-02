@@ -169,7 +169,7 @@ static partial class SelfTest
             "Handwerkstisch und Lehrer stehen auf der Karte");
         const int Map = 3006, Node = 12853;
         Expect(Crafting.IsNode(Map, Node) && Quests.On(Map).Count(n => n.Tid == Node) == Config.Now.Crafting.NodesPerKind
-            && Quests.On(Map).All(n => n.Uid < Crafting.FirstUid || n.From == "guess"), "Sammelpunkte im Startgebiet");
+            && Quests.On(Map).All(n => n.Uid < Crafting.FirstUid || n.From == "guess" || !Crafting.IsNode(Map, n.Tid)), "Sammelpunkte im Startgebiet");
         var found = Enumerable.Range(0, 200).Select(_ => Crafting.Yield(Map, Node, Random.Shared, 0)).Distinct().ToArray();
         Expect(found.Length > 0 && found.All(i => Items.Of(i) is not null) && Crafting.Yield(Map, 1, Random.Shared, 0) == 0, "ein Sammelpunkt gibt Gegenstände seiner Liste");
 

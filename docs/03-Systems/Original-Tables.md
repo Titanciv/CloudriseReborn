@@ -3,7 +3,7 @@ id: SYS-ORIGINAL-TABLES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: ed223798d9522edcd34cac393d16c8f0d4c745aaa574085c8d6bf418fb77460f
+source_digest: f2d78d0fb0d57914214dd505c1690c78fda7b14b38aced0e1a7dace92a8d0d73
 review_interval_days: 30
 sources: [server/Original.cs, server/Origin.cs, server/Content.Original.cs, server/Fight.Habits.cs]
 tests: [D98, D99, W77]
@@ -32,9 +32,13 @@ The western client does not say where most enemies stood, how they fought or wha
 | `maps/<map>/actors.tab`, `actors_quest.tab` | Places of ordinary enemies by difficulty, of people whose place was guessed, of secret bosses and levers |
 | `relate_hmap_mask` in `actors.tab` | The [floor](Footing.md) that is firm while a figure stands: tiles, doors, walls |
 | `maps/<map>/path_list.tab`, `path/*.tab`, `npc/ai/patrol/patrol_array.tab` | Patrols: the way, the waiting times, and the formation of a group |
-| `maps/<map>/triggers.tab` | The area of a boss fight, a circle, a box or a polygon |
+| `maps/<map>/triggers.tab` | The area of a boss fight and the places quests lead to: a circle, a box or a polygon |
 | `maps/transport_config.tab` | Where one arrives in a dungeon |
 | `npc/ai/ai_data.tab` | How somebody fights: usual attack, skills in the order of their importance with first time, pause, chance, distance, health and buffs, what follows what, how far and how wide he looks, how far he follows |
+| `quest/quest_target.tab`, `quest/quest_main.tab` | The line, place and number of every goal of a quest, what has to be used for it and what one gets for that ([Quests](Quests.md#as-in-the-original)) |
+| `npc/npc_text.tab` | What somebody says who is clicked ([Quests](Quests.md#as-in-the-original)) |
+| `quest/areaquest_main.tab`, `areaquest_target.tab` | Where the events of the world are and how many they want ([Heroic Events](Heroic-Events.md)) |
+| `item/itempart/itemtask.tab`, `npc/npc_list.tab` (`prop_npc_sing_*`) | How long it takes to use something for a quest or to work on a thing, the words on the bar and the movement |
 | `quest/pubquest_target.tab` | What the window of a dungeon counts: points for each kind, how many are needed, the weight of a line, and where the chests stand |
 | `npc/npc_numeric.tab`, `npc/numeric_tpl/*` | How long a boss fight was planned, for how many, and how hard he hits a large group ([Bosses](Bosses.md#how-long-a-fight-was-meant-to-last)) |
 | `item/shop/goods.tab`, `item/shop/purchase_restriction.tab`, `date/date.tab`, `item/itempart/money.tab` and `ingredient.tab` | What the merchants of the western version asked and from when on, 1220 prices in 32 shops ([Vendors](Vendors.md#as-in-the-original)) |

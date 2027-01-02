@@ -15,7 +15,7 @@ Every session reads this page, so it stays short and says only what is true now.
 | Together | Groups and raids with a search, trade, mail, auction, guilds with [tasks for groups](03-Systems/Guilds.md#tasks-of-the-week), duels, friends, reports and mutes. The red and the blue side fight in the open world, guilds can join one, and teams fight in the [arena](03-Systems/PvP.md#the-arena) for a score and equipment (both unseen). Missing: battlefields and war bands. Since 2 January [small games](03-Systems/Modes.md) on a common frame: a race, a run, a horde and the hide and seek of Halloween, and a snowball fight and a Boss-Rush where the host wants them (all unseen). |
 | For the host | Window of the [game master](03-Systems/GameMaster.md) with dungeons of one's own, shop pages, game pack for a server without the game |
 
-Content export 159, database step 27. With the [tables of the original server](03-Systems/Original-Tables.md) as a second source (optional, from a Chinese live client) enemies, patrols, sizes and the count of a dungeon are those of the original, and since 2 January also the [prices of the western merchants](03-Systems/Vendors.md#as-in-the-original).
+Content export 160, database step 27. With the [tables of the original server](03-Systems/Original-Tables.md) as a second source (optional, from a Chinese live client) enemies, patrols, sizes and the count of a dungeon are those of the original, and since 2 January also the [prices of the western merchants](03-Systems/Vendors.md#as-in-the-original) and the [goals of the quests](03-Systems/Quests.md#as-in-the-original).
 
 ## How sure that is
 
@@ -25,7 +25,7 @@ Content export 159, database step 27. With the [tables of the original server](0
 
 ## Next
 
-1. An evening of play: W81 first, then W82, W84, W83, W85, W86, T47, T48, B55, S56, then K78 to K93, D68 to D96, W65 to W75, S54, S55, B13, B53, B54, K95, D97, W76, W78, with the tables of the original also D98, D99, W77, T07, T10 to T12, T14, T18, T19, T22, T31, T35, T36, T39, T44, T51. Start with one dungeon and one raid somebody knows well.
+1. An evening of play: W81 first, then W82, W84, W83, W85, W86, T47, T48, B55, S56, then K78 to K93, D68 to D96, W65 to W75, S54, S55, B13, B53, B54, K95, D97, W76, W78, with the tables of the original also W87 to W92, D98, D99, W77, T07, T10 to T12, T14, T18, T19, T22, T31, T35, T36, T39, T44, T51. Start with one dungeon and one raid somebody knows well.
 2. New [findings](10-Findings/README.md).
 3. Raids: parts that run by themselves once somebody finds the right name, buff or helper. What is missing stands as `note` in the files of `bosses/`.
 4. The rest of the [task board](05-Development/Task-Board.md).

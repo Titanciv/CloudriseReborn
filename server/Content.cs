@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 159; // raise it when the exported files change, then they are created again
+    public const int Version = 160; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -141,6 +141,10 @@ static partial class Content
         public void Lives(int map, float[] at) => (Homes.TryGetValue(map, out var here) ? here : Homes[map] = []).Add(at);
         public readonly Dictionary<int, List<float[]>> Folk = []; // where people stand whose place the client knows, by map
         public Origin.File? Original; // what the second client tells, null without one
+        public SortedDictionary<int, Errand> Errands = []; // and about the quests
+        public HashSet<string> Known = []; // the Chinese texts this client can translate
+        public SortedDictionary<int, Sayings.Line[]> Sayings = []; // what people say, by the original
+        public SortedDictionary<int, Gathering> Gatherings = []; // and where the events of the world are
         public readonly Dictionary<int, List<float[]>> Crowds = []; // where its enemies stand and walk, by map
         public void Stands(int map, float[] at) => (Folk.TryGetValue(map, out var here) ? here : Folk[map] = []).Add(at);
 
@@ -226,6 +230,7 @@ static partial class Content
         WriteChapters(from);
         WriteTitles(from);
         WriteCollections(from);
+        WriteSayings(from);
         if (archive.Fault is { } fault) throw new InvalidDataException(fault);
     }
 
@@ -1072,7 +1077,7 @@ static partial class Content
 
     static void WriteQuests(Source from)
     {
-        Write("quests.json", QuestContent(from.Tables, from.Story, from.GroundOf, from.StationOf, (put, here) =>
+        var content = QuestContent(from.Tables, from.Story, from.GroundOf, from.StationOf, (put, here) =>
         {
             foreach (var (map, m) in from.Maps)
             {
@@ -1110,7 +1115,14 @@ static partial class Content
                 if (!from.Merchants.TryGetValue(map, out var sold)) from.Merchants[map] = sold = [];
                 sold[npc] = Treasures.Shop;
             }
-        }, from.Lives, from.Stands, out var quests));
+        }, from.Lives, from.Stands, out var quests);
+        if (from.Original is { } original && from.Errands.Count > 0)
+            Optional<object?>("What the original says about its quests", null, () =>
+            {
+                Fulfil(quests, from.Errands, original.Tools, from.Known.Contains, (map, name) => AreaNamed(original, from.GroundOf, map, name), tid => Sub(from.Tables["items"], (long)tid) is not null);
+                return null;
+            });
+        Write("quests.json", content);
         WriteBiographies(from, quests);
         WriteFriendship(from.Tables, quests);
         WriteReputations(from, quests.Keys.ToHashSet());

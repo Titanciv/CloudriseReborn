@@ -205,7 +205,8 @@ sealed partial class Game
     /// Something that takes a while, with the cast bar of the client. One at a time. It is called off as soon as the player walks away,
     /// falls or leaves the map, then nothing is taken and nothing is given. The bar only goes when the end says true or false.
     /// </summary>
-    async Task Cast(Connection c, int time, string text, Func<Task<bool>> then, CancellationToken stop, (int Type, int Recipe) progress = default)
+    /// <param name="move">The row of sing_actions the figure moves by while the bar runs, 0 for none.</param>
+    async Task Cast(Connection c, int time, object text, Func<Task<bool>> then, CancellationToken stop, (int Type, int Recipe) progress = default, int move = 0)
     {
         if (c.Casting is not null) { c.Log("Something else is still being done"); return; }
         var work = c.Casting = new Work();
@@ -213,6 +214,7 @@ sealed partial class Game
         var character = c.Selected;
         time = (int)(Math.Clamp(time, 0, 600_000) * CastScale);
         if (time > 0) await c.Send(stop, CastStart, progress.Type, progress.Recipe, time, text, false, false, false);
+        if (time > 0 && move != 0) await Gesture(c, from.Scene, move, stop);
         bool Stays() => !work.Broken && c.Casting == work && c.InWorld && c.Selected == character && c.Place.Scene == from.Scene && _fight.DeathOf(Pid(character!)) is null
             && Math.Pow(c.Place.X - from.X, 2) + Math.Pow(c.Place.Y - from.Y, 2) <= CastDrift * CastDrift;
         async Task Finish()
@@ -228,12 +230,16 @@ sealed partial class Game
                 try
                 {
                     if (stayed) made = await then();
-                    else c.Log($"{text} was called off");
+                    else c.Log($"{(text as LText)?.Code ?? text} was called off");
                 }
                 // The client only closes its bar for true (done) or false (interrupted), and only for the kind it was opened with.
-                finally { if (time > 0 || progress.Type != 0) await c.Send(CancellationToken.None, CastStop, made, progress.Type, progress.Recipe, false); }
+                finally
+                {
+                    if (time > 0 && move != 0) await Gesture(c, from.Scene, 0, CancellationToken.None);
+                    if (time > 0 || progress.Type != 0) await c.Send(CancellationToken.None, CastStop, made, progress.Type, progress.Recipe, false);
+                }
             }
-            catch (Exception e) { c.Log($"{text} failed: {e.Message}"); }
+            catch (Exception e) { c.Log($"{(text as LText)?.Code ?? text} failed: {e.Message}"); }
             finally { c.Gate.Release(); }
         }
         _ = Finish(); // the player's next messages must not wait for the cast bar
@@ -252,7 +258,7 @@ sealed partial class Game
             if (now < again || !_used.TryRemove(new(key, again))) continue;
             Connection? c;
             lock (_world) c = _online.GetValueOrDefault(key.Player);
-            if (c is { InWorld: true } && Quests.On(c.Place.Map).FirstOrDefault(n => n.Uid == key.Node) is { } node) Present(c, node);
+            if (c is { InWorld: true } && Quests.On(c.Place.Map).FirstOrDefault(n => n.Uid == key.Node) is { } node && (c.Quests is null || !Quests.IsIdle(c.Quests, c.Place.Map, node))) Present(c, node);
         }
     }
 

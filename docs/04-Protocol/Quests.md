@@ -21,8 +21,9 @@
 | 323 → 42 | Client | Sign above one NPC that appears |
 | 305 → 596 | Client | The same for a list, after every change of a quest. Answer `{[uid]=sign}`. The server also sends 596 alone while the player walks: the client has room for 36 signs, so only the 16 nearest NPCs get one |
 | 643 | Server | A text of `quest_dialog` as LString, played line by line without a window. No answer. Sent for all quests, seen in the client for quest 3605 on 2026-12-31, above the skill bar and in the chat |
+| 502 | Client | Uses a thing a quest has lent: UID, 6 (the part of the bag for quests) and slot. The button beside the line of the quest sends the same |
+| 579 | Server | UID and a row of `sing_actions`: how somebody moves while he works, 0 at the end. It sets property 1223. While that is not 0 the client sends 255 as soon as its player walks. The server sends it to everybody who sees him, around 519 and 544 |
 | 656 → 24 | Server | A window that asks "Enter ...?" (addons/MsgBox). List of `{msg_id, tag="scene", timeout, func=true, pinfo={player, map}}`. The answer 24 has the number and 0 for yes, nothing after it for no. 569 with the number takes the window away |
-| 643 | Server | A text of `quest_dialog` as LString, played line by line without a window. No answer. Sent for all quests, seen in the client for quest 3605 on 2026-12-31, above the skill bar and in the chat |
 | 73, 625 | Server | Templates that are only there for quests (property 1253). They glow while needed |
 | 87 | Server | Biographies on entry and on a new day: running one, `{[id]=state}`, `{[id]=conditions met}`, quest and list of the day |
 | 490 → 226, 636 | Client | Start a biography. 228 → 372, 419 gives it up |
@@ -39,7 +40,7 @@ MapQuest and MapRaderQuestTarget skip entries without position [1]. For 546 incl
 
 643 calls `DialogPlay` (`modules/dialog/sequence.lua`). Each line needs `[d_perform type time interval]`, one without it breaks the whole text. `time` is how long the line stays, `interval` the wait before it, both in milliseconds. Type 2 shows a line with a name from `d_player` or `d_npc`, nobody has to be there. Type 1 needs a figure: the own one, or the one whose property 3 (`prop_base_uuid`) equals `nickname`. NPCs get that property when a quest needs it, see [acted talks](../03-Systems/Quests.md#acted-talks). A line whose figure is not found is skipped, its time still passes. `q_sound` names the voice. The client's own overview of a chain (`TaskChainQuest`) calls the three texts after accepting, after finishing and after handing in.
 
-Signs (property 1254) are 1 not yet available, 2 waits for the end (both grey), 3 has a quest, 4 takes a finished one, 5 is to be spoken to. The kind of the quest × 16 on top changes the color. Goals mark their targets through `IDs`, `Npc` and `TraceNpcs`, and `NpcDifficulty` has to contain the bit of the NPC's difficulty.
+Signs (property 1254) are 1 not yet available, 2 waits for the end (both grey), 3 has a quest, 4 takes a finished one, 5 is to be spoken to. The kind of the quest × 16 on top changes the color. Goals mark their targets through `IDs`, `Npc` and `TraceNpcs`, and `NpcDifficulty` has to contain the bit of the NPC's difficulty. A goal that wants something used is `TargetItemUseN` with the template of the thing in `ID` and a list `NpcIDs`, which has to be there even if it is empty. `Num` (for scripted steps `Max`) is how many are wanted, and `progress` has the count so far.
 
 ## Book of Aeons
 

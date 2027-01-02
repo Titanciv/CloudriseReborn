@@ -28,6 +28,7 @@ static partial class SelfTest
             Directory.CreateDirectory(dir);
             var accounts = new Accounts(dir);
             var game = new Game(dir, accounts);
+            Game.CastScale = 0;
             var listener = new TcpListener(IPAddress.Loopback, 0);
             var serve = Program.Serve(listener, game, stop.Token);
             _ = game.RunWorld(stop.Token);
@@ -124,21 +125,21 @@ static partial class SelfTest
             if (s.Biography != story) fault = "does not begin";
             while (fault is null && s.Biography == story)
             {
-                if (Biographies.Next(s) is not var (quest, to, off)) { fault = $"stops with {string.Join(", ", s.Active.Keys)}"; break; }
+                if ((Biographies.Next(s) ?? (s.Active.Keys.FirstOrDefault(id => Quests.Lends(s, id)) is > 0 and var lent ? (lent, c.Place, 0) : null)) is not var (quest, to, off)) { fault = $"stops with {string.Join(", ", s.Active.Keys)}"; break; }
                 var q = Quests.All[quest];
-                int status = s.Active.GetValueOrDefault(quest, -1), got = s.Got.GetValueOrDefault(quest);
+                int status = s.Active.GetValueOrDefault(quest, -1), got = Quests.Steps(s, quest);
                 bool dungeon = Dungeons.All.ContainsKey(to.Map);
                 if (dungeon) count.Dungeon++;
                 if (!await Go(Biographies.Beside(to, off == 0 ? 0 : 150))) { fault = $"quest {quest}: map {to.Map} cannot be reached"; break; }
                 // Somebody who sells something too asks first what it shall be
                 async Task<bool> Asked()
                 {
-                    if (!said.Any(m => m is [(long)SharedBank.Choice, string, LuaTable, LuaTable choice, "npc", ..] && choice.Array.OfType<LuaTable>().Any(o => Equals(o["data"], $"quest {quest}")))) return false;
+                    if (!said.Any(m => m is [(long)SharedBank.Choice, _, LuaTable, LuaTable choice, "npc", ..] && choice.Array.OfType<LuaTable>().Any(o => Equals(o["data"], $"quest {quest}")))) return false;
                     said.Clear();
                     await Say(SharedBank.Chosen, "npc", $"quest {quest}", null, null);
                     return true;
                 }
-                bool Moved() => s.Biography != story || s.Round.Contains(quest) || s.Active.GetValueOrDefault(quest, -1) != status || s.Got.GetValueOrDefault(quest) != got;
+                bool Moved() => s.Biography != story || s.Round.Contains(quest) || s.Active.GetValueOrDefault(quest, -1) != status || Quests.Steps(s, quest) != got;
                 async Task<bool> Speak(int tid, string action) // the window opens and names the quest
                 {
                     var npc = Quests.On(to.Map).First(n => n.Tid == tid);
@@ -171,11 +172,14 @@ static partial class SelfTest
                 else
                 {
                     var goal = q.Goals.Index().First(g => !s.Has(quest, g.Index)).Item;
-                    if (goal.Tids.Length == 0) { count.Places++; if (!await Until(Moved, Look)) { fault = $"quest {quest}: the place does not count"; break; } }
+                    if (goal.Item != 0) { if (!await Uses(walker, c, goal.Item, Moved)) { fault = $"quest {quest}: item {goal.Item & 0xFFFFFF} cannot be used"; break; } }
+                    else if (goal.Tids.Length == 0) { count.Places++; if (!await Until(Moved, Look)) { fault = $"quest {quest}: the place does not count"; break; } }
                     else if (!goal.Hunt)
                     {
                         count.Things++;
-                        var thing = Quests.On(to.Map).First(n => goal.Tids.Contains(n.Tid));
+                        var those = Quests.On(to.Map).Where(n => goal.Tids.Contains(n.Tid)).ToArray();
+                        var thing = those.FirstOrDefault(n => c.Sees(n.Uid)) ?? those[0];
+                        if (those.Length > 1) c.Place = c.Place with { X = thing.X + 100, Y = thing.Y, Z = thing.Z };
                         if (Dungeons.IsExit(to.Map, thing.Uid) || Dungeons.StopOf(to.Map, thing.Uid) >= 0) c.Place.Copy?.See("way-out"); // the way out of a dungeon (2995), as if the others there were defeated as well
                         await Say(11, thing.Uid);
                     }

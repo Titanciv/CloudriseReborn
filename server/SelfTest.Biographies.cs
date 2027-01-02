@@ -8,6 +8,7 @@ static partial class SelfTest
 {
     static async Task<bool> BiographyPart()
     {
+        Game.CastScale = 0;
         var dir = Path.Combine(Path.GetTempPath(), "cloudrise-selftest-" + Guid.NewGuid().ToString("N"));
         using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         try
@@ -73,7 +74,7 @@ static partial class SelfTest
                 var asked = new Quests.State(Enumerable.Range(0, 11).First(v => (Quests.All[id].Vocations & 1 << v) != 0));
                 if (!asked.Renew(id) || !asked.CanAccept(id) || asked.Biography != b.Key) throw new Exception($"Biography {b.Key}: !quest {id} does not open it");
                 s.Active[id] = Quests.All[id].Goals.Length > 0 ? Quests.Accepted : Quests.Ready;
-                if (Quests.All[id].SubmitNpc != 0 || Quests.All[id].Goals.Length > 0)
+                if ((Quests.All[id].SubmitNpc != 0 || Quests.All[id].Goals.Length > 0) && !(Quests.Lends(s, id) && Biographies.Next(s) is null)) // a letter can be read anywhere
                     if (Biographies.Next(s) is not var (quest, at, off) || quest != id || Biographies.Beside(at, off) is not { } arrival || Math.Abs(arrival.X - at.X) > 3000) throw new Exception($"Biography {b.Key}: quest {id} leads nowhere");
             }
         Expect(true, "Biografien: jede Aufgabe hat ihren Ort");
@@ -278,7 +279,7 @@ static partial class SelfTest
         async Task<List<object?[]>> Talk(long whom, int quest)
         {
             var said = await Do(a, 11, whom);
-            if (said.Any(m => m is [(long)SharedBank.Choice, string, LuaTable, LuaTable all, "npc", ..] && all.Array.OfType<LuaTable>().Any(o => Equals(o["data"], $"quest {quest}")))) said.AddRange(await Do(a, SharedBank.Chosen, "npc", $"quest {quest}", null, null));
+            if (said.Any(m => m is [(long)SharedBank.Choice, _, LuaTable, LuaTable all, "npc", ..] && all.Array.OfType<LuaTable>().Any(o => Equals(o["data"], $"quest {quest}")))) said.AddRange(await Do(a, SharedBank.Chosen, "npc", $"quest {quest}", null, null));
             return said;
         }
         async Task<List<object?[]>> Play()
@@ -289,9 +290,18 @@ static partial class SelfTest
                 var q = Quests.All[id];
                 if (q.AcceptNpc != 0) { await Say(a, 115, 0, $"!npc {q.AcceptNpc}"); await Arrive(a); said.AddRange(await Talk(uid(q.AcceptNpc), id)); said.AddRange(await Do(a, 307, id, uid(q.AcceptNpc))); }
                 Expect(c.Quests!.Active.ContainsKey(id), $"Biografien: Aufgabe {id} ist angenommen");
-                foreach (var g in q.Goals)
-                    if (g.Hunt) { c.Defeated.Enqueue((g.Tids[0], 46, 1)); said.AddRange(await Do(a, 97, new LuaTable().Set("x", c.Place.X).Set("y", c.Place.Y).Set("z", c.Place.Z))); }
-                    else if (g.Tids.Length > 0) { await Say(a, 115, 0, $"!npc {g.Tids[0]}"); await Arrive(a); said.AddRange(await Talk(uid(g.Tids[0]), id)); }
+                foreach (var (g, nth) in q.Goals.SelectMany(g => Enumerable.Range(0, g.Count).Select(n => (g, n))))
+                    if (g.Item != 0) { if (g.Place is { } there) c.Place = c.Place with { X = there[0], Y = there[1], Z = there[2] }; said.AddRange(await Do(a, 502, c.Items!.UidAt(LentPlace, SlotOf(c, g.Item)), LentPlace, SlotOf(c, g.Item))); await Task.Delay(300, all); }
+                    else if (g.Hunt) { c.Defeated.Enqueue((g.Tids[0], 46, 1)); said.AddRange(await Do(a, 97, new LuaTable().Set("x", c.Place.X).Set("y", c.Place.Y).Set("z", c.Place.Z))); }
+                    else if (g.Tids.Length > 0)
+                    {
+                        await Say(a, 115, 0, $"!npc {g.Tids[0]}");
+                        await Arrive(a);
+                        var one = Quests.On(c.Place.Map).Where(n => g.Tids.Contains(n.Tid)).ElementAt(nth); // of several each one counts once
+                        if (g.Count > 1) c.Place = c.Place with { X = one.X + 100, Y = one.Y, Z = one.Z };
+                        said.AddRange(await Talk(one.Uid, id));
+                        for (int i = 0; i < 40 && c.Casting is not null; i++) await Task.Delay(25, all);
+                    }
                     else { c.Place = c.Place with { X = g.Place![0], Y = g.Place[1], Z = g.Place[2] }; await Task.Delay(600, all); said.AddRange(await Do(a, 97, new LuaTable().Set("x", c.Place.X).Set("y", c.Place.Y).Set("z", c.Place.Z))); }
                 await Say(a, 115, 0, $"!npc {q.SubmitNpc}");
                 await Arrive(a);

@@ -44,6 +44,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 2 | 1 | [EQP-006](Tasks/EQP-006.md) · Put runes into jewellery | review | [EQP-001](Tasks/EQP-001.md) | K94 |
 | 2 | 1 | [QST-002](Tasks/QST-002.md) · Show every quest giver close by its sign | review | — | W10 |
 | 2 | 1 | [QST-003](Tasks/QST-003.md) · Fix Blossoming Flowers and the phantom in the water | review | — | W11 |
+| 2 | 1 | [QST-005](Tasks/QST-005.md) · Let quests ask for what the original asked for | review | — | W87, W88, W89, W90, W91 |
 | 2 | 2 | [EQP-001](Tasks/EQP-001.md) · Review gem and socket recovery | review | — | B07 |
 | 2 | 2 | [EQP-003](Tasks/EQP-003.md) · Find sources for higher gems and upgrades | review | [EQP-001](Tasks/EQP-001.md) | T29, B07 |
 | 2 | 2 | [SKL-001](Tasks/SKL-001.md) · Teach the classes through lessons | review | — | T60 |
@@ -79,7 +80,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 6 | 2 | [EVT-001](Tasks/EVT-001.md) · Race along a flight course | review | — | T47, K02 |
 | 6 | 2 | [EVT-002](Tasks/EVT-002.md) · Complete a parkour course | review | — | T48, K01 |
 | 6 | 2 | [EXP-002](Tasks/EXP-002.md) · Show exploration progress and area rewards | review | — | T12 |
-| 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | review | — | T14 |
+| 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | review | — | T14, W92 |
 | 6 | 2 | [FRI-001](Tasks/FRI-001.md) · Build friendship with the masters | review | — | W14, W19 |
 | 6 | 2 | [FSH-002](Tasks/FSH-002.md) · Record catches in the fish book | review | [FSH-001](Tasks/FSH-001.md), [COL-001](Tasks/COL-001.md) | T19 |
 | 6 | 2 | [MIN-002](Tasks/MIN-002.md) · Give all small games one common frame | review | — | W82 |

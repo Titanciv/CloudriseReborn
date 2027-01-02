@@ -3,7 +3,7 @@ id: SYS-FOOTING
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: b3aa03c7eddc6bcf05cbbfa66260ccf99afd171a1edf26acc743fb45625a9207
+source_digest: 1e0f994bed7eb65d8ee8aed881350ff2897c9656356a579977d20470d1896d78
 review_interval_days: 30
 sources: [server/Footing.cs, server/Content.Footing.cs, server/HeightMap.cs, server/Fight.Stagings.cs, server/Content.Original.cs]
 tests: [W81]

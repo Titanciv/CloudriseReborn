@@ -11,7 +11,7 @@ static partial class Quests
         .ToDictionary(m => m.Key, m => m.Value.Where(n => Things.Contains(n.Tid) && !IsAlwaysThere(m.Key, n)).ToArray()));
 
     /// <summary>Those with another use stay: what leads to another map, what offers something, and who speaks in an acted talk, which can come after the step.</summary>
-    static bool IsAlwaysThere(int map, Npc n) => n.Uid != 100_000 + n.Tid || Story.Gates.ContainsKey((map, n.Tid)) || HasService(map, n.Tid) || Roles.Value.Contains((map, NameOf(n)));
+    static bool IsAlwaysThere(int map, Npc n) => n.Uid != 100_000 + n.Tid && !IsFurther(n.Uid) || Story.Gates.ContainsKey((map, n.Tid)) || HasService(map, n.Tid) || Roles.Value.Contains((map, NameOf(n)));
 
     /// <summary>The things of a map that come and go with the quests, and whether the player needs them now.</summary>
     public static IEnumerable<(Npc Npc, bool Needed)> PropsFor(State s, int map) => Props.Value.GetValueOrDefault(map, []).Select(n => (n, NeedOf(s, map, n.Tid) > 0));

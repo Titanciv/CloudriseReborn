@@ -13,7 +13,7 @@ sealed partial class Game
                 break;
             case 11 when c.InWorld && c.Quests is { } q && a.FirstOrDefault() is long uid: // talk to an NPC
                 if (GameTalk(c, uid) || await ChestTalk(c, uid, stop) || await SiteTalk(c, uid, stop) || await BarrierTalk(c, uid, stop) || await TreasureTalk(c, uid, stop) || await HiddenTalk(c, uid, stop) || await CalledTalk(c, uid, stop) || await EventTalk(c, uid, stop) || await AllyTalk(c, uid, stop) || _fight.Take(Pid(c.Selected!), uid) || !CanTalk(c, n => n.Uid == uid)) break;
-                if (!await DungeonTalk(c, uid, stop) && !await OwnDoorTalk(c, uid, stop) && !await HomeTalk(c, uid, stop) && !await Quests.Interact(c, q, uid, stop) && !await WayAgain(c, q, uid, stop) && !await CraftTalk(c, uid, stop) && !GuildChest(c, uid)) c.Log("This NPC has nothing for the player right now");
+                if (!await DungeonTalk(c, uid, stop) && !await OwnDoorTalk(c, uid, stop) && !await HomeTalk(c, uid, stop) && !await WorkOn(c, q, uid, stop) && !await Quests.Interact(c, q, uid, stop) && !await WayAgain(c, q, uid, stop) && !await CraftTalk(c, uid, stop) && !GuildChest(c, uid) && !await SaysSomething(c, uid, stop)) c.Log("This NPC has nothing for the player right now");
                 await SaveQuests(c, stop);
                 break;
             case 307 when c.InWorld && c.Quests is { } q && a.FirstOrDefault() is long id: // accept a quest
@@ -80,7 +80,7 @@ sealed partial class Game
         var gone = new List<long>();
         foreach (var (npc, needed) in Quests.PropsFor(s, c.Place.Map))
             if (!needed) { if (c.Hide(npc.Uid)) gone.Add(npc.Uid); }
-            else if (!c.Sees(npc.Uid) && !IsNotThereYet(c.Place, npc)) Present(c, npc);
+            else if (!c.Sees(npc.Uid) && !IsNotThereYet(c.Place, npc) && !IsPicked(Pid(c.Selected!), npc.Uid)) Present(c, npc);
         if (gone.Count > 0) c.Post(World.SyncLeave, World.Leave([.. gone]));
     }
 
@@ -88,6 +88,7 @@ sealed partial class Game
     {
         if (c.Quests is not null)
         {
+            if (c.Items is { } bag) Quests.Lend(c.Quests, bag);
             await Biographies.Refresh(c, c.Quests, stop);
             if (await SettleReputation(c, stop)) await Biographies.Refresh(c, c.Quests, stop);
             Store(c, QuestKey, c.Quests.Save());

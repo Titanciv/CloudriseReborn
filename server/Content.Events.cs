@@ -40,7 +40,7 @@ static partial class Content
 
     /// <summary>
     /// Name, text, map and condition come from the client's table areaquest. It has no places: the text of most events names a part of the map, the others get one in <see cref="EventPlans"/>.
-    /// Several on the same part stand apart from each other. All places and how far an event reaches are our own estimate.
+    /// Several on the same part stand apart from each other. All places and how far an event reaches are our own estimate, unless the tables of the original are there: then each is where it was and wants as many as it did.
     /// </summary>
     static HeroicEvents.File EventContent(Source from)
     {
@@ -57,17 +57,24 @@ static partial class Content
 
         var all = new List<HeroicEvents.Event>();
         var figures = new SortedDictionary<int, HeroicEvents.Figure>();
-        foreach (var plan in EventPlans)
+        int exact = 0;
+        foreach (var drawn in EventPlans)
         {
+            var plan = drawn;
             if (Sub(t["areaquest"], (long)plan.Id) is not { } row || Str(row, "Name") == "") { Program.Log($"Event {plan.Id} is not in this client"); continue; }
             int map = Int(row, "SceneID") >> 4;
             if (plan.Goals.SelectMany(g => g.Tids).FirstOrDefault(tid => Sub(t["new_npcs"], (long)tid) is null) is not 0 and var missing) { Program.Log($"Event {plan.Id}: figure {missing} is unknown"); continue; }
             int first = plan.Goals[0].Tids[0];
             var start = from.StationOf(map);
+            var own = from.Gatherings.GetValueOrDefault(plan.Id);
+            // Only the number: the later version has given some of them other figures
+            if (own is { Aims: [var aim] } && plan.Goals is [var only] && plan.Kind is Hunt or Gather) plan = plan with { Goals = [(aim.Count, only.Tids)] };
             var lives = EnemyOf(map, plan.Area < -1 ? -plan.Area : first) is { } e ? e.GetProperty("place").EnumerateArray().Select(v => v.GetSingle()).ToArray() : null;
             var hint = plan.Area > 0 ? Middle(plan.Area) : plan.Area == 0 ? NamedArea(t, map, Str(row, "Description"), from.GroundOf) : null;
             hint ??= lives;
             var ground = from.GroundOf(map);
+            var spot = own is null || ground is null ? null : AreaNamed(from.Original, from.GroundOf, map, own.Area)?.Middle;
+            if (spot is not null) { hint = spot; exact++; }
             if (ground is null && lives is not null && Plaza(map, lives) is { Length: > 0 } plaza)
             {
                 Add(plan, row, map, [plaza.Average(s => s[0]), plaza.Average(s => s[1]), plaza[0][2]], plaza, LevelOf(map, first));
@@ -80,11 +87,11 @@ static partial class Content
             int needed = Math.Min(HeroicEvents.Most, plan.Goals.Sum(g => g.Num)) + 2;
             float[]? place = null;
             float[][] spots = [];
-            foreach (double apart in new[] { 2.2 * HeroicEvents.Reach, 1.2 * HeroicEvents.Reach, 0 })
+            foreach (double apart in spot is not null ? [0] : new[] { 2.2 * HeroicEvents.Reach, 1.2 * HeroicEvents.Reach, 0 })
             {
                 foreach (var at in ground.Around(hint, 9000).Select(s => s.At).Where((_, i) => i % 7 == 0))
                 {
-                    if (taken.Any(o => Way(o, at) < apart) || start is not null && (Way(start, at) < HeroicEvents.Reach + 500 || ground.Joins(start, at) == false)) continue;
+                    if (taken.Any(o => Way(o, at) < apart) || start is not null && (spot is null && Way(start, at) < HeroicEvents.Reach + 500 || ground.Joins(start, at) == false)) continue;
                     if ((spots = Spread(ground, at)).Length < needed) continue;
                     place = at;
                     break;
@@ -94,7 +101,7 @@ static partial class Content
             if (place is null) { Program.Log($"No room for event {plan.Id} on map {map}"); continue; }
             Add(plan, row, map, place, spots, LevelOf(map, first));
         }
-        Program.Log($"{all.Count} of {EventPlans.Length} events on {all.Select(e => e.Map).Distinct().Count()} maps");
+        Program.Log($"{all.Count} of {EventPlans.Length} events on {all.Select(e => e.Map).Distinct().Count()} maps, {exact} of them where the original had them");
         return new([.. all], figures);
 
         int LevelOf(int map, int tid) => EnemyOf(map, tid)?.GetProperty("level").GetInt32() is { } known and not Levels.Last ? known : Usual(map);

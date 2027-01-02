@@ -205,7 +205,7 @@ static class Biographies
         if (!List.TryGetValue(s.Biography, out var b)) return;
         int id = s.Biography;
         foreach (int q in b.Playable)
-            if (s.Active.Remove(q)) { s.Got.Remove(q); await c.Send(stop, QuestStopped, q); }
+            if (s.Active.Remove(q)) { s.Got.Remove(q); s.Forget(q); await c.Send(stop, QuestStopped, q); }
         await Change(c, s, id, () => { s.Biography = 0; s.Round.Clear(); }, stop);
         await c.Send(stop, Stopped, id, StateOf(c, s, id, Today(s, DateTime.Now).Biographies));
         await Quests.SendAcceptable(c, s, stop);
@@ -268,7 +268,12 @@ static class Biographies
             foreach (var (i, g) in q.Goals.Index())
             {
                 if (s.Has(id, i)) continue;
-                if (g.Tids.Length == 0) { if (g.Place is { } p) return (new(g.Map, p[0], p[1], p[2], 0), 0); }
+                if (g.Item != 0 && g.Place is null && g.Tids.Length == 0) // to be used anywhere, or anywhere on one map: beside somebody of the quest then
+                {
+                    if (Origin.ToolOf(g.Item) is { Map: > 0 } && (On(Quests.On(g.Map), g.Map, [q.SubmitNpc, q.AcceptNpc]) ?? Travel.Command($"!map {g.Map}", 0)) is { } there) return (there, Friend);
+                    continue;
+                }
+                if (g.Tids.Length == 0 || g.Item != 0 && g.Place is not null) { if (g.Place is { } p) return (new(g.Map, p[0], p[1], p[2], 0), 0); }
                 else if (On(g.Hunt ? Quests.Enemies.GetValueOrDefault(g.Map, []) : Quests.On(g.Map), g.Map, g.Tids) is { } at) return (at, g.Hunt ? Foe : Friend);
             }
         }

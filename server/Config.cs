@@ -35,6 +35,13 @@ sealed record Config
     public Modes.Settings Modes { get; init; } = new();
     public HiddenRules Collections { get; init; } = new();
     public GuildRates Guild { get; init; } = new();
+    public QuestRules Quests { get; init; } = new();
+
+    public sealed record QuestRules
+    {
+        /// <summary>Whether a quest wants as many of something as in the original. Off: once is always enough, as it was before the tables of the original were there.</summary>
+        public bool Counts { get; init; } = true;
+    }
 
     /// <summary>How fast guilds grow. The limit of a day is the client's own, it shows how much is left of it.</summary>
     public sealed record GuildRates

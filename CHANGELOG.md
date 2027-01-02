@@ -4,6 +4,16 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- New: **Quests ask for what they asked for in the western version** The tracker says what to do, you collect or defeat as many as it wants, read letters and use talismans, and the marks lead to the right place.
+  - Only with the [tables of the original](docs/03-Systems/Quests.md#as-in-the-original). Export 160 puts 2914 lines, 800 exact places, 531 goals that want several and 140 things to use into the quests. 129 quests could be handed in at once before, 70 of them of the main story. `quests.counts` false makes everything count once.
+  - The bar has the words and the time of the original, and the figure kneels, searches or reads meanwhile (579, rows of `sing_actions`). What a quest lends lies in the part of the bag for quests and is gone with it. QST-005, W87 to W90.
+
+- New: **People have something to say** Click somebody without a quest and he tells you his line, above his head and in the chat.
+  - 1070 people with the tables of the original (`npc_text`), 378 on the channel of those who speak (50). In the window of somebody with goods and quests it is the question. W91.
+
+- Improved: **Heroic Events are where they used to be** 33 of them return to their own place, and a hunt wants twelve enemies as it did.
+  - `TriggerID` of `areaquest_main` names the area, `areaquest_target` the number. Only with the tables of the original, the figures stay ours. EXP-004, W92.
+
 - New: **Spend your Hero Tokens** The Hero Token Shops, the Alliance Merchant and the Leisureland Shop are open in Cloudrise, with a horse, titles, portraits and looks for weapons.
   - Only on a server with the [tables of the original](docs/03-Systems/Vendors.md#as-in-the-original), nothing else names their goods. Shops 1281, 1299 and 1314 for the tokens of extreme bosses, 1200 for contributions to a guild, 1267 for Leaves of Joy, which the small games give (`modes.leaves`, 15). The Boss-Rush gives five Hero Tokens for every boss in the order of the week (`modes.rush.tokens`). B55.
   - A merchant with several shops asks which one. Limits for a week or for good are kept with the character (`purchase_restrictions_info`, 644).

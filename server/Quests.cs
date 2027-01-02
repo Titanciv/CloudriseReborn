@@ -10,7 +10,11 @@ static partial class Quests
 {
     /// <summary>Main: the client counts it to the main story.</summary>
     public sealed record Quest(string Name, string Description, string Hint, int AcceptNpc, int SubmitNpc,
-        int Map, int SubmitMap, int Vocations, int[] Pre, bool AnyPre, int[] Mutex, Goal[] Goals, string? Accept, string? Submit, int Level = 0, bool Main = false, Acts? Acts = null);
+        int Map, int SubmitMap, int Vocations, int[] Pre, bool AnyPre, int[] Mutex, Goal[] Goals, string? Accept, string? Submit, int Level = 0, bool Main = false, Acts? Acts = null)
+    {
+        /// <summary>The things for the bag somebody gets on accepting it, each with its number. They are gone with the quest. Null: none, or nobody knows. See Quests.Errands.cs.</summary>
+        public int[][]? Gives { get; init; }
+    }
 
     /// <summary>What is said without a window: after the quest was accepted, after all is done for it, after it was handed in. Null where nobody says anything.</summary>
     public sealed record Acts(string? Accepted, string? Finished, string? Submitted);
@@ -21,6 +25,17 @@ static partial class Quests
     {
         /// <summary>Done by defeating somebody. The phantom of the mausoleum (5637) is an elite enemy without any words, but the client calls its goal a scripted one.</summary>
         [System.Text.Json.Serialization.JsonIgnore] public bool Hunt => Kind == "TargetMonster" || Kind == "TargetCustom" && Map == 5 && Tids is [5637];
+        /// <summary>The line of the original for it. Null: nobody knows, then the hint of the quest stands there.</summary>
+        public string? Text { get; init; }
+        /// <summary>How many of it, if the original wants more than one and has them.</summary>
+        public int Times { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore] public int Count => Math.Max(1, Times);
+        /// <summary>The thing from the bag that has to be used. Tids is who has to be near then.</summary>
+        public int Item { get; init; }
+        /// <summary>The borders of the place. Without them it counts as reached from a few metres away.</summary>
+        public Origin.Place? Area { get; init; }
+        /// <summary>A place to walk to, and nothing else.</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public bool Walk => Tids.Length == 0 && Item == 0;
     }
 
     public sealed record Npc(int Tid, long Uid, float X, float Y, float Z, float Face, Dictionary<string, JsonElement> Template, int Level = Levels.First, string From = "")
@@ -174,6 +189,7 @@ static partial class Quests
                 }
         }
         Rivals = Enemies.Select(m => (m.Key, Here: m.Value.Where(n => n.Rival).ToArray())).Where(m => m.Here.Length > 0).ToDictionary(m => m.Key, m => m.Here);
+        Multiply();
     }
 
     /// <summary>
@@ -222,6 +238,7 @@ static partial class Quests
         public readonly Dictionary<int, (int Day, int Count, bool Claimed)> Residence = [];
         public readonly Dictionary<int, int> Active = [];
         public readonly Dictionary<int, int> Got = []; // reached goals of the active quests, one bit each
+        public readonly Dictionary<(int Quest, int Goal), int> Some = []; // how far those are that want several, see Quests.Errands.cs
         public readonly HashSet<int> Moved = []; // those that have gone on since the last look, see Game.OfferWay
         public readonly HashSet<int> Seen = [];     // cutscenes of quests that have played, by their number
         public readonly HashSet<int> Finished = []; // quests handed in whose cutscenes may still have to play, see Game.Story
@@ -235,6 +252,16 @@ static partial class Quests
         public readonly SortedDictionary<int, long> Marks = []; // by biography: the time online when the step its own condition counts from was taken
         public HashSet<int> Unmet = [];              // own conditions the client was told are not met yet, not saved
         public bool Has(int id, int goal) => Active.GetValueOrDefault(id) == Ready || (Got.GetValueOrDefault(id) & 1 << goal) != 0;
+
+        /// <summary>One more for a goal. True if that was the last one.</summary>
+        public bool OneMore(int id, int goal)
+        {
+            int n = Some.GetValueOrDefault((id, goal)) + 1;
+            if (n < All[id].Goals[goal].Count) { Some[(id, goal)] = n; return false; }
+            Some.Remove((id, goal));
+            return true;
+        }
+        public void Forget(int id) { foreach (var key in Some.Keys.Where(k => k.Quest == id).ToArray()) Some.Remove(key); }
 
         public static State From(LuaTable? t, int vocation)
         {
@@ -250,6 +277,7 @@ static partial class Quests
                 if (!All.ContainsKey(id)) continue; // no longer part of the game data
                 s.Active[id] = (int)(long)a[1]!;
                 if (a.Count > 2) s.Got[id] = (int)(long)a[2]!;
+                foreach (var (i, n) in ((a.ElementAtOrDefault(3) as LuaTable)?.Array ?? []).Index()) if (n is long some and > 0 && i < All[id].Goals.Length) s.Some[(id, i)] = (int)Math.Min(some, All[id].Goals[i].Count - 1);
                 s.Moved.Add(id);
             }
             foreach (var row in (t?["biographies"] as LuaTable)?.Array ?? [])
@@ -294,7 +322,9 @@ static partial class Quests
             .Set("round", new LuaTable([.. Round.Order().Select(x => (object?)(long)x)]))
             .Set("weekly", Weekly.Week == 0 ? new LuaTable() : new LuaTable(new LuaTable((long)Weekly.Week, (long)Weekly.Count, (long)Weekly.Day)))
             .Set("done", new LuaTable([.. Done.Order().Select(x => (object?)(long)x)]))
-            .Set("active", new LuaTable([.. Active.Select(a => (object?)new LuaTable((long)a.Key, (long)a.Value, (long)Got.GetValueOrDefault(a.Key)))]));
+            .Set("active", new LuaTable([.. Active.Select(a => (object?)(Some.Keys.Any(k => k.Quest == a.Key)
+                ? new LuaTable((long)a.Key, (long)a.Value, (long)Got.GetValueOrDefault(a.Key), new LuaTable([.. All[a.Key].Goals.Select((_, i) => (object?)(long)Some.GetValueOrDefault((a.Key, i)))]))
+                : new LuaTable((long)a.Key, (long)a.Value, (long)Got.GetValueOrDefault(a.Key))))]));
 
         public bool ForMe(Quest q) => (q.Vocations & 1 << vocation) != 0;
 
@@ -363,10 +393,11 @@ static partial class Quests
         foreach (var kind in q.Goals.GroupBy(g => g.Kind))
             foreach (var (i, g) in kind.Index())
             {
-                var goal = new LuaTable().Set("Num", 1).Set("Max", 1).Set("Description", new LText(Wanted(q, g))).Set("Hint", "0").Set("TraceScene", g.Map << 4);
+                var goal = new LuaTable().Set("Num", g.Count).Set("Max", g.Count).Set("Description", new LText(g.Text ?? Wanted(q, g))).Set("Hint", "0").Set("TraceScene", g.Map << 4);
                 // Whom the client marks for it: the name of an enemy, the shine of a thing. Without the list it fails at every NPC while such a quest is open.
                 LuaTable tids = new([.. g.Tids.Select(n => (object?)(long)n)]);
                 if (g.Kind is "TargetMonster" or "TargetGear") goal.Set("IDs", tids);
+                else if (g.Item != 0) goal.Set("ID", (long)g.Item).Set("NpcIDs", tids).Set("TraceNpcs", new LuaTable(tids, new LuaTable())); // the client shows the thing beside the line, to be used by a click
                 else if (g.Tids.Length > 0) goal.Set("Npc", g.Tids[0]).Set("TraceNpcs", new LuaTable(tids, new LuaTable()));
                 t.Set(g.Kind + (i + 1), goal);
             }
@@ -385,6 +416,7 @@ static partial class Quests
         if (!s.Active.ContainsKey(id) || !MayGiveUp(id)) return;
         s.Active.Remove(id);
         s.Got.Remove(id);
+        s.Forget(id);
         s.Moved.Remove(id);
         c.Log($"Quest {id} given up");
         await c.Send(stop, GivenUp, id);
@@ -421,11 +453,9 @@ static partial class Quests
     {
         var p = new LuaTable();
         foreach (var kind in All[id].Goals.Index().GroupBy(g => g.Item.Kind))
-            p.Set(kind.Key, new LuaTable([.. kind.Select(g => (object?)(s.Has(id, g.Index) ? 1 : 0))]));
+            p.Set(kind.Key, new LuaTable([.. kind.Select(g => (object?)(s.Has(id, g.Index) ? g.Item.Count : s.Some.GetValueOrDefault((id, g.Index))))]));
         return p;
     }
-
-    const int RegionRadius = 1000; // the borders of the areas are not in the client
 
     /// <summary>Called while the player walks: has it reached the place of a quest?</summary>
     public static async Task<bool> Arrive(Connection c, State s, CancellationToken stop)
@@ -435,8 +465,7 @@ static partial class Quests
         {
             if (status != Accepted) continue;
             foreach (var (i, g) in All[id].Goals.Index())
-                if (g.Tids.Length == 0 && g.Map == at.Map && !s.Has(id, i) && g.Place is { } p
-                    && Math.Pow(p[0] - at.X, 2) + Math.Pow(p[1] - at.Y, 2) + Math.Pow(p[2] - at.Z, 2) < RegionRadius * RegionRadius)
+                if (g.Walk && g.Map == at.Map && !s.Has(id, i) && IsAt(g, at))
                 {
                     await Reached(c, s, id, i, stop);
                     return true; // the list may have changed
@@ -458,7 +487,8 @@ static partial class Quests
     static async Task Reached(Connection c, State s, int id, int goal, CancellationToken stop)
     {
         var q = All[id];
-        int got = s.Got[id] = s.Got.GetValueOrDefault(id) | 1 << goal;
+        int got = s.Got.GetValueOrDefault(id);
+        if (s.OneMore(id, goal)) got = s.Got[id] = got | 1 << goal;
         if (got == (1 << q.Goals.Length) - 1) s.Active[id] = Ready;
         s.Moved.Add(id);
         await c.Send(stop, 100, new LuaTable().Set("ID", id).Set("status", s.Active[id]).Set("progress", Progress(s, id)));
@@ -552,7 +582,7 @@ static partial class Quests
         int map = c.Place.Map;
         if (On(map).FirstOrDefault(n => n.Uid == uid) is not { } npc) return true;
         var offers = Offers(s, map, npc, activeOnly).ToArray();
-        if (!activeOnly && chosen == 0 && offers.Length > 0 && Shops.WordFor(map, npc.Tid) is { } goods && await AskWhat(c, uid, [.. offers.Select(o => o.Id)], goods, stop)) return true;
+        if (!activeOnly && chosen == 0 && offers.Length > 0 && Shops.WordFor(map, npc.Tid) is { } goods && await AskWhat(c, npc, [.. offers.Select(o => o.Id)], goods, stop)) return true;
         foreach (var (id, what, goal) in offers)
         {
             if (chosen != 0 && id != chosen) continue;
@@ -579,7 +609,7 @@ static partial class Quests
         foreach (var (id, status) in s.Active)
         {
             var q = All[id];
-            if (status == Accepted && q.Goals.Index().FirstOrDefault(g => !g.Item.Hunt && g.Item.Map == map && g.Item.Tids.Contains(npc.Tid) && !s.Has(id, g.Index), (-1, null!)) is { Index: >= 0 } step) yield return (id, Offer.Step, step.Index);
+            if (status == Accepted && q.Goals.Index().FirstOrDefault(g => !g.Item.Hunt && g.Item.Item == 0 && g.Item.Map == map && g.Item.Tids.Contains(npc.Tid) && !s.Has(id, g.Index), (-1, null!)) is { Index: >= 0 } step) yield return (id, Offer.Step, step.Index);
             if (status == Ready && q.SubmitMap == map && q.SubmitNpc == npc.Tid) yield return (id, Offer.Submit, 0);
         }
         if (activeOnly) yield break;
@@ -587,15 +617,17 @@ static partial class Quests
     }
 
     /// <summary>
-    /// Somebody who sells something and has quests too asks what it shall be. The window is the client's (modules/dialog, as with the warehouse keeper), which words the original had in it is
-    /// not known. Whoever clicks again without an answer gets the first quest, so that nobody is kept from anything.
+    /// Somebody who sells something and has quests too asks what it shall be. The window is the client's (modules/dialog, as with the warehouse keeper). Which words the original had in it is
+    /// not known, his own line fits if there is one. Whoever clicks again without an answer gets the first quest, so that nobody is kept from anything.
     /// </summary>
-    static async Task<bool> AskWhat(Connection c, long uid, int[] quests, string goods, CancellationToken stop)
+    static async Task<bool> AskWhat(Connection c, Npc who, int[] quests, string goods, CancellationToken stop)
     {
+        long uid = who.Uid;
         if (c.Keeper is { } asked && asked.Uid == uid && Environment.TickCount64 - asked.At < SharedBank.Patience) { c.Keeper = null; return false; }
         c.Keeper = (uid, Environment.TickCount64);
         static LuaTable Entry(object text, string data) => new LuaTable().Set("text", text).Set("data", data);
-        await c.Send(stop, SharedBank.Choice, "What can I do for you?", new LuaTable(), new LuaTable([.. quests.Distinct().Select(id => (object?)Entry(new LText(All[id].Name), $"{OfQuest}{id}")), Entry(goods, OfGoods)]), "npc", uid);
+        object words = Sayings.Of(who.Tid) is { } own ? new LText(Sayings.Choose(own, Random.Shared.NextDouble()).Text) : "What can I do for you?";
+        await c.Send(stop, SharedBank.Choice, words, new LuaTable(), new LuaTable([.. quests.Distinct().Select(id => (object?)Entry(new LText(All[id].Name), $"{OfQuest}{id}")), Entry(goods, OfGoods)]), "npc", uid);
         return true;
     }
 
@@ -634,6 +666,7 @@ static partial class Quests
     {
         s.Active.Remove(id);
         s.Got.Remove(id);
+        s.Forget(id);
         s.Moved.Add(id);
         s.Finished.Add(id);
         if (s.Done.Add(id) && c.Items is { } bag)
@@ -678,7 +711,7 @@ static partial class Quests
             .Concat(Enemies.GetValueOrDefault((int)scene, []).Where(n => open.Any(g => g.Hunt && g.Tids.Contains(n.Tid)))).ToArray();
         static object? Point(float x, float y, float z, long uid, int tid) => new LuaTable().Set("fX", (double)x).Set("fY", (double)y).Set("fZ", (double)z).Set("area", 0).Set("uid", uid).Set("tid", tid);
         LuaTable Points() => new([.. goals.Select(n => Point(n.X, n.Y, n.Z, n.Uid, n.Tid)),
-            .. open.Where(g => g.Tids.Length == 0 && g.Place is not null).Select(g => Point(g.Place![0], g.Place[1], g.Place[2], 0, 0))]);
+            .. open.Where(g => (g.Tids.Length == 0 || g.Item != 0) && g.Place is not null).Select(g => Point(g.Place![0], g.Place[1], g.Place[2], 0, 0))]);
         return c.Send(stop, 528, id, scene, new LuaTable().Set("npc_uids", new LuaTable([.. goals.Select(n => (object?)n.Uid)]))
             .Set("points", ready ? new LuaTable() : Points()).Set("regions", new LuaTable()).Set("regions_type", new LuaTable()).Set("icon_type", IconOf(id)).Set("submit", ready ? Points() : new LuaTable()));
     }

@@ -2,6 +2,8 @@
 
 [Quest rules](03-Systems/Quests.md) · [Client checks](CLIENT-TESTS.md)
 
+Since export 160 the quests know their [goals of the original](03-Systems/Quests.md#as-in-the-original) if its tables are there. The quests themselves are the same.
+
 Export 91 contains 3931 quests. The 22 new ones belong to biographies: first quests nobody gives, and quests that lost only a part of what they asked for. Nothing else changed.
 
 Export 90 contains 3909 loaded quests, 1590 of them main story. All 1526 + 2269 of export 89 are still there. Every giver and taker stands on evidence. What is still a guess is mostly the exact place of objects (next to the taker, on average a few metres off where it can be compared) and of enemies (595 of 701). On maps with a net of ways every goal can be reached on foot from an NPC of its quest. The start log prints these numbers for every export. The lists below are older and still name the 114 quests added since.

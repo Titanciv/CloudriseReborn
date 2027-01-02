@@ -19,7 +19,7 @@ static partial class SelfTest
 
     sealed class Tale
     {
-        public int Quests, Talks, Things, Places, Foes;
+        public int Quests, Talks, Things, Places, Foes, Used;
         public readonly SortedDictionary<string, SortedSet<int>> Faults = new(StringComparer.Ordinal); // with the classes that met them
         public readonly SortedSet<string> Led = new(StringComparer.Ordinal), Alone = new(StringComparer.Ordinal); // changes of the map after a quest: with the server's help and without
         public readonly SortedSet<string> Back = new(StringComparer.Ordinal); // to hidden maps again, with !story
@@ -38,6 +38,7 @@ static partial class SelfTest
             var accounts = new Accounts(dir);
             var game = new Game(dir, accounts);
             game.FightForTest.EnemiesReturn = 100;
+            Game.CastScale = 0;
             var listener = new TcpListener(IPAddress.Loopback, 0);
             var serve = Program.Serve(listener, game, stop.Token);
             _ = game.RunWorld(stop.Token);
@@ -48,7 +49,7 @@ static partial class SelfTest
             var all = new Tale();
             var clock = System.Diagnostics.Stopwatch.StartNew();
             await Task.WhenAll([ActedTalks(game, (IPEndPoint)listener.LocalEndpoint, accounts, stop.Token), QuestProps(game, (IPEndPoint)listener.LocalEndpoint, accounts, stop.Token), .. classes.Select(v => Tells(game, (IPEndPoint)listener.LocalEndpoint, accounts, v, all, stop.Token))]);
-            Console.WriteLine($"     Hauptgeschichte: {classes.Length} Klassen, {all.Quests} Quests in {clock.Elapsed.TotalSeconds:0} s: {all.Talks} Gespräche, {all.Things} Personen oder Dinge als Ziel, {all.Places} Orte, {all.Foes} Kämpfe, {all.Excluded.Count} Quests schließt eine andere aus");
+            Console.WriteLine($"     Hauptgeschichte: {classes.Length} Klassen, {all.Quests} Quests in {clock.Elapsed.TotalSeconds:0} s: {all.Talks} Gespräche, {all.Things} Personen oder Dinge als Ziel, {all.Places} Orte, {all.Used} Dinge aus dem Beutel, {all.Foes} Kämpfe, {all.Excluded.Count} Quests schließt eine andere aus");
             Console.WriteLine($"     Auf eine andere Karte nach einer Abgabe: {all.Led.Count} mit Hilfe des Servers ({string.Join(", ", all.Led)}), {all.Alone.Count} allein ({string.Join(", ", all.Alone)})");
             Console.WriteLine($"     Mit !story zurück auf eine versteckte Karte: {string.Join(", ", all.Back)}");
             var found = all.Faults.Select(f => $"{f.Key} ({string.Join(",", f.Value)})").ToHashSet();
@@ -184,7 +185,7 @@ static partial class SelfTest
                 continue;
             }
             again = false;
-            string? fault = Biographies.StepOf(s, quest) is var (to, off) ? await Step(quest, to, off) : "nowhere to go on";
+            string? fault = Biographies.StepOf(s, quest) is var (to, off) ? await Step(quest, to, off) : Quests.Lends(s, quest) ? await Step(quest, c.Place, 0) : "nowhere to go on";
             if (fault == OutOfSight) { waiting.Add(quest); continue; }
             moved = true;
             if (fault is not null)
@@ -216,8 +217,8 @@ static partial class SelfTest
         async Task<string?> Step(int quest, Place to, double off)
         {
             var q = Quests.All[quest];
-            int status = s.Active.GetValueOrDefault(quest, -1), got = s.Got.GetValueOrDefault(quest);
-            bool Moved() => s.Done.Contains(quest) || s.Active.GetValueOrDefault(quest, -1) != status || s.Got.GetValueOrDefault(quest) != got;
+            int status = s.Active.GetValueOrDefault(quest, -1), got = Quests.Steps(s, quest);
+            bool Moved() => s.Done.Contains(quest) || s.Active.GetValueOrDefault(quest, -1) != status || Quests.Steps(s, quest) != got;
             bool first = begun.Add(quest);
             visited.Add(c.Place.Map); // the server may have led here before
             if (c.Place.Map != to.Map)
@@ -235,7 +236,12 @@ static partial class SelfTest
             c.Place = c.Place with { X = beside.X, Y = beside.Y, Z = beside.Z, Face = beside.Face };
             if (status == -1) return await Speak(q.AcceptNpc, "giver");
             if (status == Quests.Ready) return await Speak(q.SubmitNpc, "taker");
-            var goal = q.Goals.Index().First(g => !s.Has(quest, g.Index) && g.Item.Map == to.Map).Item;
+            var goal = q.Goals.Index().First(g => !s.Has(quest, g.Index) && (g.Item.Map == to.Map || g.Item.Item != 0)).Item;
+            if (goal.Item != 0)
+            {
+                Interlocked.Increment(ref all.Used);
+                return await Uses(walker, c, goal.Item, Moved) ? null : $"item {goal.Item & 0xFFFFFF}";
+            }
             if (goal.Tids.Length == 0)
             {
                 Interlocked.Increment(ref all.Places);
@@ -244,7 +250,9 @@ static partial class SelfTest
             if (!goal.Hunt)
             {
                 Interlocked.Increment(ref all.Things);
-                var thing = Quests.On(to.Map).First(n => goal.Tids.Contains(n.Tid));
+                var those = Quests.On(to.Map).Where(n => goal.Tids.Contains(n.Tid)).ToArray();
+                var thing = those.FirstOrDefault(n => c.Sees(n.Uid)) ?? those[0]; // of several one that is left
+                if (those.Length > 1) c.Place = c.Place with { X = thing.X + 100, Y = thing.Y, Z = thing.Z };
                 return !await Appears(thing) ? OutOfSight : await Clicks(thing.Uid, Moved) ? null : $"target {thing.Tid}";
             }
             Interlocked.Increment(ref all.Foes);
