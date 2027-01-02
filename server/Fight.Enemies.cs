@@ -60,6 +60,8 @@ sealed partial class Fight
         double off = run?.Plan.Distance ?? 0; // some shoot, and want to stand away from their target
         if ((e.Form is { Basic: > 0 } form ? form.Basic : run?.Basic ?? 0) is > 0 and var basic)
             attacks = [Scripted(attacks, basic) with { Kind = "basic", Reach = off > 0 ? off * 1.4 : MeleeOf(basic) }, .. attacks[1..]];
+        var habit = run is null && e.Form is null ? BlowsOf(e) : null;
+        if (habit is { Basic: > 0 } && Described(habit.Basic)) attacks = [Scripted(attacks, habit.Basic) with { Kind = "basic", Reach = Math.Max(habit.Near, Body + PlayerBody) }, .. attacks[1..]];
         Choreography.Step? doing = null;
         Combat.Attack? chosen;
         if (run is not null)
@@ -100,6 +102,11 @@ sealed partial class Fight
                 if (run.Plan.FarFrom > 0 && chosen?.Skill == run.Plan.Far) e.NextFar = now + chosen.Lasts + FarAgain;
                 e.NextAct = Math.Min(e.NextAct, run.NextAt);
             }
+        }
+        else if (habit is not null)
+        {
+            if (ByHabit(e, habit, attacks, target, now) is { } next) (chosen, target) = next;
+            else chosen = (habit.Basic != 0 || Combat.AttacksOf(e.Npc.Tid).Length > 0) && target.Way <= attacks[0].Reach ? attacks[0] : null; // without one in the table the one that is known of him
         }
         else chosen = Choose(e, attacks, target.Way, now);
         if (Buffs.Under(e.Npc.Uid, 16 | 256)) chosen = null; // silenced
@@ -265,8 +272,8 @@ sealed partial class Fight
     internal Config.EnemyRules? OtherRules;
     const double AlertHeight = 400;
     /// <summary>How far from where it stands an enemy fights. The arena of a boss in a dungeon is large, and there he does not give up because somebody runs to its edge.</summary>
-    static double LeashOf(Enemy e) => Math.Max(e.Npc.Boss && e.Scene != e.Map ? Math.Max(ArenaLeash, ShapeLeash(e)) : 0, Combat.MindOf(e.Npc.Tid, e.Npc.Fights) is { Range: >= 500 } mind ? Math.Clamp(mind.Range, 1500, 8000) : Leash);
-    const double ArenaLeash = 6000;
+    static double LeashOf(Enemy e) => !e.Npc.Boss && e.Habit is { Far: not 0 and var far } ? far < 0 ? Endless : Math.Clamp(far, 1500, 8000) : Math.Max(e.Npc.Boss && e.Scene != e.Map ? Math.Max(ArenaLeash, ShapeLeash(e)) : 0, Combat.MindOf(e.Npc.Tid, e.Npc.Fights) is { Range: >= 500 } mind ? Math.Clamp(mind.Range, 1500, 8000) : Leash);
+    const double ArenaLeash = 6000, Endless = 30000; // the original lets the enemies of its dungeons follow without end
     const double StrollWay = 250, StrollSpeed = 120, StrollSeen = 6000;
     readonly Dictionary<long, long> _spared = []; // who has just arrived or got up again is left alone until then
     const int SpareFor = 5000;
@@ -284,14 +291,15 @@ sealed partial class Fight
         {
             if (e.Dead || e.Airy || e.Attackers.Count > 0 || !players.Contains(e.Scene)) continue;
             Fit(e);
-            if (Combat.AttacksOf(e.Npc.Tid).Length == 0) continue; // a dummy to practise on has no skills of its own. Who goes home does not turn round
+            var habit = HabitOf(e);
+            if (habit is null && Combat.AttacksOf(e.Npc.Tid).Length == 0) continue; // a dummy to practise on has no skills of its own. Who goes home does not turn round
             if (rules.Attack && e.Aim == 0 && !(e.Npc.Boss && e.Returns) && (e.Goal is not { } way || way.Speed <= PatrolSpeed))
             {
                 // Without a sight of its own it only fights back, the client shows its name in yellow then.
                 double sight = Combat.SightOf(e.Npc) * rules.Sight, nearest = sight;
                 long who = 0;
                 foreach (var (pid, at) in players[e.Scene])
-                    if (Math.Abs(at.Z - e.Npc.Z) < AlertHeight && Way(e.Npc, at.X, at.Y) is var far && far < nearest && now >= _spared.GetValueOrDefault(pid) && !_riding.ContainsKey(pid) && !_hidden.Contains(pid) && Meets(pid, e)) (who, nearest) = (pid, far);
+                    if (Math.Abs(at.Z - e.Npc.Z) < AlertHeight && Way(e.Npc, at.X, at.Y) is var far && far < nearest && (habit is null || Notices(e, habit, at.X, at.Y, far, rules.Sight)) && now >= _spared.GetValueOrDefault(pid) && !_riding.ContainsKey(pid) && !_hidden.Contains(pid) && Meets(pid, e)) (who, nearest) = (pid, far);
                 if (who != 0)
                 {
                     e.Attackers.Add(who);
@@ -299,12 +307,12 @@ sealed partial class Fight
                     continue;
                 }
             }
-            if (!rules.Stroll || e.Npc.Boss || e.Npc.Walks is not null || !Combat.Strolls(e.Npc.Tid) || e.Goal is not null || e.Aim != 0 || Buffs.IsHelpless(e.Npc.Uid)) continue;
+            if (!rules.Stroll || e.Npc.Boss || e.Npc.Walks is not null || e.Npc.Roams is 0 || !Combat.Strolls(e.Npc.Tid) || e.Goal is not null || e.Aim != 0 || Buffs.IsHelpless(e.Npc.Uid)) continue;
             if (e.NextStroll == 0) e.NextStroll = now + Random.Shared.Next(1000, 15000);
             if (now < e.NextStroll) continue;
             e.NextStroll = now + Random.Shared.Next(6000, 20000);
             if (!players[e.Scene].Any(p => Way(e.Npc, p.At.X, p.At.Y) < StrollSeen)) continue;
-            double angle = Random.Shared.NextDouble() * 2 * Math.PI, off = Random.Shared.NextDouble() * StrollWay;
+            double angle = Random.Shared.NextDouble() * 2 * Math.PI, off = Random.Shared.NextDouble() * (e.Npc.Roams ?? StrollWay);
             Walk(e, e.Home.X + Math.Cos(angle) * off, e.Home.Y + Math.Sin(angle) * off, e.Home.Z, StrollSpeed, now);
         }
     }

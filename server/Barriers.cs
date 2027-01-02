@@ -14,10 +14,26 @@ static class Barriers
     /// <param name="Across">From one side of the way to the other. The gate of the client is only as wide as a door, so a wall of light closes the rest as long as it is shut.</param>
     public sealed record Barrier(int Stop, int Gate, float[] At, int Switch, float[][] Switches, float[] Arrive, float[][] Across);
 
-    static readonly Dictionary<int, Barrier> Known = new()
+    static readonly Dictionary<int, Barrier> Known = Placed(new()
     {
         [1003] = new(1, 365, [-11450, 10900, 1030, 0], 364, [[-12700, 14000, 170, 0], [-12200, 8600, 1840, 0]], [-8100, 10700, 825, 180], [[-11450, 10000, 1030, 0], [-11450, 11800, 1030, 0]]),
-    };
+    });
+
+    /// <summary>Where the tables of the original have the gate and its switches. The prison has three of them: one above, one below and one right in front of the gate.</summary>
+    static Dictionary<int, Barrier> Placed(Dictionary<int, Barrier> known)
+    {
+        foreach (var (map, b) in known.ToArray())
+            if (Origin.Of(map)?.Folk is { } folk && folk.FirstOrDefault(f => f.Tid == b.Gate) is { } gate && folk.Where(f => f.Tid == b.Switch && !f.Apart).ToArray() is { Length: > 0 } levers)
+            {
+                double a = gate.At[3] * Math.PI / 180; // the wall stands across the way it looks
+                known[map] = b with
+                {
+                    At = gate.At, Switches = [.. levers.Select(l => l.At)],
+                    Across = [.. new[] { -450, 450 }.Select(o => new[] { gate.At[0] + (float)(o * Math.Cos(a)), gate.At[1] + (float)(o * Math.Sin(a)), gate.At[2], 0 })],
+                };
+            }
+        return known;
+    }
 
     /// <summary>The switch of the client, for dungeons of somebody's own. Null with an export from before.</summary>
     public static Dictionary<string, System.Text.Json.JsonElement>? Lever => Known.Select(b => Dungeons.All.GetValueOrDefault(b.Key)?.Pieces.GetValueOrDefault(b.Value.Switch)).FirstOrDefault(k => k is not null);

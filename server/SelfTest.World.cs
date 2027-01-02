@@ -7,7 +7,7 @@ namespace CloudriseReborn;
 /// <summary>Travelling, and two players on one map.</summary>
 static partial class SelfTest
 {
-    static int There(int map) => Quests.On(map).Length + Quests.Enemies.GetValueOrDefault(map, []).Count(n => !n.Rival) + WorldBosses.Standing.Count(b => b.Map == map)
+    static int There(int map, Place? at = null) => Quests.On(map).Length + Quests.Enemies.GetValueOrDefault(map, []).Count(n => !n.Rival && (at is null || Game.InSight(at, n))) + WorldBosses.Standing.Count(b => b.Map == map)
         - Content.InMausoleum.Keys.Count(k => k.Map == map); // those only come with their vision
 
     /// <summary>What the client asks about the sight of others, in the shapes a real one sent. The time sync after it shows that the connection goes on.</summary>
@@ -55,7 +55,10 @@ static partial class SelfTest
             // Of a person with several numbers only those a quest needs are there, at least one.
             var doubles = Quests.DoublesFor(new Quests.State(1), map, _ => false).Select(d => d.Npc).ToArray();
             int away = doubles.Count(n => !came.Contains(n.Uid));
-            Expect(npcs == (There(map) - away) * 2 + Shells(map) && Id(f!) == 154, $"nur NPCs dieser Karte ({npcs} statt {(There(map) - away) * 2} und {Shells(map)} Goldkörpern)");
+            var at = ((LuaTable)m[3]!).Array is [var ax, var ay, var az, ..] ? new Place(map, Convert.ToDouble(ax), Convert.ToDouble(ay), Convert.ToDouble(az), 0) : null;
+            if (npcs != (There(map, at) - away) * 2 + Shells(map))
+                Console.WriteLine($"     Map {map}, {came.Count} came, enemies not there: {string.Join(", ", Quests.Enemies.GetValueOrDefault(map, []).Where(n => !came.Contains(n.Uid)).Select(n => $"{n.Tid}/{n.Uid} {n.From} rival {n.Rival}"))}; people: {string.Join(", ", Quests.On(map).Where(n => !came.Contains(n.Uid) && doubles.All(d => d.Uid != n.Uid)).Select(n => $"{n.Tid} {n.From} ({n.X:0}, {n.Y:0}, {n.Z:0})"))}");
+            Expect(npcs == (There(map, at) - away) * 2 + Shells(map) && Id(f!) == 154, $"nur NPCs dieser Karte ({npcs} statt {(There(map, at) - away) * 2} und {Shells(map)} Goldkörpern)");
             Expect(doubles.GroupBy(n => n.Text("prop_base_name")).All(g => g.Any(n => came.Contains(n.Uid))) && (doubles.Length == 0 || away > 0), "niemand steht doppelt da, und niemand fehlt ganz");
             Expect(Id(await c.Next()) == 546, "Quests dieser Karte");
         }
@@ -143,7 +146,7 @@ static partial class SelfTest
     static async Task Together(Peer a, long pidA, IPEndPoint server, CancellationToken stop)
     {
         // What may come at any time: qi that comes back, the end of a buff, and what the programs of somebody's passives change
-        static bool Aside(Peer p, byte[] f) => p.LastType == World.SyncUpdate || p.LastType == 0 && Id(f) is Buffs.End or 523 or 711;
+        static bool Aside(Peer p, byte[] f) => p.LastType == World.SyncUpdate || p.LastType == 0 && Id(f) is Buffs.End or 523 or 711 or World.InvokeClient;
         async Task<byte[]> FromA() { while (true) if (await a.Next() is var f && !Aside(a, f)) return f; }
         async Task<Peer> Login(TcpClient tcp, string account)
         {
@@ -176,13 +179,14 @@ static partial class SelfTest
         await b.Next();
         await b.Send(3, new byte[21]);
         while (true) if (await b.Next() is var f && b.LastType == 0 && Id(f) == 546) break;
-        await b.Send(0xFF, Pickle.Pack(115, 0, "!karte 3"));
+        await b.Send(0xFF, Pickle.Pack(115, 0, $"!npc {Shops.On(3).First(m => m.Shop == 3).Npc.Tid}")); // where the first one stands, see Crafting
         await FromB(); await FromB();
         await b.Send(3, new byte[21]);
         byte[] first = await FromB();
         int kind = b.LastType; byte[] second = await b.Next();
         Expect(Who(first) == pidB && second.Length == 8, $"zweiter Spieler tritt ein ({kind} {first.Length}, {b.LastType} {second.Length}, {(kind == 0 ? Id(first) : Who(first))})");
-        Expect(Who(await FromB()) == pidA && b.LastType == 7 && Who(await FromB()) == pidA, "er sieht den ersten");
+        long one = Who(await FromB()), other = b.LastType == 7 ? Who(await FromB()) : 0;
+        Expect(one == pidA && other == pidA, $"er sieht den ersten ({one} {other}, {b.LastType})");
         Expect(Who(await FromA()) == pidB && a.LastType == 7 && Who(await FromA()) == pidB, "der erste sieht ihn");
         while (true) if (await b.Next() is var f && b.LastType == 0 && Id(f) == 546) break;
 

@@ -157,6 +157,7 @@ static partial class SelfTest
             // A square turns with the platform the boss stands on, where the ground is known. A place that is remembered counts until somebody says otherwise
             if (Dungeons.All[1001].Stops.SelectMany(b => b.Bosses).First(b => b.Tid == 9007).Place is var stands && Walkways.On(1001)?.Has(stands[0], stands[1], stands[2]) == true)
                 Expect(Arenas.Square(1001, stands[0], stands[1], stands[2], stands[3], 1800) is { IsBox: true, Turn: >= 54 and <= 62 } platform && Math.Abs(platform.X + 5029) < 250 && Math.Abs(platform.Y + 15514) < 250, "Kampfplatz: ein Quadrat liegt wie die Plattform");
+            using var guessing = new Guessing(); // the original has these places too
             Expect(Arenas.ShapeOf(1001, 9007) is { IsBox: true, Size: 1800 } said && said.Sized(2000) is { Along: 2000, Across: 2000, IsBox: true } && Arenas.ShapeOf(1001, 9009) is { IsBox: false, Far: 3000 }, "Kampfplatz: was die Spieler noch wissen");
             Arenas.Set(1001, 9009, null);
             Arenas.Open(root);

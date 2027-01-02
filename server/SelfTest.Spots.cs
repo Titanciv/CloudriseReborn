@@ -8,12 +8,12 @@ static partial class SelfTest
         var npcs = Quests.All.Values.SelectMany(q => new[] { (q.Map, Tid: q.AcceptNpc), (Map: q.SubmitMap, Tid: q.SubmitNpc) }).Where(x => x.Tid != 0).Distinct()
             .Select(x => Quests.On(x.Map).First(n => n.Tid == x.Tid)).ToArray();
         var enemies = Quests.Enemies.Values.SelectMany(e => e).ToArray();
-        string[] sources = ["scene", "dialog", "talk", "camera", "area", "guess", "hand", "guide", "bounty"];
+        string[] sources = ["scene", "dialog", "talk", "camera", "area", "guess", "hand", "guide", "bounty", Origin.Here];
         Expect(Quests.On(0).Length == 0 && npcs.Concat(enemies).All(n => sources.Contains(n.From) && float.IsFinite(n.X + n.Y + n.Z) && float.IsFinite(n.Face)), "jeder Ort hat eine Herkunft");
         Expect(npcs.All(n => n.From != "guess"), "wer Quests gibt oder annimmt, steht nach Daten des Clients");
         // Tried out in the game: these must not move by guessing
-        Expect(new[] { 5595, 5597, 5612 }.All(tid => Quests.On(5).Any(n => n.Tid == tid && n.From == "scene")), "die ersten Quests stehen wie in den Sequenzen");
-        Expect(npcs.Count(n => n.From == "talk") > 40 && enemies.Count(e => e.From is "scene" or "area") > 50, "Orte aus Gesprächsszenen und benannten Gebieten");
+        Expect(new[] { 5595, 5597, 5612 }.All(tid => Quests.On(5).Any(n => n.Tid == tid && n.From is "scene" or Origin.Here)), "die ersten Quests stehen wie in den Sequenzen");
+        Expect(npcs.Count(n => n.From is "talk" or Origin.Here) > 40 && enemies.Count(e => e.From is "scene" or "area" or Origin.Here) > 50, "Orte aus Gesprächsszenen und benannten Gebieten");
         Expect(Quests.All.Count > 3700, "die neuen Orte bringen ihre Quests mit");
         NoHeaps();
     }
@@ -23,7 +23,7 @@ static partial class SelfTest
     {
         static double Off(Quests.Npc a, Quests.Npc b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2) + Math.Pow(a.Z - b.Z, 2));
         const double Around = 400; // four metres
-        const int Most = 9;
+        int Most = Origin.IsThere ? 16 : 9; // in Cloudrise many of the original stood together, in turns
         int hidden = 0;
         var heaps = new List<string>();
         var densest = (Count: 0, Map: 0, Tid: 0);

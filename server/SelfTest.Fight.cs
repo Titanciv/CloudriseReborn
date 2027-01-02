@@ -50,7 +50,12 @@ static partial class SelfTest
         while (damage < Stats.EnemyHealth(enemy.Level) * enemy.Size)
         {
             // With half of its health left it gets its turn first, some of its attacks take their time.
-            if (back || damage < Stats.EnemyHealth(enemy.Level) / 2) await c.Send(9, cast);
+            if (back || damage < Stats.EnemyHealth(enemy.Level) / 2)
+            {
+                // It goes its rounds, and some of its skills take it elsewhere
+                if (fight.ByUidForTest(enemy.Uid) is { Dead: false } there && Math.Abs(there.Npc.X - enemy.X) + Math.Abs(there.Npc.Y - enemy.Y) > 50) { enemy = enemy with { X = there.Npc.X, Y = there.Npc.Y, Z = there.Npc.Z }; await Stand(); }
+                await c.Send(9, cast);
+            }
             var hit = await Get(348);
             if (!Equals(hit[2], enemy.Uid) && Quests.Enemies[q.Map].Any(n => Equals(hit[2], n.Uid))) continue; // the box reaches others behind it
             if (!Equals(hit[2], enemy.Uid)) // it fights back

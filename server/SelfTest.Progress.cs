@@ -35,10 +35,11 @@ static partial class SelfTest
                 foreach (int packs in new[] { 0, 1, 3, 6 })
                 {
                     var all = Dungeons.Enemies(map, difficulty, packs, 3).ToArray();
-                    var p = new Progress(map, difficulty, all.Where(n => !n.Boss).Select(n => n.Uid), Dungeons.Crowd(map, difficulty, packs, 3));
+                    var p = new Progress(map, difficulty, all, Dungeons.Crowd(map, difficulty, packs, 3));
                     foreach (var n in all.Where(n => !n.Boss)) p.Defeated(n.Uid, false, new HashSet<int>(), []);
                     bool early = p.Complete;
-                    p.Defeated(0, true, new HashSet<int>(), [1]);
+                    foreach (var b in stops.SelectMany(s => s.Bosses).Where(b => b.Difficulties.Contains(difficulty))) p.Defeated(0, true, new HashSet<int>(), [1], b.Tid);
+                    if (p.Rows.Any(r => r.Ordinary && r.Max > 1000)) { if (early || !p.Complete || p.Percent != 100) throw new Exception($"Progress {map}/{difficulty} by points: {p.Percent} percent of {p.Needed}"); continue; }
                     if (early || !p.Complete || p.Percent != 100 || !d.Raid && p.Needed > 0 && p.Needed >= Dungeons.Crowd(map, difficulty, packs, 3) && p.Needed > 4)
                         throw new Exception($"Progress {map}/{difficulty} with {packs} groups cannot be completed as intended: {p.Percent} percent, {p.Needed} needed");
                 }
@@ -94,6 +95,7 @@ static partial class SelfTest
 
     static async Task Completing(string dir, Accounts accounts, CancellationToken all)
     {
+        using var guessing = new Guessing(); // counted by heads, the points of the original have a test of their own
         const int Small = 1001, Raid = 1010, Apart = 1022;
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(all);
         var game = new Game(dir, accounts);

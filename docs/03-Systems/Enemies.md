@@ -5,7 +5,7 @@ implementation: partial
 reviewed_at: 2027-01-01
 source_digest: 90b949833968bc00e381e3012dcca82380c9f695f1f6947df89bea77de6c2055
 review_interval_days: 30
-sources: [server/Fight.cs, server/Fight.Enemies.cs, server/Fight.Threat.cs, server/Content.Enemies.cs, server/Content.Attacks.cs, server/Crowd.cs, server/Walkways.cs, server/Floor.cs, server/HeightMap.cs]
+sources: [server/Fight.cs, server/Fight.Enemies.cs, server/Game.Nearby.cs, server/Fight.Threat.cs, server/Content.Enemies.cs, server/Content.Attacks.cs, server/Crowd.cs, server/Walkways.cs, server/Floor.cs, server/HeightMap.cs]
 tests: [K03, K11, K12, K13]
 ---
 # Enemies
@@ -35,6 +35,8 @@ Ordinary enemies use the same [programs](Programs.md) as bosses. `enemies.progra
 `HeightMap` reads the client's exact heights around every enemy, `Floor` and `Walkways` keep them in `ground.bin` and `walk.bin`. Enemies walk straight where the ground allows it and look for a way around rocks and fences otherwise, at most once a second and with a limited search. Outside the known area they go straight. Every height sent lies in the highest layer of the floor, otherwise clients show jumps instead of steps ([Walking](../04-Protocol/Combat.md)). Enemies without steps for peace stay where they are, those without steps for a fight borrow moves their body knows.
 
 ## Where they stand
+
+With the [tables of the original server](Original-Tables.md) each kind stands in all of its places, and many more kinds are there than quests ask for. On an open map with more than 120 of them a player only has those within 100 m, and keeps them until 130 m, so the client never loads hundreds at once (`Game.Nearby.cs`). Bosses, quests and events are seen from everywhere. What follows is for a server without these tables.
 
 Known places come first. NPCs with a guessed place are spread at least 2.6 m apart and leave the arrival point free. Enemies with a guessed place are put at least 30 m away from people. Both are approximations.
 

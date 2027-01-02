@@ -83,7 +83,11 @@ static class Arenas
     ];
     public static string Look { get; private set; } = Looks[0];
 
-    public static Shape? ShapeOf(int map, int tid) => $"{map}/{tid}" is var key && _shapes.TryGetValue(key, out var own) ? own : Remembered.GetValueOrDefault(key);
+    public static Shape? ShapeOf(int map, int tid) => $"{map}/{tid}" is var key && _shapes.TryGetValue(key, out var own) ? own : OriginalOf(map, tid) ?? Remembered.GetValueOrDefault(key);
+
+    /// <summary>The place of a fight as the original server had it, null if nobody knows.</summary>
+    static Shape? OriginalOf(int map, int tid) => Origin.Of(map)?.PlaceOf(tid) is not { } p ? null
+        : (p.Corners.Length > 0 ? Shape.Walked([.. p.Corners.Select(c => ((double)c[0], (double)c[1]))]) : new Shape(p.X, p.Y, p.Radius)) is { Fits: true } shape ? shape : null;
 
     /// <summary>The place of this boss from now on. Null: as large as it is found to be.</summary>
     public static void Set(int map, int tid, Shape? shape)

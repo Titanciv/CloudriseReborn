@@ -63,7 +63,7 @@ sealed partial class Game
         var dungeon = Dungeons.All[copy.Book];
         if (Dungeons.ChestAt(dungeon.Rewards, copy.Difficulty, copy.Book) is not { } reward
             || Items.ExactLoot(copy.Book, reward.Tid, copy.Difficulty).Length == 0 && !Loot.Now.Enemies.ContainsKey(reward.Tid)) return;
-        float[] at = last is null or { Npc.Boss: true } ? progress.Stops[^1].RewardAt : [(float)last.Npc.X, (float)last.Npc.Y, (float)last.Npc.Z, (float)last.Npc.Face];
+        float[] at = Origin.LastChestOf(copy.Book, copy.Difficulty) ?? (last is null or { Npc.Boss: true } ? progress.Stops[^1].RewardAt : [(float)last.Npc.X, (float)last.Npc.Y, (float)last.Npc.Z, (float)last.Npc.Face]);
         PutChest(copy, reward, at, DefeatScene(copy.Book, dungeon.Stops.Length - 1), dungeon.Modes[copy.Difficulty].Level, CrowdOf(copy, progress.Fighters));
     }
 

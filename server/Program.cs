@@ -113,6 +113,8 @@ static class Program
         }
         if ((pack ?? client) is { } source)
         {
+            if (client is not null) Content.OriginalCopy = Original.Prepare(Original.Find(config.SecondClient), data);
+            else if (File.Exists(Path.Combine(data, Original.File))) Content.OriginalCopy = Path.Combine(data, Original.File);
             try { Content.Prepare(source, data); }
             catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { Console.Error.WriteLine(e.Message); return 1; }
             Content.Answer(source, data);

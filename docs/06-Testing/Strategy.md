@@ -10,14 +10,15 @@ powershell -STA -ExecutionPolicy Bypass -File launcher.ps1 -Selbsttest
 
 If the executable is locked, build to a fresh temporary folder with -o and run CloudriseReborn.exe --selftest there. Never replace a live server or clear player data. Individual diagnostic selectors are ereignisse, angeln, spiel, schutz, post, auktion, gilden, schmiede, dungeons, housing, sterne, dinge, bosse, biografien, geschichten, hauptgeschichte, fortschritt, laterne, taten, lager, sammlungen, begleiter, helfer, sets, erkundung, nachruecken and zauber. The group geschichten plays every biography over the connection and names each step that cannot be done. The group hauptgeschichte does the same for the main story with all ten classes and compares the faults with `KnownStoryFaults`. Whoever repairs one removes its line. The complete run is required after server edits. A bot verifies our interpretation only.
 
-Two long parts run only when asked for. Use them after changes to dungeons, bosses or the programs:
+Three long parts run only when asked for. Use them after changes to dungeons, bosses or the programs:
 
 | Selector | What it does | Time |
 |---|---|---|
 | `rundgang` | One player walks through every dungeon on every difficulty, defeats the ordinary enemies, then the bosses in their order and the secret one. It fails without 100 percent, a chest or a way out | about 2 minutes |
 | `kaempfe` | Five players who never fall fight every boss with his programs and his file until he is down, eight fights at a time for each processor. It fails if one still stands after seven minutes | an hour on two processors |
+| `gegner` | Every kind of ordinary enemy, alone against somebody who stands in front of him and never falls. It fails if he does no harm for 40 seconds and is not one of those who never did. A third number names one kind and shows what his programs do: `gegner:6:814` | 2 to 5 minutes |
 
-Both take maps behind a colon: `--selftest rundgang:1003,1028`. They show what hangs, not how hard a fight is.
+All take maps behind a colon: `--selftest rundgang:1003,1028`. They show what hangs, not how hard a fight is.
 
 ## Steady checks
 

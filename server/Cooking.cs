@@ -18,7 +18,7 @@ static class Cooking
     // The six pigments stand in the same table of the client, but the numbers of their rows are pigment colours of treasure
     // fragments, not kinds of food. The client makes them in a window of its own, which is not built, so the kitchen leaves them out.
     static readonly Dish[] InKitchen = [.. Data.Dishes.Where(d => !d.Products.Any(p => p.Id is >= 16779297 and <= 16779302))];
-    static readonly Lazy<Dictionary<int, Combat.Buff>> Buffs = new(() => Data.Meals.Values.DistinctBy(m => m.Buff).ToDictionary(m => m.Buff, m => new Combat.Buff(m.Time, 1, 0, true, [])));
+    static readonly Lazy<Dictionary<int, Combat.Buff>> Buffs = new(() => Data.Meals.Values.DistinctBy(m => m.Buff).ToDictionary(m => m.Buff, m => new Combat.Buff(m.Time, 1, 0, true, [], Offline: 0))); // all three wait while the player is away
 
     public static IReadOnlyDictionary<int, Meal> Meals => Data.Meals;
     public static IEnumerable<Dish> Dishes => InKitchen;

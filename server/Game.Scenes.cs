@@ -72,7 +72,7 @@ sealed partial class Game
     static Scene? SceneAfter(int map, int index) => Scenes.GetValueOrDefault(map)?.FirstOrDefault(s => s.Stop == index && s.Near is null);
     static string? DefeatScene(int map, int index) => SceneAfter(map, index)?.Name;
     /// <summary>Where the chest of these bosses stands.</summary>
-    internal static float[] ChestPlace(int map, Dungeons.Stop stop) => SceneAfter(map, Array.IndexOf(Dungeons.All[map].Stops, stop))?.Chest ?? stop.ChestAt;
+    internal static float[] ChestPlace(int map, Dungeons.Stop stop) => Origin.ChestOf(map, stop.Bosses[0].Tid) ?? SceneAfter(map, Array.IndexOf(Dungeons.All[map].Stops, stop))?.Chest ?? stop.ChestAt;
     static bool Released(Instance copy, string? scene) => scene is null || copy.HasSeen("released/" + scene);
 
     void ReleaseScene(Instance copy, string name)
@@ -87,7 +87,7 @@ sealed partial class Game
     const double SceneReach = 9000; // who is farther away does not see a scene that somebody else has reached
 
     static Task ShowZones(Connection c, CancellationToken stop) =>
-        c.Place.Copy is { } copy && ZonesOf(copy) is { } zones ? c.Send(stop, World.InvokeClient, "DesignFunction", "SetSceneZoneListVisible", zones) : Task.CompletedTask;
+        (c.Place.Copy is { } copy ? ZonesOf(copy) : Decorations.On(c.Place.Map, DateTime.Now)) is { } zones ? c.Send(stop, World.InvokeClient, "DesignFunction", "SetSceneZoneListVisible", zones) : Task.CompletedTask;
 
     /// <summary>Called while a player walks in a dungeon.</summary>
     async Task WatchScenes(Connection c, CancellationToken stop)

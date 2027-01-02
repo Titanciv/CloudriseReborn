@@ -94,6 +94,9 @@ sealed record Config
     /// <summary>Whether the clients hear how the programs change their skills: time, cost, cooldown. Without it they show and check what is in their tables.</summary>
     public bool ShareRows { get; init; } = true;
 
+    /// <summary>The folder of a second client with the tables of the original server in the open, see Original.cs. Empty: looked for where WeGame puts it. "off": not used.</summary>
+    public string SecondClient { get; init; } = "";
+
     /// <summary>Whether a click on a travel point of the same map lets the player walk or ride there by himself, as in the original. Without it he is there at once.</summary>
     public bool WalkToTravelPoints { get; init; } = true;
 

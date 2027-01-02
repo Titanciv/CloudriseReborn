@@ -10,6 +10,8 @@ sealed class OwnNumbers(string fileName, double least, double most, Dictionary<i
     string? _file;
     Dictionary<int, double> _own = [];
 
+    /// <summary>Only what is set by hand, without what is known.</summary>
+    public double? Own(int tid) => _own.TryGetValue(tid, out double own) ? own : null;
     public double? Of(int tid) => _own.TryGetValue(tid, out double own) ? own : known.TryGetValue(tid, out double said) ? said : null;
 
     public void Open(string dataDir)
@@ -52,6 +54,7 @@ static class Sizes
     static readonly OwnNumbers Kept = new("sizes.json", 0.2, 20, new() { [184] = 1.5, [205] = 3, [5665] = 1.5, [6024] = 2, [9007] = 1.5, [9008] = 1.5 }); // Zi Sanqian, Tongpi, Mengdu, Zhi Fengbiao, Huang Chenshui and Gui Langjun, too small when they are as large as their models
 
     public static double? Of(int tid) => Kept.Of(tid);
+    public static double? Own(int tid) => Kept.Own(tid);
     public static void Open(string dataDir) => Kept.Open(dataDir);
     public static bool Fits(double size) => Kept.Fits(size);
     /// <summary>From now on, and after the next start as well.</summary>

@@ -11,10 +11,12 @@ static partial class SelfTest
     {
         const int Prison = 1003, Li = 199, Mode = 2;
         if (Barriers.Of(Prison, Mode) is not { } b) { Console.WriteLine("     no gate in this export"); return; }
-        Quests.Npc[] pieces = [.. Enumerable.Range(0, 3).Select(n => Barriers.Piece(Prison, b, n))];
+        int levers = b.Switches.Length;
+        Quests.Npc[] pieces = [.. Enumerable.Range(0, 1 + levers).Select(n => Barriers.Piece(Prison, b, n))];
         var guards = Barriers.Guards(Prison, Mode);
         var groups = Dungeons.Enemies(Prison, Mode, 3, 3).Where(n => n.Walks is { } w && guards.Contains(w.Round)).ToArray();
-        Expect(guards.Length is >= 1 and <= 3 && groups.Length == guards.Length * 3 && groups.All(n => n.Size > Dungeons.Enemies(Prison, Mode, 3, 3).First(o => !o.Boss && o.Walks is null).Size), $"Tor: neben den Schaltern gehen {guards.Length} stärkere Streifen");
+        if (Origin.CrewOf(Prison, Mode) is null) // otherwise the original says who stands there
+            Expect(guards.Length is >= 1 and <= 3 && groups.Length == guards.Length * 3 && groups.All(n => n.Size > Dungeons.Enemies(Prison, Mode, 3, 3).First(o => !o.Boss && o.Walks is null).Size), $"Tor: neben den Schaltern gehen {guards.Length} stärkere Streifen");
         Expect(Dungeons.Crowd(Prison, Mode, 3, 3) == Dungeons.Enemies(Prison, Mode, 3, 3).Count(n => !n.Boss && n.Uid > 6_000_000 && n.From == "guess"), "Tor: sie zählen für den Fortschritt mit");
 
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(all);
@@ -74,18 +76,21 @@ static partial class SelfTest
             await Say(115, 0, $"!dungeon {Prison} {Mode}");
             int scene = await Arrive();
             Enemy Boss(int on) => game.FightForTest.On(on).Single(e => e.Npc.Tid == Li);
-            Expect(pieces.All(n => there.Contains(n.Uid)) && Boss(scene).Airy, "Tor: es ist zu, mit zwei Schaltern, und der Boss dahinter wartet");
+            Expect(pieces.All(n => there.Contains(n.Uid)) && Boss(scene).Airy, $"Tor: es ist zu, mit {levers} Schaltern, und der Boss dahinter wartet");
             for (int i = 0; i < 40 && light.Count == 0; i++) { await Task.Delay(50, all); await Hear(); }
             Expect(light.Count > 0, $"Tor: eine Wand aus Licht schließt die ganze Breite ({light.Count} Stücke)");
             var held = await Step(-12000, 10900, 1030);
             Expect(slid is { } back && back.X > b.At[0] && Tells(held, "The gate is locked") && !held.Any(m => m is [772L, ..]), "Tor: niemand kommt daran vorbei");
             await Step(-12000, 10900, 170);
-            Expect(slid is null && await Click(0, "2 switches open it"), "Tor: ein Stockwerk tiefer schon, und ein Klick sagt, was fehlt");
+            Expect(slid is null && await Click(0, $"{levers} switches open it"), "Tor: ein Stockwerk tiefer schon, und ein Klick sagt, was fehlt");
             Game.CastScale = 0.05;
-            await Step(b.Switches[0][0] + 100, b.Switches[0][1], b.Switches[0][2]);
-            Expect(await Click(1, "One more") && Boss(scene).Airy && await Click(1, "already") && await Click(0, "One more switch"), "Tor: ein Schalter reicht nicht");
-            await Step(b.Switches[1][0] + 100, b.Switches[1][1], b.Switches[1][2]);
-            Expect(await Click(2, "is open") && !there.Contains(pieces[0].Uid) && there.Contains(pieces[1].Uid) && !Boss(scene).Airy && light.Count == 0, "Tor: mit dem zweiten geht es auf, und die Wand ist weg");
+            for (int lever = 1; lever < levers; lever++)
+            {
+                await Step(b.Switches[lever - 1][0] + 100, b.Switches[lever - 1][1], b.Switches[lever - 1][2]);
+                Expect(await Click(lever, lever == levers - 1 ? "One more" : "more, and") && Boss(scene).Airy && await Click(lever, "already") && (lever < levers - 1 || await Click(0, "One more switch")), $"Tor: {lever} von {levers} Schaltern reichen nicht");
+            }
+            await Step(b.Switches[^1][0] + 100, b.Switches[^1][1], b.Switches[^1][2]);
+            Expect(await Click(levers, "is open") && !there.Contains(pieces[0].Uid) && there.Contains(pieces[1].Uid) && !Boss(scene).Airy && light.Count == 0, "Tor: mit dem letzten geht es auf, und die Wand ist weg");
             await Step(-12000, 10900, 1030);
             Expect(slid is null, "Tor: und der Weg ist frei");
             await Say(115, 0, "!again"); // close to the boss: whoever only looks at a fight has no gate in the way

@@ -136,8 +136,20 @@ static partial class SelfTest
             await Ask(502, ((LuaTable)pot["crt"]!)["uid"], 2, pot["slot"]);
             var buff = await Get(Buffs.Begin);
             Expect((long)buff[10]! == meal.Buff && (long)buff[4]! == meal.Time, "gegessen: der Buff des Gerichts beginnt");
+            // It waits through a visit to the selection of characters
+            long eater = (long)buff[1]!;
+            await c.Send(World.ClientLeave, []);
+            await Get(World.LogoutMessage);
+            await Ask(10, eater);
+            await Get(World.LoadSceneMessage);
+            await c.Send(World.ClientEnter, new byte[21]);
+            buff = await Get(Buffs.Begin);
+            Expect((long)buff[10]! == meal.Buff && (long)buff[4]! > meal.Time - 60_000, $"Meal: it goes on after a new login ({buff[10]}, {buff[4]})");
             await Ask(96, (long)buff[11]!);
             Expect((long)(await Get(Buffs.End))[2]! == (long)buff[11]!, "der Buff lässt sich von Hand beenden");
+
+            await Ask(115, 0, "!buff 1034052"); // the steps with a second player look for it, the logout has ended the first one
+            await Get(Buffs.Begin);
 
             // Back to where Trading left the player, the steps after this one count from there
             await Go($"!npc {Shops.On(3).First(m => m.Shop == 3).Npc.Tid}");

@@ -17,7 +17,8 @@ static partial class SelfTest
             Copies();
             BossRules();
             var threat = ThreatRules();
-            await ChoreographyRules();
+            // How those fight whom nobody knows anything about: with the table of the original there are none
+            using (new Guessing()) await ChoreographyRules();
             await Encounters();
             await threat;
             var accounts = new Accounts(dir);
@@ -53,8 +54,12 @@ static partial class SelfTest
         {
             int alone = Dungeons.Enemies(d.Key, m.Key, 0, 5).Count();
             var some = Dungeons.Enemies(d.Key, m.Key, 2, 3).ToArray();
-            int stops = d.Value.Stops.Where(s => s.Bosses.Any(b => b.Difficulties.Contains(m.Key))).Sum(s => s.Groups(2).Sum(p => Math.Min(3, p.Length))) + Barriers.Guards(d.Key, m.Key).Length * 3;
-            return some.Length == alone + stops && some.TakeLast(stops).All(e => e.Level == m.Value.Level) && some.Select(e => e.Uid).Distinct().Count() == some.Length;
+            int stops = Origin.CrewOf(d.Key, m.Key) is not null ? Dungeons.Crowd(d.Key, m.Key, 2, 3) : d.Value.Stops.Where(s => s.Bosses.Any(b => b.Difficulties.Contains(m.Key))).Sum(s => s.Groups(2).Sum(p => Math.Min(3, p.Length))) + Barriers.Guards(d.Key, m.Key).Length * 3;
+            // Whom a quest asks for and the original has there anyway does not come twice
+            if (Origin.CrewOf(d.Key, m.Key) is { } crew) alone -= Quests.Enemies.GetValueOrDefault(d.Key, []).Count(n => crew.Any(f => f.Tid == n.Tid) && Dungeons.Enemies(d.Key, m.Key, 0, 5).Any(e => e.Tid == n.Tid));
+            bool fits = some.Length == alone + stops && some.TakeLast(stops).All(e => e.Level == m.Value.Level) && some.Select(e => e.Uid).Distinct().Count() == some.Length;
+            if (!fits) Console.WriteLine($"     {d.Key}/{m.Key}: {some.Length} enemies, {alone} without groups, {stops} in groups, {some.TakeLast(stops).Count(e => e.Level != m.Value.Level)} of another level");
+            return fits;
         })), $"Dungeons: gewöhnliche Gegner in {crowded.Length}, so viele wie eingestellt und auf der Stufe der Schwierigkeit");
         var hard = Dungeons.Enemies(crowded[0].Key, crowded[0].Value.Modes.Keys.Last(), 1, 1).ToArray();
         Expect(hard.Any(n => n.Boss) && hard.Any(n => !n.Boss) && hard.All(n => World.EnterNpc(n, 1)[9] == crowded[0].Value.Modes.Keys.Last()) && World.EnterNpc(Quests.On(5)[0])[9] == 0, "Dungeons: der Client erfährt die Schwierigkeit jedes Gegners, in der Welt ist sie 0");
@@ -288,7 +293,7 @@ static partial class SelfTest
         // He wakes up in front of the palace, the chest beside him, and there the next cutscene begins
         var spot = Game.ChestPlace(Cave, Dungeons.All[Cave].Stops[0]);
         var bed = Dungeons.All[Cave].Stops[1].Enter;
-        Expect(Math.Abs(spot[0] - bed[0]) < 600 && Math.Abs(spot[1] - bed[1]) < 600, "Yemo: die Kiste steht, wo man aufwacht");
+        Expect(Math.Abs(spot[0] - bed[0]) < (Origin.IsThere ? 2000 : 600) && Math.Abs(spot[1] - bed[1]) < (Origin.IsThere ? 2000 : 600), "Yemo: die Kiste steht, wo man aufwacht");
         Expect(Plays(await Stand(a, bed, s => Plays(s, "cg_d55_03_male")), "cg_d55_03_male"), "Yemo: vor dem Palast die dritte");
         await Do(a, 303, true);
         double scale = Game.CastScale;

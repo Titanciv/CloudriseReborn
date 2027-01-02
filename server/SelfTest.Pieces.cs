@@ -57,6 +57,7 @@ static partial class SelfTest
             var skull = came.First(h => h.Npc.Tid == Skull);
             await Task.Delay(1500, stop); // it flies
             go(skull.Npc.X + 100, skull.Npc.Y);
+            Expect(skull.Listed.Count == 0 && boss.Listed.Count == 1, $"Kopf: er steht auf keiner Liste der Feinde, sonst lässt ihn der Client liegen ({skull.Listed.Count}, {boss.Listed.Count})");
             bool shown = skull.Seen.GetValueOrDefault(51) is true && skull.Seen.GetValueOrDefault(World.RightClick) is true && !skull.Seen.ContainsKey(58), taken = fight.Take(1, skull.Npc.Uid);
             Expect(shown && taken && await Until(() => fight.HasBuffForTest(1, Carries) && fight.CarrierOf(skull.Npc.Uid) == 1, 2000), $"Kopf: ein Spieler hebt ihn auf ({shown}, {taken}, {fight.HasBuffForTest(1, Carries)}, {fight.CarrierOf(skull.Npc.Uid)})");
             Expect(await Until(() => boss.Run!.Phase.Name == "C", 25_000) && !fight.HasBuffForTest(1, Carries) && !fight.HasBuffForTest(boss.Npc.Uid, Lost), "Kopf: hat er ihn eingeholt, sitzt der Kopf wieder");

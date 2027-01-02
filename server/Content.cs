@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 154; // raise it when the exported files change, then they are created again
+    public const int Version = 155; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -52,7 +52,7 @@ static partial class Content
     public static void Prepare(string client, string dataDir)
     {
         _dir = Path.Combine(dataDir, "content");
-        var source = $"{Version} {IndexOf(client)}";
+        var source = $"{Version} {IndexOf(client)}{Original.StampOf(OriginalCopy)}";
         var stamp = Path.Combine(_dir, StampFile);
         var last = File.Exists(stamp) ? File.ReadAllText(stamp) : Directory.Exists(_dir) && Directory.GetFiles(_dir, "source*").Length > 0 ? "older" : "";
         if (last == source) return;
@@ -138,6 +138,8 @@ static partial class Content
         public readonly Dictionary<int, List<float[]>> Homes = []; // where enemies stand, by map
         public void Lives(int map, float[] at) => (Homes.TryGetValue(map, out var here) ? here : Homes[map] = []).Add(at);
         public readonly Dictionary<int, List<float[]>> Folk = []; // where people stand whose place the client knows, by map
+        public Origin.File? Original; // what the second client tells, null without one
+        public readonly Dictionary<int, List<float[]>> Crowds = []; // where its enemies stand and walk, by map
         public void Stands(int map, float[] at) => (Folk.TryGetValue(map, out var here) ? here : Folk[map] = []).Add(at);
 
         string HeightsAt(int map) => $"asset/hmaps/{Str(Sub(Tables["scene"], (long)map), "map")}/";
@@ -166,6 +168,7 @@ static partial class Content
         var from = new Source(archive, t) { Client = client, Raw = raw };
         MendBook(t);
         WriteTravel(from); // first: the others need the travel points
+        WriteOriginal(from); // before the fight, which reads the skills of these enemies, and the dungeons
         WriteCombat(from);
         WriteItems(from);
         WriteElixirs(from);
@@ -533,7 +536,7 @@ static partial class Content
     /// </summary>
     static void WriteFloor(Source from)
     {
-        const double Far = 2000; // from an enemy, most fights end closer than that
+        const double Far = 2000, Near = 1200; // from an enemy, most fights end closer than that. Those of the original stand close together
         // The start script waits five minutes for the server. With a pack nobody waits like that, and a small home server may need longer.
         double most = File.Exists(from.Client) ? double.MaxValue : 150;
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -549,7 +552,7 @@ static partial class Content
             var spots = new Floor.Spots();
             foreach (var (x, y, z) in net) spots.Add((int)MathF.Round(x), (int)MathF.Round(y), (int)MathF.Round(z));
             if (from.Homes.TryGetValue(map, out var homes) && clock.Elapsed.TotalSeconds < most && Try(map, "exact heights", () => from.HeightsOf(map)) is { } heights
-                && Try(map, "exact heights", () => Exact(heights, net, homes, Far, ref proven)) is { Count: > 0 } found)
+                && Try(map, "exact heights", () => Exact(heights, net, homes, Far, ref proven, from.Crowds.GetValueOrDefault(map), Near)) is { Count: > 0 } found)
             {
                 added += Floor.Refine(spots, found, HeightMap.Grid);
                 var way = ways[map] = new();
@@ -576,22 +579,28 @@ static partial class Content
     /// The exact heights around the enemies of a map. The net was made from the same heights, so where there is one, most of its points have to fit (78 % on map 2).
     /// A map without a net is only believed after another one has fitted.
     /// </summary>
-    internal static HashSet<(int X, int Y, int Z)> Exact(HeightMap heights, IReadOnlyCollection<(float X, float Y, float Z)> net, IReadOnlyCollection<float[]> homes, double far, ref bool proven)
+    /// <param name="crowd">More places, with a smaller circle around each.</param>
+    internal static HashSet<(int X, int Y, int Z)> Exact(HeightMap heights, IReadOnlyCollection<(float X, float Y, float Z)> net, IReadOnlyCollection<float[]> homes, double far, ref bool proven,
+        IReadOnlyCollection<float[]>? crowd = null, double near = 0)
     {
         const int Least = 20;
-        var near = net.Where(n => homes.Any(h => (h[0] - n.X) * (h[0] - n.X) + (h[1] - n.Y) * (h[1] - n.Y) < far * far)).Take(2000).ToArray();
-        if (near.Length >= Least)
+        var beside = net.Where(n => homes.Any(h => (h[0] - n.X) * (h[0] - n.X) + (h[1] - n.Y) * (h[1] - n.Y) < far * far)).Take(2000).ToArray();
+        if (beside.Length >= Least)
         {
-            int fit = near.Count(n => heights.Floor(n.X + 1, n.Y + 1, n.Z, 10) is not null);
-            if (fit < near.Length * 0.7) throw new InvalidDataException($"only {fit} of {near.Length} points of the net fit");
+            int fit = beside.Count(n => heights.Floor(n.X + 1, n.Y + 1, n.Z, 10) is not null);
+            if (fit < beside.Length * 0.7) throw new InvalidDataException($"only {fit} of {beside.Length} points of the net fit");
             proven = true;
         }
         var all = new HashSet<(int X, int Y, int Z)>();
         var done = new List<float[]>(); // one for each group is enough
         if (proven)
-            foreach (var h in homes)
-                if (!done.Any(d => Math.Abs(d[0] - h[0]) + Math.Abs(d[1] - h[1]) + Math.Abs(d[2] - h[2]) < 400)) { done.Add(h); all.UnionWith(heights.Around(h[0], h[1], h[2], far)); }
+        {
+            foreach (var h in homes) if (!done.Any(d => Away(d, h) < 400)) { done.Add(h); all.UnionWith(heights.Around(h[0], h[1], h[2], far)); }
+            int large = done.Count;
+            foreach (var h in crowd ?? []) if (!done.Take(large).Any(d => Away(d, h) < far - near) && !done.Skip(large).Any(d => Away(d, h) < near / 2)) { done.Add(h); all.UnionWith(heights.Around(h[0], h[1], h[2], near)); }
+        }
         return all;
+        static double Away(float[] a, float[] b) => Math.Abs(a[0] - b[0]) + Math.Abs(a[1] - b[1]) + Math.Abs(a[2] - b[2]);
     }
 
     static void WriteDungeons(Source from) => Write("dungeons.json", DungeonContent(from), true);
@@ -724,6 +733,7 @@ static partial class Content
             for (int i = 0; i < stops.Count && i < before.Length; i++) stops[i] = stops[i] with { Ordinary = [.. before[i].Where(kinds.Contains).Select(k => Template(k))] };
             var exit = Beside(start, 400, 180);
             foreach (var at in stops.SelectMany(s => s.Bosses.Select(b => b.Place).Append(s.Enter).Concat(s.Packs.SelectMany(p => p)))) from.Lives(id, at);
+            if (from.Original?.Maps.GetValueOrDefault(id) is { } there) from.Crowds[id] = [.. there.Crew.Select(f => f.At), .. there.Ways.Values.SelectMany(w => w.Points)];
             // The secret encounter comes after the last bosses. Where its place is known and elsewhere, a portal leads there.
             var catalogue = rows.Where(r => Int(r, "sceneID") == id).ToArray();
             Dungeons.Stop? hidden = null;
@@ -733,8 +743,9 @@ static partial class Content
                 int[] who = [.. Ints(Sub(row, "npcID")).Where(n => n > 0 && Sub(npcs, (long)n) is not null)];
                 if (when.Length == 0 || who.Length == 0) continue;
                 var arena = stops[^1];
-                var spot = Hidden.GetValueOrDefault(who[0]) ?? Beside(arena.Bosses[0].Place, 900, 180);
-                hidden = new(arena.Arrive, arena.Gate, [.. who.Select((n, i) => new Dungeons.Boss(n, i == 0 ? spot : Beside(spot, 300, i * 90), when, Template(n)))]);
+                var original = from.Original?.Maps.GetValueOrDefault(id)?.Bosses;
+                var spot = original?.GetValueOrDefault(who[0]) ?? Hidden.GetValueOrDefault(who[0]) ?? Beside(arena.Bosses[0].Place, 900, 180);
+                hidden = new(arena.Arrive, arena.Gate, [.. who.Select((n, i) => new Dungeons.Boss(n, i == 0 ? spot : original?.GetValueOrDefault(n) ?? Beside(spot, 300, i * 90), when, Template(n)))]);
                 if (Dungeons.IsApart(hidden, arena)) hidden = Beside(spot, 1500) is var arrive ? new(arrive, Beside(arrive, 400, 90), hidden.Bosses) : hidden;
                 if (SecretWays.GetValueOrDefault(who[0]) is { } way) hidden = new(way[0], way[1], hidden.Bosses);
                 hidden = WithChests(hidden, spot);
@@ -1714,7 +1725,7 @@ static partial class Content
         foreach (var all in places.Values) groups.UnionWith(all.Where(g => g != 0));
         Program.Log($"{places.Count} places for one of several skills");
         // Also what the files of the boss fights name. Some of it stands neither in the tables of the enemies nor in the dungeon book.
-        var enemies = attacks.Values.Concat(from.Partings.Values).SelectMany(a => a).Select(a => a.Skill).Concat(Choreography.Named().Where(n => n.Kind == "skill").Select(n => n.Id)).ToHashSet();
+        var enemies = attacks.Values.Concat(from.Partings.Values).SelectMany(a => a).Select(a => a.Skill).Concat(Choreography.Named().Where(n => n.Kind == "skill").Select(n => n.Id)).Concat(SkillsOfCrews(from.Original, attacks.Keys.Concat(monsters.Keys))).ToHashSet();
         // For the files in data/bosses: every skill of an enemy, also those the dungeon book does not name
         var booked = Booked(t);
         Program.Log($"{booked.Count} skills outside the usual range are in the dungeon book");
