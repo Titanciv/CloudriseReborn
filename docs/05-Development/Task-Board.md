@@ -24,9 +24,10 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 2 | 1 | [QST-004](Tasks/QST-004.md) · Restore missing scenes and journeys of the main story | in-progress | — | W17, W20, W22, W12, W13 |
 | 3 | 1 | [BOS-001](Tasks/BOS-001.md) · Give the remaining dungeon bosses their own fights | in-progress | [CMB-001](Tasks/CMB-001.md) | T51, D08 |
 | 3 | 2 | [BOS-002](Tasks/BOS-002.md) · Give the raid bosses their own fights | in-progress | [BOS-001](Tasks/BOS-001.md) | T52, D14 |
-| 3 | 3 | [DNG-003](Tasks/DNG-003.md) · Play the dungeons of version 3 | in-progress | — | W79, W80 |
+| 3 | 3 | [DNG-003](Tasks/DNG-003.md) · Play the dungeons of version 3 | in-progress | — | W79, W80, W97 |
 | 5 | 1 | [PVP-001](Tasks/PVP-001.md) · Verify duel boundaries | in-progress | — | K08, S08 |
 | 5 | 2 | [GLD-001](Tasks/GLD-001.md) · Run guild activities and boss fights | in-progress | — | T40, S04, S05, S56 |
+| 6 | 2 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal festivals | in-progress | — | W96, T50 |
 
 ## Review and client retests
 
@@ -42,6 +43,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 1 | 2 | [AST-001](Tasks/AST-001.md) · Switch between saved star maps | review | — | K14 |
 | 2 | 1 | [EQP-004](Tasks/EQP-004.md) · Trace equipment progression to endgame | review | — | T30, B04, B05, B07 |
 | 2 | 1 | [EQP-006](Tasks/EQP-006.md) · Put runes into jewellery | review | [EQP-001](Tasks/EQP-001.md) | K94 |
+| 2 | 1 | [EXP-006](Tasks/EXP-006.md) · Bring the people of the towns back | review | — | W94, W95 |
 | 2 | 1 | [QST-002](Tasks/QST-002.md) · Show every quest giver close by its sign | review | — | W10 |
 | 2 | 1 | [QST-003](Tasks/QST-003.md) · Fix Blossoming Flowers and the phantom in the water | review | — | W11 |
 | 2 | 1 | [QST-005](Tasks/QST-005.md) · Let quests ask for what the original asked for | review | — | W87, W88, W89, W90, W91 |
@@ -124,7 +126,6 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 6 | 2 | [SOC-002](Tasks/SOC-002.md) · Customize a visiting card | backlog | — | T38, W09 |
 | 6 | 3 | [ACT-002](Tasks/ACT-002.md) · Show upcoming activities and reset times | backlog | [ACT-001](Tasks/ACT-001.md) | T26 |
 | 6 | 3 | [BOOK-001](Tasks/BOOK-001.md) · Collect and read books | backlog | [COL-001](Tasks/COL-001.md) | T24 |
-| 6 | 3 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal festivals | backlog | — | T50 |
 | 6 | 3 | [FSH-003](Tasks/FSH-003.md) · Compete in fishing matches | backlog | [FSH-001](Tasks/FSH-001.md) | T20 |
 | 6 | 3 | [MIN-001](Tasks/MIN-001.md) · Identify playable card and leisure games | backlog | — | T25 |
 

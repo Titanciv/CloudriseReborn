@@ -3,10 +3,10 @@ id: SYS-ORIGINAL-TABLES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 6f27b09d0b7e35c07157baf9cc74c9fb1cd2b1d6388929bb50f7efc02ad51ba6
+source_digest: ea1aecdd825ea2adfb4dfee7c1f66ef721603a7b1d972f82132777addee231fc
 review_interval_days: 30
 sources: [server/Original.cs, server/Origin.cs, server/Content.Original.cs, server/Fight.Habits.cs]
-tests: [D98, D99, W77]
+tests: [D98, D99, W77, W97]
 ---
 # Tables of the original server
 
@@ -21,7 +21,7 @@ The western client does not say where most enemies stood, how they fought or wha
 
 ## How it gets in
 
-- `secondClient` in `data/server.json` names its folder. Left empty the server looks where WeGame installs games (`WeGameApps\rail_apps` on every drive), `"off"` switches it off. ([Original.cs](../../server/Original.cs))
+- The launcher asks for both folders. The server looks at the second one (`--second-client`), refuses one without these tables and keeps it in `data/second-client.txt`. Nothing chosen, it looks where WeGame installs games (`WeGameApps\rail_apps` on every drive). `secondClient` in `data/server.json` comes before both, `"off"` switches it off. ([Original.cs](../../server/Original.cs))
 - The tables go once into `data/original.zip`, about 25 MB, without the texts in other languages. After that the second client can go. A server elsewhere only needs this file or the finished `data/content`. Players need nothing.
 - The export writes `data/content/original.json` from it ([Content.Original.cs](../../server/Content.Original.cs)). It runs again when the file or the game changes. The server reads it through [Origin.cs](../../server/Origin.cs).
 
@@ -29,13 +29,14 @@ The western client does not say where most enemies stood, how they fought or wha
 
 | Table | For |
 |---|---|
-| `maps/<map>/actors.tab`, `actors_quest.tab` | Places of ordinary enemies by difficulty, of people whose place was guessed, of secret bosses and levers |
+| `maps/<map>/actors.tab`, `actors_quest.tab` | Places of ordinary enemies by difficulty, of people whose place was guessed, of secret bosses and levers, and everybody who fills the [towns](People.md), with how he stands and where he walks |
 | `relate_hmap_mask` in `actors.tab` | The [floor](Footing.md) that is firm while a figure stands: tiles, doors, walls |
 | `maps/<map>/path_list.tab`, `path/*.tab`, `npc/ai/patrol/patrol_array.tab` | Patrols: the way, the waiting times, and the formation of a group |
 | `maps/<map>/triggers.tab` | The area of a boss fight and the places quests lead to: a circle, a box or a polygon |
-| `maps/transport_config.tab` | Where one arrives in a dungeon |
+| `maps/transport_config.tab` | Where one arrives in a dungeon, and behind a [portal](People.md#portals) |
 | `npc/ai/ai_data.tab` | How somebody fights: usual attack, skills in the order of their importance with first time, pause, chance, distance, health and buffs, what follows what, how far and how wide he looks, how far he follows |
 | `quest/quest_target.tab`, `quest/quest_main.tab` | The line, place and number of every goal of a quest, what has to be used for it and what one gets for that ([Quests](Quests.md#as-in-the-original)) |
+| `date/event_info.tab` | The days of the [festivals](People.md#festivals) |
 | `npc/npc_text.tab` | What somebody says who is clicked ([Quests](Quests.md#as-in-the-original)) |
 | `quest/areaquest_main.tab`, `areaquest_target.tab` | Where the events of the world are and how many they want ([Heroic Events](Heroic-Events.md)) |
 | `item/itempart/itemtask.tab`, `npc/npc_list.tab` (`prop_npc_sing_*`) | How long it takes to use something for a quest or to work on a thing, the words on the bar and the movement |

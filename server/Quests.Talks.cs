@@ -105,5 +105,6 @@ static partial class Quests
         c.Post(World.SyncLeave, World.Leave([n.Uid]));
         c.Post(World.SyncEnter, World.EnterNpc(n, nick: nick));
         c.Post(World.SyncEnterFinish, World.EnterFinish(n.Uid));
+        if (World.Posed(n) is { } pose) c.Post(World.SyncUpdate, pose);
     }
 }

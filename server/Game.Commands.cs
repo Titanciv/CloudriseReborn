@@ -12,6 +12,7 @@ sealed partial class Game
         ("help", "!help (command): lists the commands"),
         ("guild", "!guild disband NAME: end your own guild for good. Every player may use this one"),
         ("leave", "!leave: leave the dungeon or the planet with the homes. Every player may use this one"),
+        ("festivals", "!festivals: which festival is on and which come next. Every player may use this one"),
         ("story", "!story: asks whether to go to the next part of a quest no road leads to, or out of there again. Every player may use this one"),
         ("compass", "!compass: use the treasure compass. At a Dragonstar it surveys your treasure maps of this place. Every player may use this one"),
         ("biography", "!biography: back to the place of the running biography if no travel point leads there. Every player may use this one"),
@@ -103,7 +104,7 @@ sealed partial class Game
 
     async Task Command(Connection c, string line, CancellationToken stop)
     {
-        if (await GuildCommand(c, line, stop) || await LeaveCommand(c, line, stop) || await PlayCommand(c, line, stop) || await CompassCommand(c, line, stop) || await StoryCommand(c, line, stop) || await SideCommand(c, line, stop) || await ArenaCommand(c, line, stop) || await BiographyCommand(c, line, stop) || await AstralCommand(c, line, stop) || await HintCommand(c, line, stop) || await WarningCommand(c, line, stop) || await TrialCommand(c, line, stop) || await ResidenceCommand(c, line, stop)) return;
+        if (await GuildCommand(c, line, stop) || await LeaveCommand(c, line, stop) || await FestivalCommand(c, line, stop) || await PlayCommand(c, line, stop) || await CompassCommand(c, line, stop) || await StoryCommand(c, line, stop) || await SideCommand(c, line, stop) || await ArenaCommand(c, line, stop) || await BiographyCommand(c, line, stop) || await AstralCommand(c, line, stop) || await HintCommand(c, line, stop) || await WarningCommand(c, line, stop) || await TrialCommand(c, line, stop) || await ResidenceCommand(c, line, stop)) return;
         if (!MayCommand(c)) { c.Log("Command refused, the account is not an administrator"); return; }
         if (!c.InWorld || c.Selected is null || line.Length > 500) return;
         var w = line[1..].Split(' ', StringSplitOptions.RemoveEmptyEntries);

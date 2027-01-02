@@ -21,3 +21,14 @@ For a map change send 92, then 772. The client removes the other actors itself, 
 Position updates also drain queued defeats and loot. A defeat advances relevant quests, then awards share-weighted silver, shop coins when enabled and XP with the guild kill multiplier. Item changes go through ItemNews. The position handler requests a save after more than 30 seconds since the last one. Check this path before diagnosing missing delayed rewards.
 
 Channel 3 requires a copy. Both 3 and 4 compare scene identity, so two parties in separate copies of one map do not share map chat. A whisper goes to the online character with the given pid, or without a pid to the name before the last `@`, ignoring case. The client does not know our server and writes its own word for unknown there. A missing receiver is answered with error 270 and 2418279538352872837 (ERR_CHAT_RECEIVER_OFFLINE). A muted account gets 270 with -3797719970702283149 (ERR_GM_ACCOUNT_CHAT_FORBIDDEN) and the time left as text for `{1}`, not seen in the real client yet. Both sides get 378 with the receiver's link. Ignored senders are filtered server-side. Party and guild messages use membership. Chat commands beginning with ! are dispatched separately.
+
+## Everyday people
+
+Nothing of this was seen in the real client yet. What they are, see [People](../03-Systems/People.md).
+
+| Frame | Content |
+|---|---|
+| 7, 8 | They enter like every NPC. Properties 58, 59 and 68 (selectable, hover, name) are false if their row of `new_npcs` has a 0 there, 51 (can be clicked) is true for whoever has a line or leads somewhere |
+| 10 | Right after that how somebody stands: property 224 (`prop_sys_action`), a row of `monster_action` with the movement for standing and its habits, or 79 and 80 (`prop_npc_action_overwrite_idle`, `_habit`), the names of single movements. The client only takes 79 and 80 while 224 is 0 |
+| 14 | A walk to the next point of a way, on the ground and straight on |
+| 11 → 378 or 519 | A click: the line of somebody, or the bar of a portal and then the journey (92, 772) |

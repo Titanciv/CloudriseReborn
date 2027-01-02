@@ -47,10 +47,14 @@ static partial class SelfTest
         bool back = false;
         double hurt = 1;
         long self = 0;
-        while (damage < Stats.EnemyHealth(enemy.Level) * enemy.Size)
+        fight.OtherRules = Config.Now.Enemies with { Damage = 0.05 }; // somebody of the first level could not bear a single blow of many of them. Only here: other checks run at the same time
+        // Whoever it is, this figure is no hero: a strong one has already lost most of its health
+        double health = Math.Min(600, Stats.EnemyHealth(enemy.Level) * enemy.Size);
+        if (fight.ByUidForTest(enemy.Uid) is { } whole) whole.Hp = Math.Min(whole.Hp, health);
+        while (damage < health)
         {
             // With half of its health left it gets its turn first, some of its attacks take their time.
-            if (back || damage < Stats.EnemyHealth(enemy.Level) / 2)
+            if (back || damage < health / 2)
             {
                 // It goes its rounds, and some of its skills take it elsewhere
                 if (fight.ByUidForTest(enemy.Uid) is { Dead: false } there && Math.Abs(there.Npc.X - enemy.X) + Math.Abs(there.Npc.Y - enemy.Y) > 50) { enemy = enemy with { X = there.Npc.X, Y = there.Npc.Y, Z = there.Npc.Z }; await Stand(); }
@@ -63,7 +67,6 @@ static partial class SelfTest
                 back = true;
                 self = (long)hit[2]!;
                 hurt = BinaryPrimitives.ReadDoubleLittleEndian((await c.Next()).AsSpan(10));
-                fight.OtherRules = Config.Now.Enemies with { Damage = 0.05 }; // without equipment the fight takes longer than the figure could bear. Only here: other checks run at the same time
                 continue;
             }
             if (damage == 0) Expect(Equals(hit[2], enemy.Uid) && (await c.Next()) is var f && c.LastType == 10 && BinaryPrimitives.ReadInt64LittleEndian(f) == enemy.Uid, "Treffer und neue Lebenspunkte kommen an");

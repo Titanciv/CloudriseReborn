@@ -69,6 +69,19 @@ static partial class Quests
         public int? Roams { get; init; }
         /// <summary>An enemy that stands among people. It leaves players alone until they attack it.</summary>
         public bool Meek { get; init; }
+        /// <summary>How it stands there: a row of monster_action, 0 for its own. Idle, Habit: single movements instead, empty for its own.</summary>
+        public int Pose { get; init; }
+        public string Idle { get; init; } = "";
+        public string Habit { get; init; } = "";
+        /// <summary>One of the everyday people, see <see cref="Bystanders"/>, and where he walks, see <see cref="Strolls"/>.</summary>
+        public bool Bystander { get; init; }
+        public Bystanders.Stroll? Stroll { get; init; }
+        /// <summary>He only comes for a festival: from when until when, see <see cref="Festivals.IsBetween"/>.</summary>
+        public string[]? Season { get; init; }
+        /// <summary>Where a portal leads.</summary>
+        public Place? Leads { get; init; }
+        /// <summary>Something its row of the client says, which is yes unless there is a 0.</summary>
+        public bool Is(string field) => !Template.TryGetValue(field, out var value) || value.ValueKind switch { JsonValueKind.False => false, JsonValueKind.Number => value.GetDouble() != 0, _ => true };
         /// <summary>
         /// The same person stands there in peace as well, and a single step of a quest wants to fight it: the master of a class who tests somebody, or a quarrel. The script of the
         /// quest called this one, so it is only there while somebody needs it, see Game.Rivals.cs.
@@ -198,6 +211,7 @@ static partial class Quests
     /// </summary>
     static Dictionary<int, Npc[]> Settled(Dictionary<int, Npc[]> ours)
     {
+        const int Wary = 16; // prop_npc_org of those who leave everybody alone until somebody attacks them
         foreach (var (map, plan) in Origin.Maps)
         {
             if (Dungeons.All.ContainsKey(map) || plan.Crew.Length == 0) continue;
@@ -212,7 +226,11 @@ static partial class Quests
                 var look = Origin.LookOf(f.Tid)!;
                 int rank = look.TryGetValue("rank", out var r) ? r.GetInt32() : 0;
                 var like = known.GetValueOrDefault(f.Tid) ?? new Npc(f.Tid, 0, 0, 0, 0, 0, look, usual) { Size = Config.Now.Enemies.HealthOf(rank), Rank = rank, Kind = look.TryGetValue("kind", out var k) ? k.GetInt32() : 0 };
-                return like with { X = f.At[0], Y = f.At[1], Z = f.At[2], Face = f.At[3], From = Origin.Here, Roams = f.Wander, Walks = walks(f), Stretch = f.Size };
+                return like with
+                {
+                    X = f.At[0], Y = f.At[1], Z = f.At[2], Face = f.At[3], From = Origin.Here, Roams = f.Wander, Walks = walks(f), Stretch = f.Size,
+                    Meek = like.Meek || like.Int("prop_npc_org") == Wary,
+                };
             }).ToArray();
             var there = crew.Select(n => n.Tid).ToHashSet();
             ours[map] = [.. here.Where(n => !there.Contains(n.Tid)), .. crew];
@@ -495,6 +513,7 @@ static partial class Quests
         {
             await c.SendFrame(World.SyncEnter, World.EnterNpc(n, nick: Nickname(c, n)), stop);
             await c.SendFrame(World.SyncEnterFinish, World.EnterFinish(n.Uid), stop);
+            if (World.Posed(n) is { } pose) await c.SendFrame(World.SyncUpdate, pose, stop);
             c.Show(n.Uid);
         }
         c.Log($"→ {here.Length} NPCs appear");

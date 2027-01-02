@@ -55,6 +55,7 @@ static partial class SelfTest
             // Of a person with several numbers only those a quest needs are there, at least one.
             var doubles = Quests.DoublesFor(new Quests.State(1), map, _ => false).Select(d => d.Npc).ToArray();
             int away = doubles.Count(n => !came.Contains(n.Uid)) + Quests.PropsFor(new(1), map).Count(p => !p.Needed); // and what is only there for a quest
+            npcs -= Quests.On(map).Count(n => came.Contains(n.Uid) && World.Posed(n) is not null); // how they stand comes with a frame of its own
             var at = ((LuaTable)m[3]!).Array is [var ax, var ay, var az, ..] ? new Place(map, Convert.ToDouble(ax), Convert.ToDouble(ay), Convert.ToDouble(az), 0) : null;
             if (npcs != (There(map, at) - away) * 2 + Shells(map))
                 Console.WriteLine($"     Map {map}, {came.Count} came, enemies not there: {string.Join(", ", Quests.Enemies.GetValueOrDefault(map, []).Where(n => !came.Contains(n.Uid)).Select(n => $"{n.Tid}/{n.Uid} {n.From} rival {n.Rival}"))}; people: {string.Join(", ", Quests.On(map).Where(n => !came.Contains(n.Uid) && doubles.All(d => d.Uid != n.Uid)).Select(n => $"{n.Tid} {n.From} ({n.X:0}, {n.Y:0}, {n.Z:0})"))}");

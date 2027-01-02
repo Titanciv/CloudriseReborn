@@ -62,6 +62,12 @@ static partial class SelfTest
             "asset/models/n/New_01.hkt", "asset/models/n/New_01.model", "asset/models/n/part.mtl", "asset/textures/n/New_d.dds"];
         string west = Client("west", first), later = Client("spaeter", second), target = Path.Combine(root, "kopie");
         string[] named = ["m1", "m2", "m2#deep", "m99", "m99#gone", "m50", ""];
+        // Both folders of the launcher: the game itself or the one WeGame keeps it in, and never the western version by mistake
+        string china = Client(Path.Combine("rail_apps", "china"), new() { ["data/tables/maps/14/actors.tab"] = T("x") }), notes = Path.Combine(root, "merkt");
+        Expect(Original.Remember(west, notes) == Original.WrongGame && Original.Remember(Path.Combine(root, "nirgends"), notes) == Original.NoGame && Original.Remember("", notes) == Original.NoGame && Original.Find("", notes) is null,
+            "Second game: a folder without it is refused");
+        Expect(Original.Remember($"\"{Path.GetDirectoryName(china)}\" ", notes) == 0 && Original.Find("", notes) == Path.GetFullPath(china) && Original.Remember(china + Path.DirectorySeparatorChar, notes) == 0 && Original.Find("", notes) == Path.GetFullPath(china)
+            && Original.Find("off", notes) is null && Original.Find(west, notes) == west && Original.Remember("off", notes) == 0 && Original.Find("", notes) is null, "Second game: the chosen folder is found again, data/server.json comes first");
         var said = new List<string>();
         string Sum(string client) => string.Join(",", Directory.GetFiles(client, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(f => Path.GetFileName(f) + Convert.ToHexString(SHA1.HashData(File.ReadAllBytes(f)))));
         var (before, beforeToo) = (Sum(west), Sum(later));

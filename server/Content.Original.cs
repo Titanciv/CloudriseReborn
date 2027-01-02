@@ -18,7 +18,8 @@ static partial class Content
         Optional<object?>("The tables of the original server", null, () =>
         {
             from.Original = OriginalContent(tables, from.Tables["scene"].Keys.OfType<long>().Select(id => (int)id), tid => Sub(from.Tables["new_npcs"], (long)tid), skill => Sub(from.Tables["skill"], (long)skill) is not null,
-                map => Int(Sub(from.Tables["scene"], (long)map), "type") == 1, map => IsLater(from, map));
+                map => Int(Sub(from.Tables["scene"], (long)map), "type") == 1, map => IsLater(from, map),
+                map => Sub(from.Tables["scene"], (long)map) is { } scene && Int(scene, "type") == 0);
             from.Original = from.Original with { Offers = Optional<SortedDictionary<int, Origin.Offer[]>>("What the shops of the original asked", [], () => OfferContent(tables, HasOffers, tid => Sub(from.Tables["items"], (long)tid) is not null, CoinNamed(from.Tables["items"]))) };
             from.Known = Optional<HashSet<string>>("The translations of the client", [], () => Translated(Encoding.UTF8.GetString(from.Archive.Read("data/tables/locale/en.tab"))));
             var moves = Optional<HashSet<long>>("The movements of the client", [], () => [.. from.Raw!.Rows("sing_actions")["sing_actions"].Keys]);
@@ -31,6 +32,15 @@ static partial class Content
             {
                 Pays = PayContent(tables, from.Tables["quest_name"].Values.OfType<Table>().Select(q => Int(q, "ID")).ToHashSet().Contains, tid => Sub(from.Tables["items"], (long)tid) is not null),
                 Runs = RunContent(tables),
+            });
+            from.Original = from.Original with { Calendar = Optional<SortedDictionary<string, string[][]>>("The calendar of the original", [], () => CalendarContent(tables)) };
+            from.Original = Optional("The portals of the original", from.Original, () =>
+            {
+                var names = from.Tables["scene"].Where(s => s.Value is Table t && Int(t, "type") == 0 && from.HasMap(t)).ToDictionary(s => (int)(long)s.Key, s => Unwrapped(Str((Table)s.Value!, "name")));
+                var gates = GateContent(tables, names, tid => Sub(from.Tables["new_npcs"], (long)tid), from.StationOf);
+                foreach (int tid in gates.Values.SelectMany(g => g).Select(g => g.Tid).Distinct()) from.Original.Looks.TryAdd(tid, LookOf(Sub(from.Tables["new_npcs"], (long)tid)!, called: true).ToDictionary(f => f.Key, f => JsonSerializer.SerializeToElement(f.Value)));
+                Program.Log($"The original server: {gates.Values.Sum(g => g.Length)} portals between the maps");
+                return from.Original with { Gates = gates };
             });
             from.Errands = Optional<SortedDictionary<int, Errand>>("The quests of the original", [], () => ErrandContent(tables));
             from.Gatherings = Optional<SortedDictionary<int, Gathering>>("The events of the original", [], () => GatheringContent(tables));
@@ -85,8 +95,10 @@ static partial class Content
     /// <param name="knows">Whether the installed client knows a skill.</param>
     /// <param name="copies">Whether a map is a dungeon.</param>
     /// <param name="later">Whether the installed client only has a map because somebody has added it, see ClientCopy.</param>
-    internal static Origin.File OriginalContent(Original tables, IEnumerable<int> maps, Func<int, Table?> npc, Func<int, bool> knows, Func<int, bool>? copies = null, Func<int, bool>? later = null)
+    /// <param name="open">Whether a map is part of the open world. Only there its everyday people are kept.</param>
+    internal static Origin.File OriginalContent(Original tables, IEnumerable<int> maps, Func<int, Table?> npc, Func<int, bool> knows, Func<int, bool>? copies = null, Func<int, bool>? later = null, Func<int, bool>? open = null)
     {
+        Dictionary<int, bool> kinds = open is null ? [] : EverydayKinds(tables);
         var habits = HabitContent(tables, npc, knows);
         var trails = tables.Rows("npc/ai/ai_data.tab").Where(r => r.Own("trigger") != "").GroupBy(r => r.Int("ID")).ToDictionary(g => g.Key, g => g.Select(r => r.Own("trigger")).First());
         var all = new SortedDictionary<int, Origin.Plan>();
@@ -105,15 +117,27 @@ static partial class Content
             }
             strange += actors.Count(a => npc(a.Tid) is null);
             var crew = new List<Origin.Fellow>();
-            var folk = actors.Where(a => npc(a.Tid) is { } who && Int(who, "prop_npc_org") != Hostile)
-                .Select(a => new Origin.Someone(a.Tid, a.At) { Modes = a.Modes, Name = a.Name.StartsWith("scene_", StringComparison.Ordinal) ? "" : a.Name, Apart = !a.Usual || a.Quest != 0, Size = a.Size }).ToArray();
             var ways = tables.WaysOf(map);
             // Whoever follows somebody has his way, mostly that of an invisible leader
             var leaders = actors.Where(a => a.Way != 0 && a.Name != "").GroupBy(a => a.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Way, StringComparer.Ordinal);
             var bands = actors.Where(a => a.Leader != "").Select(a => a.Leader).Distinct().Order(StringComparer.Ordinal).Index().ToDictionary(l => l.Item, l => l.Index + 1, StringComparer.Ordinal);
-            foreach (var a in actors.Where(a => a.Usual && a.Quest == 0))
+            var folk = actors.Where(a => npc(a.Tid) is { } who && Int(who, "prop_npc_org") != Hostile)
+                .Select(a => Walks(a, new Origin.Someone(a.Tid, a.At)
+                {
+                    Modes = a.Modes, Name = a.Name.StartsWith("scene_", StringComparison.Ordinal) ? "" : a.Name, Apart = !a.Usual || a.Quest != 0, Size = a.Size,
+                    Pose = a.Pose, Idle = a.Idle is "" ? null : a.Idle, Habit = a.Habit is "" ? null : a.Habit, Time = a.Since == "" && a.Until == "" ? null : [a.Since, a.Until],
+                    Everyday = open?.Invoke(map) == true && IsEveryday(a, npc(a.Tid)!, kinds), Plain = open?.Invoke(map) == true && IsEveryday(a, npc(a.Tid)!, kinds) && kinds[a.Tid],
+                })).ToArray();
+            Origin.Someone Walks(Original.Actor a, Origin.Someone who)
             {
-                if (npc(a.Tid) is not { } row || Int(row, "prop_npc_org") != Hostile || Str(row, "prop_npc_intensity") == "BOSS") continue;
+                if (!who.Everyday) return who;
+                bool follows = leaders.TryGetValue(a.Leader, out int way) && ways.ContainsKey(way), leads = !follows && ways.ContainsKey(a.Way);
+                return who with { Way = follows ? way : leads ? a.Way : 0, Band = bands.GetValueOrDefault(follows ? a.Leader : leads ? a.Name : ""), Aside = follows ? tables.AsideOf(a.Formation, a.Position) : null, Wander = follows || leads ? 0 : a.Wander };
+            }
+            foreach (int tid in folk.Where(f => f.Everyday).Select(f => f.Tid).Distinct()) looks.TryAdd(tid, LookOf(npc(tid)!, called: true).ToDictionary(f => f.Key, f => JsonSerializer.SerializeToElement(f.Value)));
+            foreach (var a in actors.Where(a => a.Usual && a.Quest == 0 && a.Since == "" && a.Until == ""))
+            {
+                if (npc(a.Tid) is not { } row || !IsFought(row) || Str(row, "prop_npc_intensity") == "BOSS") continue; // 16 only fights back
                 // Without a mind he is a thing: a mushroom, a pillar. What it is for only the scripts of the original knew
                 if (habits.GetValueOrDefault(a.Tid) is not { Idle: false }) continue;
                 bool follows = leaders.TryGetValue(a.Leader, out int way) && ways.ContainsKey(way), leads = !follows && ways.ContainsKey(a.Way) && bands.ContainsKey(a.Name);
@@ -135,14 +159,14 @@ static partial class Content
                 if (npc(tid) is { } boss && Str(boss, "prop_npc_intensity") == "BOSS" && named.Split('#').FirstOrDefault(n => !n.StartsWith("trail", StringComparison.Ordinal) && areas.ContainsKey(n)) is { } area
                     && (actors.Any(a => a.Tid == tid) || only.Contains(area)))
                     fights[tid] = area;
-            var walked = crew.Select(c => c.Way).ToHashSet();
+            var walked = crew.Select(c => c.Way).Concat(folk.Select(f => f.Way)).ToHashSet();
             // A boss who only comes later waits on a layer of his own, often twice: there the one with the name of a place is for those who walk through (trail)
             var bosses = new SortedDictionary<int, float[]>();
             foreach (var a in actors.Where(a => a.Quest == 0 && !a.Name.StartsWith("trail", StringComparison.Ordinal) && npc(a.Tid) is { } who && Str(who, "prop_npc_intensity") == "BOSS").OrderBy(a => !a.Usual)) bosses.TryAdd(a.Tid, a.At);
             all[map] = new([.. crew], tables.ArrivalOf(map)) { Bosses = bosses, Lines = tables.LinesOf(map), Folk = folk, Ways = new(ways.Where(w => walked.Contains(w.Key)).ToDictionary()), Areas = areas, Fights = fights, Names = copies?.Invoke(map) == true ? NamesOf(actors, npc) : [],
                 Numbers = copies?.Invoke(map) == true ? NumbersOf(actors, npc) : [], Pieces = copies?.Invoke(map) == true || later?.Invoke(map) == true ? PiecesOf(actors, npc, looks, later?.Invoke(map) == true) : [] };
         }
-        Program.Log($"The original server: {all.Values.Sum(p => p.Crew.Length)} enemies on {all.Count} maps, {all.Values.Sum(p => p.Ways.Count)} ways, {all.Values.Sum(p => p.Fights.Count)} places of fights, {habits.Count} ways of fighting. {strange} are unknown to this version");
+        Program.Log($"The original server: {all.Values.Sum(p => p.Crew.Length)} enemies on {all.Count} maps, {all.Values.Sum(p => p.Ways.Count)} ways, {all.Values.Sum(p => p.Fights.Count)} places of fights, {habits.Count} ways of fighting, {all.Values.Sum(p => p.Folk.Count(f => f.Everyday))} everyday people. {strange} are unknown to this version");
         var (measures, crowds) = Optional("How long each boss fight was planned", ([], []), () => MeasureContent(tables, tid => npc(tid) is { } who && Str(who, "prop_npc_intensity") == "BOSS"));
         return new(all, looks, habits) { Sizes = tables.SizesOf(tid => npc(tid) is not null), Measures = measures, Crowds = crowds };
     }

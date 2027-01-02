@@ -82,6 +82,8 @@ sealed record Config
     }
 
     public EnemyRules Enemies { get; init; } = new();
+    /// <summary>Whether the everyday people of the original stand on the maps, as far as its tables are there, see Bystanders.cs. Off: only those somebody needs for a quest.</summary>
+    public bool Bystanders { get; init; } = true;
     public EventRules Events { get; init; } = new();
 
     /// <summary>The events of the open world, see <see cref="HeroicEvents"/>. The client only knows what they are about, so all of this is our own.</summary>

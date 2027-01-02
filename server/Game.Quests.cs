@@ -12,6 +12,7 @@ sealed partial class Game
                 await Quests.SendAcceptable(c, q, stop, a.FirstOrDefault() as long?);
                 break;
             case 11 when c.InWorld && c.Quests is { } q && a.FirstOrDefault() is long uid: // talk to an NPC
+                if (Bystanders.IsOne(uid)) { if (!await GoesThrough(c, uid, stop)) await SaysSomething(c, uid, stop); break; }
                 if (GameTalk(c, uid) || await ChestTalk(c, uid, stop) || await SiteTalk(c, uid, stop) || await BarrierTalk(c, uid, stop) || await TreasureTalk(c, uid, stop) || await HiddenTalk(c, uid, stop) || await CalledTalk(c, uid, stop) || await EventTalk(c, uid, stop) || await AllyTalk(c, uid, stop) || _fight.Take(Pid(c.Selected!), uid) || !CanTalk(c, n => n.Uid == uid)) break;
                 if (!await DungeonTalk(c, uid, stop) && !await OwnDoorTalk(c, uid, stop) && !await HomeTalk(c, uid, stop) && !await WorkOn(c, q, uid, stop) && !await Quests.Interact(c, q, uid, stop) && !await WayAgain(c, q, uid, stop) && !await CraftTalk(c, uid, stop) && !GuildChest(c, uid) && !await SaysSomething(c, uid, stop)) c.Log("This NPC has nothing for the player right now");
                 await SaveQuests(c, stop);
@@ -42,7 +43,7 @@ sealed partial class Game
                 await Quests.Trace(c, q, (int)id, scene, stop);
                 break;
             case 323 when c.InWorld && c.Quests is { } q && a.FirstOrDefault() is long uid: // an NPC has appeared: which sign is above it?
-                if (LookForSigns(c, q).Signs.TryGetValue(uid, out int sign)) await c.Send(stop, Quests.Sign, uid, sign);
+                if (!Bystanders.IsOne(uid) && LookForSigns(c, q).Signs.TryGetValue(uid, out int sign)) await c.Send(stop, Quests.Sign, uid, sign);
                 break;
             case 305 when c.InWorld && c.Quests is { } q && a.FirstOrDefault() is LuaTable { Array: var all }: // something about the quests has changed: the signs above all of them
                 if (Quests.SignsAbove(c.Place.Map, NewSigns(c, q).Signs, all.OfType<long>()) is { Hash.Count: > 0 } signs) await c.Send(stop, Quests.Signs, signs);

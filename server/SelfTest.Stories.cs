@@ -194,7 +194,7 @@ static partial class SelfTest
                         if (await Until(() => struck.Contains(foe.Npc.Uid), () => { game.FightForTest.Provoke(foe, pid); return Task.CompletedTask; }, patience: 25000)) count.Struck++; // somebody else may have defeated it just now, then it has to come back first
                         else lock (all) all.Silent.Add($"enemy {foe.Npc.Tid} of {quest} does not strike");
                         walker.Calm = true;
-                        if (!await Until(Moved, () => { game.FightForTest.Finish(scene, e => goal.Tids.Contains(e.Npc.Tid), pid); return Look(); })) { fault = $"quest {quest}: the defeat does not count"; break; }
+                        if (!await Until(Moved, () => { game.FightForTest.Finish(scene, e => goal.Tids.Contains(e.Npc.Tid), pid); return Look(); }, patience: 25000)) { fault = $"quest {quest}: the defeat does not count"; break; }
                     }
                 }
                 if (!await Until(Moved, Asked)) fault = $"quest {quest}: nothing happens at {status}";

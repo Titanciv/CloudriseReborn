@@ -4,6 +4,18 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- New: **Both games in the launcher** Choose your game and the version from China in one window, and add the dungeons of version 3 with a button.
+  - The second folder is optional and only read. It is filled in by itself where WeGame installs games, and a folder without the tables of the original is refused ([setup](docs/SETUP.md#the-tables-of-the-original-server)). `find-second.ps1`, `--second-client`, DNG-003, W97.
+  - The pictures of the launcher in the readme still show the window without this field.
+
+- New: **The towns are full of people again** Citizens, guards, children and cats stand, sit and walk where they used to, and portals take you to Cloudrise and back.
+  - About 14,400 figures with the [tables of the original](docs/03-Systems/People.md), export 162: how each stands (224, 79, 80), 390 on their rounds, and a line for whoever has one. A player has those within 80 m, as in the original. Persons of the story stay with the quests. EXP-006, W94.
+  - About 30 portals lead where their name says, with the bar and the arrival of the original. W95. `bystanders` false sends everybody away.
+  - 1122 creatures that only fight back have their places again as well, such as boars and stone spirits.
+
+- New: **A calendar of festivals** Type `!festivals` to see what is on. At the Spring Festival Chang'an and Jiangdu are even fuller.
+  - The days of fourteen festivals up to 2033 from the [calendar of the original](docs/03-Systems/People.md#festivals), for 394 figures and the decorations of the towns. EVT-004, W96.
+
 - New: **Quests give what they gave in the original** Every quest has its own gold and reputation now, and at the ceremony of your class you choose a title.
   - `quest_reward` and `pubquest_reward` of the [original](docs/03-Systems/Quests.md#as-in-the-original), export 161: 1363 quests with money, 1392 with reputation, numbers of things, a choice at nine ceremonies. Finished quests are paid once afterwards. Experience stays as it was. QST-006, W93.
   - A dungeon that is done gives its money and 100 or 200 points with the faction of its place, instead of our estimate per boss. `quests.rewards` false brings the estimates back.

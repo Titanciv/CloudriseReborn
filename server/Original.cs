@@ -26,15 +26,48 @@ sealed class Original : IDisposable
     }
     public void Dispose() => _zip.Dispose();
 
-    /// <summary>The folder of the second client: the one server.json names, or where WeGame puts it. Null without one.</summary>
-    public static string? Find(string wanted)
+    const string Remembered = "second-client.txt";
+
+    /// <summary>The folder of the second client: the one server.json names, the one chosen in the launcher, or where WeGame puts it. Null without one.</summary>
+    public static string? Find(string wanted, string dataDir)
     {
         if (wanted is "off") return null;
-        IEnumerable<string> places = wanted != "" ? [wanted]
-            : !OperatingSystem.IsWindows() ? [] : DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).SelectMany(d => new[] { @"WeGameApps\rail_apps", @"Program Files (x86)\WeGameApps\rail_apps", @"Program Files\WeGameApps\rail_apps" }
-                .Select(p => Path.Combine(d.Name, p))).Where(Directory.Exists).SelectMany(Directory.GetDirectories);
-        try { return places.FirstOrDefault(ClientFolder.IsClient); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+        try
+        {
+            if (wanted != "") return Within(wanted);
+            var file = Path.Combine(dataDir, Remembered);
+            string noted = System.IO.File.Exists(file) ? System.IO.File.ReadAllText(file).Trim() : "";
+            if (noted is "off") return null;
+            if (Within(noted) is { } chosen) return chosen;
+            return Installed().FirstOrDefault(ClientFolder.IsClient);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
+    }
+
+    static IEnumerable<string> Installed() => !OperatingSystem.IsWindows() ? [] : DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)
+        .SelectMany(d => new[] { @"WeGameApps\rail_apps", @"Program Files (x86)\WeGameApps\rail_apps", @"Program Files\WeGameApps\rail_apps" }.Select(p => Path.Combine(d.Name, p))).Where(Directory.Exists).SelectMany(Directory.GetDirectories);
+
+    /// <summary>The game in this folder, or in one right below it: WeGame keeps each game in a folder of its own, and that is the one people look for.</summary>
+    static string? Within(string dir) => ClientFolder.IsClient(dir) ? dir : string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir) ? null : Directory.GetDirectories(dir).FirstOrDefault(ClientFolder.IsClient);
+
+    public const int NoGame = 5, WrongGame = 6;
+    /// <summary>The server looks here from now on, with "off" nowhere. Returns 0, or why it does not: there is no game, or one without these tables, such as the western version.</summary>
+    public static int Remember(string dir, string dataDir)
+    {
+        try
+        {
+            string note = dir.Trim().Trim('"');
+            if (note is not "off")
+            {
+                if (Within(note) is not { } found) return NoGame;
+                using (var archive = new ClientArchive(found)) if (!archive.Has(Mark)) return WrongGame;
+                note = Path.TrimEndingDirectorySeparator(Path.GetFullPath(found));
+            }
+            Directory.CreateDirectory(dataDir);
+            System.IO.File.WriteAllText(Path.Combine(dataDir, Remembered), note);
+            return 0;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException) { return NoGame; }
     }
 
     /// <summary>Brings the copy of the tables up to date with the second client, if there is one.</summary>
@@ -157,6 +190,13 @@ sealed class Original : IDisposable
         public double[]? Size { get; init; }
         /// <summary>The floor or wall of the heights that belongs to him, 0 if none does.</summary>
         public int Number { get; init; }
+        /// <summary>How he stands there: a row of monster_action, 0 for his own. Idle and Habit: single movements of his instead.</summary>
+        public int Pose { get; init; }
+        public string Idle { get; init; } = "";
+        public string Habit { get; init; } = "";
+        /// <summary>He is only there from one moment to another, mostly those of a festival, such as "chinesenewyear_start-06:00:00".</summary>
+        public string Since { get; init; } = "";
+        public string Until { get; init; } = "";
         public bool Usual => Layer.Split('#').Any(l => l is "" or "0" or "-1");
         public bool On(int mode) => Modes.Length == 0 || Modes.Contains(mode);
     }
@@ -165,10 +205,19 @@ sealed class Original : IDisposable
     [
         .. from r in Rows($"maps/{map}/actors.tab") where r.Int("templ_id") > 0 && HasPlace(r)
            select new Actor(r.Int("templ_id"), Spot(r), r.Ints("difficult")) { Name = r.Own("uuid"), Way = r.Int("path"), Wander = r.Int("random_move_range"), Layer = r["planes"], Seed = r.Own("seed_tid"), Script = r.Own("scripts"),
-               Leader = r.Own("patrol_array_leader_nickName"), Formation = r.Int("patrol_array_id"), Position = r.Int("patrol_array_pos_id"), Size = SizeOf(r.Own("scale_range")), Number = r.Int("relate_hmap_mask") },
+               Leader = r.Own("patrol_array_leader_nickName"), Formation = r.Int("patrol_array_id"), Position = r.Int("patrol_array_pos_id"), Size = SizeOf(r.Own("scale_range")), Number = r.Int("relate_hmap_mask"),
+               Pose = r.Int("normal_action"), Idle = r.Own("overwrite_action_idle"), Habit = r.Own("overwrite_action_habit"), Since = TimeOf(r).Since, Until = TimeOf(r).Until },
         .. from r in Rows($"maps/{map}/actors_quest.tab") where r.Int("templ_id") > 0 && HasPlace(r)
            select new Actor(r.Int("templ_id"), Spot(r), []) { Name = r.Own("uuid"), Way = r.Int("path"), Wander = r.Int("rand_move_range"), Quest = r.Int("quest_id") },
     ];
+    /// <summary>Whoever went with version 3 is there all the time in this one, whoever came with it never is. The last one keeps his date, which never comes.</summary>
+    static (string Since, string Until) TimeOf(Row r)
+    {
+        var (since, until) = (r.Own("starttime"), r.Own("endtime"));
+        return (since == "" || since.StartsWith("very_start", StringComparison.Ordinal)) && (until == "" || until.StartsWith(Later, StringComparison.Ordinal)) ? ("", "") : (since, until);
+    }
+    const string Later = "patch30_start";
+
     /// <summary>Some stand at 0 0 0, where nothing is: whoever wrote the table had no place for them yet.</summary>
     static bool HasPlace(Row r) => r.Has("x") && (r.Num("x") != 0 || r.Num("y") != 0 || r.Num("z") != 0);
     static float[] Spot(Row r) => [(float)r.Num("x"), (float)r.Num("y"), (float)r.Num("z"), (float)((r.Num("yaw") % 360 + 360) % 360)];
@@ -264,7 +313,15 @@ sealed class Original : IDisposable
 
     /// <summary>Where one arrives in a dungeon.</summary>
     public float[]? ArrivalOf(int map) => Arrivals.GetValueOrDefault(map);
+    /// <summary>Where one arrives on a map of the open world who comes from that one. Null if the original does not say it.</summary>
+    public float[]? ArrivalFrom(int map, int from)
+    {
+        var all = (_ways ??= Rows("maps/transport_config.tab").Where(r => r["Type"] != "dungeon" && r.Own("TransName") is "" or "0" && r.Int("SceneID_To") > 0 && r.Has("fX")).ToLookup(r => r.Int("SceneID_To")))[map];
+        return all.Where(r => r.Int("SceneID_From") is var origin && (origin == from || origin == 0)).OrderByDescending(r => r.Int("SceneID_From") == from).Select(Arrival).FirstOrDefault();
+    }
+    ILookup<int, Row>? _ways;
+    static float[] Arrival(Row r) => [(float)r.Num("fX"), (float)r.Num("fY"), (float)r.Num("fZ"), (float)((r.Num(r.Own("fYaw") != "" ? "fYaw" : "RotationAngle") % 360 + 360) % 360)];
     Dictionary<int, float[]> Arrivals => _arrivals ??= Rows("maps/transport_config.tab").Where(r => r["Type"] == "dungeon" && r.Own("TransName") is "" or "0" && r.Int("SceneID_To") > 0 && r.Has("fX")).GroupBy(r => r.Int("SceneID_To"))
-        .ToDictionary(g => g.Key, g => g.First() is var r ? new[] { (float)r.Num("fX"), (float)r.Num("fY"), (float)r.Num("fZ"), (float)((r.Num(r.Own("fYaw") != "" ? "fYaw" : "RotationAngle") % 360 + 360) % 360) } : []);
+        .ToDictionary(g => g.Key, g => Arrival(g.First()));
     Dictionary<int, float[]>? _arrivals;
 }

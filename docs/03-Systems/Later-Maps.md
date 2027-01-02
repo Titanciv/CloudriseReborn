@@ -3,7 +3,7 @@ id: SYS-LATER-MAPS
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 426d32a5c5f15eddbdb1b421b4657998bc0d5ea16de1cbfadb28a566d37ddb98
+source_digest: 4f22c32306474b97ed9fd7c070528791a4a1295d11c1389a94d4278a6cb8b356
 review_interval_days: 30
 sources: [server/ClientCopy.cs, server/Game.LaterMaps.cs, server/Fight.Stagings.cs, server/Fight.Drawn.cs, server/Content.Original.cs, server/Travel.cs, server/Dungeons.cs]
 tests: [W79, W80]
@@ -23,7 +23,7 @@ The western client knows more than it can show. Its tables name the dungeons of 
 ## How to
 
 1. Install both games on one drive with about 20 GB of free room.
-2. Run `add-maps.cmd` once. It writes `data\game` and tells the launcher to start that copy from now on.
+2. Press "Add the dungeons of version 3 …" in the launcher, or run `add-maps.cmd` once. It writes `data\game` and tells the launcher to start that copy from now on.
 3. Start the server. It makes its content anew, which takes a few minutes.
 4. As an administrator `!dungeon 1051 2`, or any other number below.
 

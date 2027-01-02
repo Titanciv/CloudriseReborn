@@ -155,11 +155,11 @@ Für andere Gegner gelten `listed` und `common` (Heiltränke ab Stufe 5). Bei ge
 
 Freiwillig. Ist auf demselben PC auch der chinesische Client des Spiels installiert, liest der Server daraus einmal die Tabellen von dessen Server: wo Gegner standen und liefen, wie sie kämpften, was ein Dungeon zählte, wie groß jeder ist. Danach liegen sie in `data/original.zip`, und die Spieldaten werden neu erstellt, das dauert etwa drei Minuten. Der chinesische Client kann dann wieder weg. Spieler brauchen ihn nie.
 
-`secondClient` in `data/server.json`: leer sucht dort, wo WeGame Spiele installiert, ein Ordner wird so genommen, `"off"` lässt es weg. Zurück geht es mit `"off"` und dem Löschen von `data/original.zip`. Diese Tabellen gehören dem Hersteller des Spiels: nur auf den eigenen Server kopieren und nie weitergeben. [Was benutzt wird](03-Systems/Original-Tables.md)
+Im Startfenster gibt es ein Feld für seinen Ordner. Es füllt sich von selbst, wenn das Spiel dort liegt, wo WeGame Spiele installiert. Leere das Feld, um ihn wegzulassen. Auf der Kommandozeile heißt es `start.cmd -Second "<Ordner>"`. `secondClient` in `data/server.json` geht vor: ein Ordner, oder `"off"`, um ihn wegzulassen. Zurück geht es, indem du ihn weglässt und `data/original.zip` löschst. Diese Tabellen gehören dem Hersteller des Spiels: nur auf den eigenen Server kopieren und nie weitergeben. [Was benutzt wird](03-Systems/Original-Tables.md)
 
 ### Die Dungeons aus Version 3
 
-Freiwillig und nur etwas für dich, wenn auf demselben PC auch der chinesische Client des Spiels installiert ist. Starte einmal `add-maps.cmd`. Das macht in `data\game` eine Kopie deines Spiels, die auch die Karten aus Version 3 hat, etwa 12 GB auf demselben Laufwerk, und der Launcher startet ab dann diese Kopie. Beide Spiele bleiben, wie sie sind. Der nächste Start des Servers dauert ein paar Minuten länger.
+Freiwillig und nur etwas für dich, wenn auf demselben PC auch der chinesische Client des Spiels installiert ist. Drücke im Startfenster „Add the dungeons of version 3 …“ oder starte einmal `add-maps.cmd`. Das macht in `data\game` eine Kopie deines Spiels, die auch die Karten aus Version 3 hat, etwa 12 GB auf demselben Laufwerk, und der Launcher startet ab dann diese Kopie. Beide Spiele bleiben, wie sie sind. Der nächste Start des Servers dauert ein paar Minuten länger.
 
 Jeder Spieler, der dorthin möchte, muss das auf dem eigenen PC machen, weil ein Server keine Karten verteilen kann. Alle anderen spielen wie bisher und bekommen gesagt, wenn ein Weg für sie zu ist. Welche Dungeons es gibt, steht hier auf Englisch: [Dungeons aus Version 3](03-Systems/Later-Maps.md). Zurück geht es, indem du im Launcher deinen alten Spielordner wählst und `data\game` löschst.
 

@@ -53,6 +53,21 @@ static class Origin
         /// <summary>He is not there for everybody: a quest brings him, or a trial.</summary>
         public bool Apart { get; init; }
         public double[]? Size { get; init; }
+        /// <summary>How he stands, see <see cref="Original.Actor.Pose"/>.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Pose { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Idle { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Habit { get; init; }
+        /// <summary>The time he is there, if it is not always.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string[]? Time { get; init; }
+        /// <summary>He only belongs to the life of the place, see <see cref="Bystanders"/>. Then his look is among those of the file.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Everyday { get; init; }
+        /// <summary>One of many: a soldier, a child, somebody in the street. Nobody of the story.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Plain { get; init; }
+        /// <summary>For those among them who walk, as with a <see cref="Fellow"/>: the way, the group and the place in it, or how far they stroll.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Way { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Band { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int[]? Aside { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Wander { get; init; }
         public bool On(int mode) => Modes.Length == 0 || Modes.Contains(mode);
     }
     /// <summary>
@@ -129,7 +144,14 @@ static class Origin
         /// <summary>What every quest gives, and every dungeon that is done, by ten times its map and the difficulty.</summary>
         public SortedDictionary<int, Pay> Pays { get; init; } = [];
         public SortedDictionary<int, Pay> Runs { get; init; } = [];
+        /// <summary>The portals between the maps of the open world, by the map they stand on.</summary>
+        public SortedDictionary<int, Gate[]> Gates { get; init; } = [];
+        /// <summary>The first and the last day of every festival, year after year.</summary>
+        public SortedDictionary<string, string[][]> Calendar { get; init; } = [];
     }
+
+    /// <summary>A portal. Map: where it leads. Arrive: where one comes out.</summary>
+    public sealed record Gate(int Tid, float[] At, int Map, float[] Arrive);
 
     /// <summary>A reward, without experience: China has rebuilt the levels since. Choice: of these one takes a single one. Renown: a faction below 0 is that of the own class.</summary>
     public sealed record Pay(long Money)
@@ -192,6 +214,8 @@ static class Origin
     /// <summary>Null: nobody knows, or the owner of the server does not want it.</summary>
     public static Pay? PayOf(int quest) => Config.Now.Quests.Rewards ? Data?.Pays.GetValueOrDefault(quest) : null;
     public static Pay? RunOf(int map, int mode) => Config.Now.Quests.Rewards ? Data?.Runs.GetValueOrDefault(map * 10 + mode) : null;
+    public static string[][] CalendarOf(string festival) => Data?.Calendar.GetValueOrDefault(festival) ?? [];
+    public static Gate[] GatesOn(int map) => Data?.Gates.GetValueOrDefault(map) ?? [];
     public static bool Pays => Config.Now.Quests.Rewards && Data?.Pays.Count > 0;
     public static (Measures.Measure Own, Measures.Crowd Curves)? MeasureOf(int tid, int mode) =>
         Data is { } d && d.Measures.TryGetValue(((long)mode << 32) + tid, out var own) && own.Crowd >= 0 && own.Crowd < d.Crowds.Length ? (own, d.Crowds[own.Crowd]) : null;
@@ -209,7 +233,9 @@ static class Origin
     /// </summary>
     public static Quests.Npc Moved(int map, Quests.Npc n)
     {
-        if (Of(map)?.Folk.Where(f => f.Tid == n.Tid).OrderBy(f => f.Apart).ThenBy(Way).FirstOrDefault() is not { } known || n.From != "guess" && Way(known) is > SamePlace or < SameSpot) return n;
+        if (Of(map)?.Folk.Where(f => f.Tid == n.Tid).OrderBy(f => f.Apart).ThenBy(Way).FirstOrDefault() is not { } known || n.From != "guess" && Way(known) > SamePlace) return n;
+        n = n with { Pose = known.Pose, Idle = known.Idle ?? "", Habit = known.Habit ?? "" };
+        if (n.From != "guess" && Way(known) < SameSpot) return n;
         return n with { X = known.At[0], Y = known.At[1], Z = known.At[2], Face = known.At[3], From = Here, Stretch = known.Size };
         double Way(Someone f) => Math.Sqrt(Math.Pow(f.At[0] - n.X, 2) + Math.Pow(f.At[1] - n.Y, 2));
     }

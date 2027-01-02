@@ -10,10 +10,12 @@ namespace CloudriseReborn;
 static class Decorations
 {
     /// <summary>A festival: its days as month and day, the same every year, or around the Chinese new year.</summary>
-    sealed record Time(int From, int To, bool Lunar = false)
+    /// <param name="Key">Its name in the calendar of the original, which knows its days exactly. The others count without that.</param>
+    sealed record Time(int From, int To, bool Lunar = false, string Key = "")
     {
         public bool Is(DateTime day)
         {
+            if (Key != "" && Festivals.IsOn(Key, day) is { } on) return on;
             if (!Lunar) return day.Month * 100 + day.Day is var n && n >= From && n <= To;
             foreach (int year in new[] { day.Year - 1, day.Year, day.Year + 1 })
                 if (NewYear(year) is { } first && (day.Date - first).TotalDays is var off && off >= From && off <= To) return true;
@@ -22,10 +24,10 @@ static class Decorations
         static DateTime? NewYear(int year) { try { return new ChineseLunisolarCalendar().ToDateTime(year, 1, 1, 0, 0, 0, 0); } catch (ArgumentOutOfRangeException) { return null; } }
     }
 
-    static readonly Dictionary<string, Time?> Festivals = new()
+    static readonly Dictionary<string, Time?> Kinds = new()
     {
-        ["xnewyear"] = new(-10, 16, true), ["newyear"] = new(-10, 16, true), // the spring festival until the day of the lanterns
-        ["kite"] = new(407, 428), ["bugmen"] = new(718, 801), ["tongxinjie"] = new(728, 811), ["dianqing"] = new(1006, 1020),
+        ["xnewyear"] = new(-10, 16, true, Festivals.NewYear), ["newyear"] = new(-10, 16, true, Festivals.NewYear), // the spring festival until the day of the lanterns
+        ["kite"] = new(407, 428, false, Festivals.Kites), ["bugmen"] = new(718, 801), ["tongxinjie"] = new(728, 811, false, Festivals.Magpies), ["dianqing"] = new(1006, 1020, false, Festivals.Dragonstar),
         ["fuxi"] = null, ["nvwa"] = null, ["zuoqi"] = null,
         ["laolingguan"] = null, // how the hall looked before, for a memory. The programs of the client show it then
     };
@@ -39,7 +41,7 @@ static class Decorations
     {
         if (!Maps.TryGetValue(map, out var names)) return null;
         var t = new LuaTable();
-        foreach (var name in names) t.Set(name, Festivals[name]?.Is(day) == true);
+        foreach (var name in names) t.Set(name, Kinds[name]?.Is(day) == true);
         return t;
     }
 }

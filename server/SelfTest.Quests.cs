@@ -93,6 +93,7 @@ static partial class SelfTest
             var f = await c.Next();
             Expect(c.LastType == 7 && BinaryPrimitives.ReadInt64LittleEndian(f) == n.Uid && f[8] == 2, $"NPC {n.Tid} erscheint");
             Expect((await c.Next()).Length == 8 && c.LastType == 8, "NPC fertig");
+            if (World.Posed(n) is { } pose) Expect((await c.Next()).AsSpan().SequenceEqual(pose), "NPC steht da wie im Original");
         }
         int paid = 0;
         async Task<object?[]> Next()

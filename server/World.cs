@@ -250,10 +250,10 @@ static class World
         if (n.Int("prop_npc_energy_type") is > 0 and var energy) p.Add(41, energy);
         if (n.Text("prop_npc_weapon_right") is { Length: > 0 } right) p.Add(72, right); // what it holds
         if (n.Text("prop_npc_weapon_left") is { Length: > 0 } left) p.Add(73, left);
-        p.Add(51, !enemy);                                  // prop_npc_interactable, also for the quest objects
+        p.Add(51, n.Bystander ? n.Leads is not null || Sayings.Of(n.Tid) is not null : !enemy); // prop_npc_interactable, also for the quest objects
         if (!enemy && n.Loose) p.Add(RightClick, true);
-        p.Add(58, true); p.Add(59, true);                  // selectable, hover
-        p.Add(68, true);                                   // name visible
+        p.Add(58, !n.Bystander || n.Is("prop_npc_selectable")); p.Add(59, !n.Bystander || n.Is("prop_npc_hover")); // selectable, hover
+        p.Add(68, !n.Bystander || n.Is("prop_npc_show_name")); // name visible
         p.Add(MayWalk, 1);
         p.Add(Rising, comes);                              // whoever stands there already does not rise again. Without this ghosts have no steps until their first blow
         p.Add(1325, 80);                                   // prop_move_speed, see Pace
@@ -263,11 +263,22 @@ static class World
         if (n.Spirit) p.Add(229, 3);                       // the maps mark it as a spirit (modules/map/mapsync), for those who have the lantern
         if (n.Mark != "") p.Add(89, n.Mark);               // prop_npc_custom_value1
         // Name and title last: if the client refused this notation, only the texts would be missing.
-        p.Add(1, new LText(n.Text("prop_base_name")));
+        if (!n.Bystander || n.Text("prop_base_name") != "") p.Add(1, new LText(n.Text("prop_base_name")));
         if (n.Text("prop_npc_title") is { Length: > 0 } title) p.Add(45, new LText(title));
         if (n.Text("prop_npc_pre_title") is { Length: > 0 } before) p.Add(46, new LText(before));   // "Wu Yeyu · Demonsword Emissary": what stands before the name and behind it
         if (n.Text("prop_npc_post_title") is { Length: > 0 } behind) p.Add(47, new LText(behind));
         return Frame(n.Uid, 2, n.Tid, p, n.Mode);
+    }
+
+    /// <summary>How somebody stands there, null if it is his own way. It comes after him, as everything does that the client does not expect with somebody who appears.</summary>
+    public static byte[]? Posed(Quests.Npc n)
+    {
+        if (n.Pose == 0 && n.Idle == "" && n.Habit == "") return null;
+        var p = new Props();
+        if (n.Pose != 0) p.Add(224, (long)n.Pose);         // prop_sys_action, a row of monster_action
+        if (n.Idle != "") p.Add(79, n.Idle);               // prop_npc_action_overwrite_idle
+        if (n.Habit != "") p.Add(80, n.Habit);             // and _habit, "-1" for none
+        return Update(n.Uid, p);
     }
 
     /// <summary>
@@ -466,7 +477,7 @@ static class World
     public static byte[] OtherBar(long id, int bar, long[] skills) { var p = new Props(); p.Add(423, new LuaTable([.. skills.Cast<object?>()])); p.Add(421, (long)bar); return Update(id, p); }
 
     /// <summary>Changed properties of an actor that is already there: i64 id, then a property block.</summary>
-    static byte[] Update(long id, Props p)
+    internal static byte[] Update(long id, Props p)
     {
         var blob = p.ToArray();
         var f = new byte[8 + blob.Length];

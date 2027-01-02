@@ -184,7 +184,7 @@ sealed partial class Game
     Task? _goesOn;
     /// <summary>Everything that goes on by itself. Only once, whoever asks for it: a test that lets a server run and its world as well would have everything twice.</summary>
     public Task RunWorld(CancellationToken stop) { lock (_playing) return _goesOn ??= GoesOn(stop); }
-    Task GoesOn(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMatches(stop), RunContests(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunSight(stop), RunReports(stop));
+    Task GoesOn(CancellationToken stop) => Task.WhenAll(RunBystanders(stop), _fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMatches(stop), RunContests(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunSight(stop), RunReports(stop));
 
     readonly HashSet<Task> _playing = [];
 

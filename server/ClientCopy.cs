@@ -40,7 +40,7 @@ static class ClientCopy
     {
         string west = OriginOf(client);
         if (!ClientFolder.IsClient(west)) { Console.Error.WriteLine($"The game this copy was made from is not there any more: {west}"); return 2; }
-        if (later is null) { Console.Error.WriteLine("No later version of the game was found. Install one, or name its folder as secondClient in data/server.json"); return 2; }
+        if (later is null) { Console.Error.WriteLine("No later version of the game was found. Install one, or choose its folder in the launcher"); return 2; }
         if (target.Length == 0 || target.StartsWith("--", StringComparison.Ordinal))
             target = string.Equals(Path.GetPathRoot(Path.GetFullPath(data)), Path.GetPathRoot(west), StringComparison.OrdinalIgnoreCase) ? Path.Combine(data, "game") : Path.Combine(Path.GetPathRoot(west)!, "CloudriseReborn-Game");
         try

@@ -105,18 +105,24 @@ static class Program
             Console.Error.WriteLine("Swords of Legends Online was not found. Please give the game folder: --client \"<folder>\"");
             return 2;
         }
+        // The launcher asks for both folders at once
+        if (args.Contains("--second-client") && Original.Remember(Opt("--second-client", ""), data) is not 0 and int why)
+        {
+            Console.Error.WriteLine(why == Original.WrongGame ? "This folder has another version of the game, not the one from China" : "There is no China version of the game in this folder");
+            return why;
+        }
         if (args.Contains("--find-client")) { Console.WriteLine(client); return 0; }
 
         if (client is not null)
         {
             try { Oodle.Init(Path.Combine(client, "bin64")); }
             catch (Exception e) when (e is FileNotFoundException or DllNotFoundException) { Console.Error.WriteLine(e.Message); return 1; }
-            if (args.Contains("--add-maps")) return ClientCopy.Run(client, Original.Find(config.SecondClient), Opt("--add-maps", ""), data);
+            if (args.Contains("--add-maps")) return ClientCopy.Run(client, Original.Find(config.SecondClient, data), Opt("--add-maps", ""), data);
             if (args.Contains("--make-pack")) return GamePack.Make(client, Opt("--make-pack", Path.Combine("game", "game.pack")));
         }
         if ((pack ?? client) is { } source)
         {
-            if (client is not null) Content.OriginalCopy = Original.Prepare(Original.Find(config.SecondClient), data);
+            if (client is not null) Content.OriginalCopy = Original.Prepare(Original.Find(config.SecondClient, data), data);
             else if (File.Exists(Path.Combine(data, Original.File))) Content.OriginalCopy = Path.Combine(data, Original.File);
             try { Content.Prepare(source, data); }
             catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { Console.Error.WriteLine(e.Message); return 1; }

@@ -154,11 +154,11 @@ Other enemies use `listed` or `common` (healing potions from level 5). For share
 
 Optional. If the Chinese client of the game is installed on the same PC, the server reads the tables of its server from it once: where enemies stood and walked, how they fought, what a dungeon counted, how large everybody is. It then keeps them in `data/original.zip` and makes the game data anew, about three minutes. After that the Chinese client can go. Players never need it.
 
-`secondClient` in `data/server.json`: empty looks where WeGame installs games, a folder is used as it is, `"off"` leaves it out. To go back, set `"off"` and delete `data/original.zip`. These tables belong to the maker of the game: copy them only to your own server and never pass them on. [What is used](03-Systems/Original-Tables.md)
+The launcher has a field for its folder, which is filled in by itself if the game lies where WeGame installs games. Empty the field to leave it out. On the command line it is `start.cmd -Second "<folder>"`. `secondClient` in `data/server.json` comes first: a folder, or `"off"` to leave it out. To go back, leave it out and delete `data/original.zip`. These tables belong to the maker of the game: copy them only to your own server and never pass them on. [What is used](03-Systems/Original-Tables.md)
 
 ### Dungeons of version 3
 
-Optional, and only for whoever has the Chinese client of the game installed on the same PC. Run `add-maps.cmd` once. It makes a copy of your game in `data\game` that also has the maps of version 3, about 12 GB on the same drive, and the launcher starts that copy from then on. Both games stay as they are. The next start of the server takes a few minutes longer.
+Optional, and only for whoever has the Chinese client of the game installed on the same PC. Press "Add the dungeons of version 3 …" in the launcher, or run `add-maps.cmd` once. It makes a copy of your game in `data\game` that also has the maps of version 3, about 12 GB on the same drive, and the launcher starts that copy from then on. Both games stay as they are. The next start of the server takes a few minutes longer.
 
 Every player who wants to go there has to do this on the own PC, because a server cannot hand out maps. All others play as before and are told when a way is closed to them. Which dungeons there are: [Dungeons of version 3](03-Systems/Later-Maps.md). To go back, choose your old game folder in the launcher and delete `data\game`.
 

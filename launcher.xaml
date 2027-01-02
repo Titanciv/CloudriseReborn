@@ -146,6 +146,15 @@
                     <Button DockPanel.Dock="Right" x:Name="Browse" Content="Browse …" Margin="8,0,0,0"/>
                     <TextBox x:Name="Folder" AutomationProperties.Name="Game folder" FontSize="13"/>
                 </DockPanel>
+                <StackPanel x:Name="SecondGame">
+                    <TextBlock Text="Folder of the China version · optional" Style="{StaticResource Label}"/>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="BrowseSecond" Content="Browse …" Margin="8,0,0,0"/>
+                        <TextBox x:Name="Second" AutomationProperties.Name="Folder of the China version" FontSize="13"/>
+                    </DockPanel>
+                    <TextBlock x:Name="SecondHint" Margin="0,8,0,0" Foreground="#A6C3CC" LineHeight="20"/>
+                    <Button x:Name="Maps" Margin="0,10,0,0" Height="36" Content="Add the dungeons of version 3 …" Visibility="Collapsed"/>
+                </StackPanel>
                 <CheckBox x:Name="OnlyServer" Content="Start the server only"/>
             </StackPanel>
             <TextBlock x:Name="Status" Margin="0,16,0,14" Foreground="#ACBFC8" LineHeight="20"

@@ -245,7 +245,7 @@ static partial class SelfTest
             {
                 c.Place = c.Place with { X = n.X + 100, Y = n.Y, Z = n.Z };
                 long[] Ids(List<object?[]> said) => [.. said.Select(m => m[0]).OfType<long>()];
-                if (Ids(await Do(a, 11, n.Uid)) is not { Length: > 0 } talk) continue;
+                if (Ids(await Do(a, 11, n.Uid)) is not { Length: > 0 } talk || talk.All(m => m == 378)) continue; // who only says a line does not say it twice at once
                 same = Ids(await Do(a, 467, "scripts/system_modules/treasure/treasure.lua", "OnTreasureHover", n.Uid)).SequenceEqual(talk);
                 break;
             }

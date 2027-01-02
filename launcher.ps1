@@ -5,12 +5,13 @@ Add-Type -AssemblyName PresentationFramework, System.Windows.Forms
 $window = [Windows.Markup.XamlReader]::Parse([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'launcher.xaml')))
 $window.MaxHeight = [System.Windows.SystemParameters]::WorkArea.Height * 0.94
 $ui = @{}
-foreach ($name in 'Local','Hosting','Public','Joining','Inputs','Hint','Remote','Invitation','Target','Manual','Details','Outside','Reach','Server','Port','LoginPort','Fingerprint','WithPassword','Account','Credentials','Secret','Keep','Create','Confirmation','Repeat','Folder','Browse','OnlyServer','Status','Guests','Invite','GuestsHint','Copy','Launch','Shop','Master','ShopLink','ShopAddress','ShopCopy') {
+foreach ($name in 'Local','Hosting','Public','Joining','Inputs','Hint','Remote','Invitation','Target','Manual','Details','Outside','Reach','Server','Port','LoginPort','Fingerprint','WithPassword','Account','Credentials','Secret','Keep','Create','Confirmation','Repeat','Folder','Browse','SecondGame','Second','BrowseSecond','SecondHint','Maps','OnlyServer','Status','Guests','Invite','GuestsHint','Copy','Launch','Shop','Master','ShopLink','ShopAddress','ShopCopy') {
     $ui[$name] = $window.FindName($name)
     if (-not $ui[$name]) { throw "The window has no field $name" }
 }
 $settings = Join-Path $PSScriptRoot 'data\server.json'
 $known = Join-Path $PSScriptRoot 'data\client-path.txt'
+$chosen = Join-Path $PSScriptRoot 'data\second-client.txt'     # the folder of the China version, written by the server
 $last = Join-Path $PSScriptRoot 'data\launcher.json'     # last values that worked, passwords encrypted for this Windows user
 $servers = Join-Path $PSScriptRoot 'data\known-servers.json'     # fingerprints, written by login.ps1
 $exe = Join-Path $PSScriptRoot 'server\bin\Release\net10.0\CloudriseReborn.exe'
@@ -18,7 +19,9 @@ $placeholder = '<address>'
 # Active: der Server, der auf diesem PC läuft. Mandatory: Die Einstellungen verlangen auch lokal ein Passwort.
 $state = @{ Active = $null; Mandatory = $false; Settings = $false; ShopPage = $true
     # Saved: content of launcher.json. Group: Local, Host or Join, each with its own account. Filled: the password comes from Saved.
-    Saved = @{}; Group = 'Local'; Names = @{ Local = 'local'; Host = 'local'; Join = '' }; Filled = $false }
+    Saved = @{}; Group = 'Local'; Names = @{ Local = 'local'; Host = 'local'; Join = '' }; Filled = $false
+    # Second: what stood in the field for the China version at the start. Adding: the window that adds the maps of version 3.
+    Second = ''; Adding = $null }
 
 function Set-LocalServer($Found) {
     $state.Active = $Found
@@ -110,14 +113,18 @@ function Update-SavedPassword {
 if (-not $Selbsttest) {
     if (Test-Path -LiteralPath $known) { $ui.Folder.Text = [IO.File]::ReadAllText($known).Trim() }
     else { try { $ui.Folder.Text = [string](& (Join-Path $PSScriptRoot 'find-game.ps1')) } catch { } }      # wer nur mitspielt, hat keinen Server, der danach sucht
+    try { $ui.Second.Text = if (Test-Path -LiteralPath $chosen) { [IO.File]::ReadAllText($chosen).Trim() -replace '^off$', '' } else { [string](& (Join-Path $PSScriptRoot 'find-second.ps1')) } } catch { }
     if (Test-Path -LiteralPath $settings) {
         try {
             $config = (@(Get-Content -LiteralPath $settings -Encoding UTF8) -notmatch '^\s*//') -join "`n" | ConvertFrom-Json
             $state.Settings = [bool]($config.passwords -or $config.lan)
             if ($null -ne $config.shopPage) { $state.ShopPage = [bool]$config.shopPage }
+            # The settings of the server come first
+            if ($config.secondClient) { $ui.Second.Text = [string]$config.secondClient -replace '^off$', ''; $ui.Second.IsEnabled = $ui.BrowseSecond.IsEnabled = $false }
         } catch { throw "Please check data\server.json. $($_.Exception.Message)" }
     }
 }
+$state.Second = $ui.Second.Text
 $running = if (-not $Selbsttest) { & (Join-Path $PSScriptRoot 'server-status.ps1') }
 if (-not $Selbsttest) { Restore-LauncherValues }
 Set-LocalServer $running
@@ -221,9 +228,30 @@ function Update-Launcher {
             elseif ($state.Active.NewerSources) { 'Server code has changed. Start game will reuse the old server. To update, press Ctrl+C in the server window, then start again. This disconnects all players.' }
             else { "The server is already running ($mode, port $($state.Active.Port))." }
     }
-    $ui.Launch.IsEnabled = -not $conflict -and -not $job.Pending
+    Update-SecondGame
+    $ui.Launch.IsEnabled = -not $conflict -and -not $job.Pending -and -not $state.Adding
     $ui.Launch.Content = if ($conflict) { 'Stop the running server first' } elseif ($join) { 'Log in and play' } elseif ($ui.OnlyServer.IsChecked) { 'Start server' } else { 'Start game' }
     Set-LauncherStatus $(if ($join) { 'The game folder must be on this PC.' } else { 'Leave the game folder empty to find it automatically.' })
+}
+
+# What somebody with the China version gets from it, and the button for its maps.
+function Update-SecondGame {
+    $there = [bool]$ui.Second.Text.Trim()
+    $ui.SecondHint.Text = if (-not $ui.Second.IsEnabled) { 'Set as secondClient in data\server.json.' }
+        elseif ($ui.Joining.IsChecked) { 'Only needed for the dungeons of version 3.' }
+        elseif ($there) { 'The server takes places, quests and fights of the original from it. It only reads, both games stay as they are.' }
+        else { 'If you have it too, the server takes places, quests and fights of the original from it.' }
+    $ui.Maps.Visibility = if ($there) { 'Visible' } else { 'Collapsed' }
+}
+
+# The folder of the China version as entered, or why it cannot be used.
+function Get-SecondGame([string]$West) {
+    $second = $ui.Second.Text.Trim().Trim('"').TrimEnd('\')
+    if (-not $second) { return '' }
+    $found = [string](& (Join-Path $PSScriptRoot 'find-second.ps1') -In $second)
+    if (-not $found) { throw 'There is no game in the folder of the China version. Choose the one that contains bin64 and data, or leave the field empty.' }
+    if ($West -and $found -eq $West.TrimEnd('\')) { throw 'Both folders are the same. The China version has a folder of its own. Leave the field empty if you do not have it.' }
+    return $found
 }
 
 function Get-LaunchOptions {
@@ -235,6 +263,10 @@ function Get-LaunchOptions {
     $options = @{ Account = $name; Client = $ui.Folder.Text.Trim().Trim('"'); Fenster = $true }
     if ($options.Client -and (-not (Test-Path -LiteralPath (Join-Path $options.Client 'bin64\gujianol.exe') -PathType Leaf) -or
         -not (Test-Path -LiteralPath (Join-Path $options.Client 'data\_index') -PathType Leaf))) { throw 'Choose the game folder that contains bin64 and data.' }
+    if (-not $join -and $ui.Second.IsEnabled) {
+        $second = Get-SecondGame $options.Client
+        if ($second) { $options.Second = $second } elseif ($state.Second) { $options.Second = 'off' }     # it was there and somebody took it out
+    }
     if ($join) {
         if ($name -eq 'local') { throw 'Enter an account name of your own to join.' }
         $address = $ui.Server.Text.Trim()
@@ -339,15 +371,41 @@ $ui.WithPassword.Add_Click({ if ($ui.WithPassword.IsChecked) { Update-AccountCho
 foreach ($box in $ui.WithPassword,$ui.OnlyServer,$ui.Create) {
     $box.Add_Click({ $ui.Repeat.Clear(); Update-Launcher })
 }
-$ui.Browse.Add_Click({
+function Select-Folder($Field, [string]$Text) {
     $choose = New-Object Windows.Forms.FolderBrowserDialog
-    $choose.Description = 'Choose the game folder with bin64 and data'
+    $choose.Description = $Text
     $choose.ShowNewFolderButton = $false
     try {
-        $choose.SelectedPath = $ui.Folder.Text
-        if ($choose.ShowDialog() -eq 'OK') { $ui.Folder.Text = $choose.SelectedPath }
+        $choose.SelectedPath = $Field.Text
+        if ($choose.ShowDialog() -eq 'OK') { $Field.Text = $choose.SelectedPath }
     } finally { $choose.Dispose() }
+}
+$ui.Browse.Add_Click({ Select-Folder $ui.Folder 'Choose the game folder with bin64 and data' })
+$ui.BrowseSecond.Add_Click({ Select-Folder $ui.Second 'Choose the folder of the China version with bin64 and data' })
+$ui.Second.Add_TextChanged({ Update-SecondGame })
+# The maps come from the China version on this PC and go into a copy of the game, see add-maps.ps1.
+$ui.Maps.Add_Click({
+    try {
+        $west = $ui.Folder.Text.Trim().Trim('"').TrimEnd('\')
+        $second = Get-SecondGame $west
+        $question = "This makes a copy of your game that also has the dungeons of version 3. It needs about 12 GB on the same drive and takes some minutes. Both games stay as they are.`n`nStart now?"
+        if ([Windows.MessageBox]::Show($window, $question, 'CloudriseReborn', 'YesNo', 'Question') -ne 'Yes') { return }
+        $more = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Pause -Second "{1}"' -f (Join-Path $PSScriptRoot 'add-maps.ps1'), $second
+        if ($west) { $more += ' -Client "{0}"' -f $west }
+        $state.Adding = Start-Process powershell.exe -PassThru -ArgumentList $more -WorkingDirectory $PSScriptRoot
+        $null = $state.Adding.Handle     # without it the exit code is lost
+        $ui.Inputs.IsEnabled = $ui.Launch.IsEnabled = $false
+        Set-LauncherStatus 'Adding the dungeons of version 3. The other window shows how far it is …'
+    } catch { Set-LauncherStatus $_.Exception.GetBaseException().Message $true }
 })
+function Complete-Maps([int]$Code) {
+    $state.Adding = $null
+    $ui.Inputs.IsEnabled = $true
+    if ($Code -eq 0 -and (Test-Path -LiteralPath $known)) { $ui.Folder.Text = [IO.File]::ReadAllText($known).Trim() }     # from now on the game starts from the copy
+    Update-Launcher
+    if ($Code -eq 0) { Set-LauncherStatus 'The dungeons of version 3 are there. The next start of the server takes a few minutes longer.' }
+    else { Set-LauncherStatus 'The dungeons of version 3 could not be added. Your game is as it was.' $true }
+}
 
 # Build, TLS and server startup run away from the UI thread, in the same process.
 $timer = New-Object Windows.Threading.DispatcherTimer
@@ -367,6 +425,7 @@ $watch = New-Object Windows.Threading.DispatcherTimer
 $watch.Interval = [TimeSpan]::FromSeconds(1)
 $watch.Add_Tick({
     if (-not $job.Pending) { Update-ShopLink }
+    if ($state.Adding -and $state.Adding.HasExited) { Complete-Maps $state.Adding.ExitCode }
     if (-not $state.Active -or $job.Pending -or (Get-Process -Id $state.Active.ProcessId -ErrorAction SilentlyContinue)) { return }
     Set-LocalServer $null
     $ui.Guests.Visibility = 'Collapsed'
@@ -440,6 +499,28 @@ if ($Selbsttest) {
     $options = Get-LaunchOptions
     Test-LauncherResult ($options.Account -eq 'local' -and -not $options.Lan -and -not $options.Konten -and -not $options.Password) 'Lokale Vorgabe'
     Test-LauncherResult ($ui.Shop.Visibility -eq 'Visible') 'Shop verwalten bei „Dieser PC“'
+    $games = Join-Path ([IO.Path]::GetTempPath()) "cloudrise-launcher-$PID"
+    try {
+        foreach ($part in 'west\bin64\gujianol.exe','west\data\_index','apps\china\bin64\gujianol.exe','apps\china\data\_index') {
+            $file = Join-Path $games $part
+            $null = New-Item -ItemType Directory -Force (Split-Path $file)
+            [IO.File]::WriteAllText($file, 'test')
+        }
+        Test-LauncherResult (-not $options.Contains('Second') -and $ui.Maps.Visibility -eq 'Collapsed') 'Without the China version nothing is said of it'
+        $ui.Folder.Text = Join-Path $games 'west'
+        $ui.Second.Text = Join-Path $games 'apps'
+        Test-LauncherResult ((Get-LaunchOptions).Second -eq (Join-Path $games 'apps\china') -and $ui.Maps.Visibility -eq 'Visible') 'The China version is found below the chosen folder'
+        $ui.Second.Text = $ui.Folder.Text
+        Test-LauncherRefusal 'The same folder twice is refused'
+        $ui.Second.Text = Join-Path $games 'apps\china\data'
+        Test-LauncherRefusal 'A folder without the game is refused'
+        $state.Second = 'before'
+        $ui.Second.Text = ''
+        Test-LauncherResult ((Get-LaunchOptions).Second -eq 'off') 'An emptied field leaves the China version out'
+    } finally {
+        $ui.Folder.Text = $ui.Second.Text = $state.Second = ''
+        Remove-Item -LiteralPath $games -Recurse -Force -ErrorAction SilentlyContinue
+    }
     $ui.Hosting.IsChecked = $true
     Test-LauncherRefusal 'LAN ohne Passwort abgelehnt'
     $ui.Account.Text = 'Gast'

@@ -39,6 +39,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 
 | Phase | Priority | Task | Status | Depends on | Client checks |
 |---|---|---|---|---|---|
+| 2 | 1 | [EXP-006](Tasks/EXP-006.md) · Bring the people of the towns back | review | — | W94, W95 |
 | 4 | 1 | [BNT-001](Tasks/BNT-001.md) · Follow bounties through the client window | review | — | T17, K20 |
 | 4 | 1 | [LNT-001](Tasks/LNT-001.md) · Hunt spirits with the Underworld Lantern | review | — | T53 |
 | 4 | 1 | [WBO-001](Tasks/WBO-001.md) · Locate and track world bosses | review | — | T16, K20 |
@@ -58,7 +59,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 3 | 1 | [DNG-004](Tasks/DNG-004.md) · Make bridges, tiles and doors firm | review | — | W81 |
 | 3 | 2 | [BOS-002](Tasks/BOS-002.md) · Give the raid bosses their own fights | in-progress | [BOS-001](Tasks/BOS-001.md) | T52, D14 |
 | 3 | 2 | [DNG-002](Tasks/DNG-002.md) · Bring NPC allies into small dungeon parties | review | [DNG-001](Tasks/DNG-001.md) | T07 |
-| 3 | 3 | [DNG-003](Tasks/DNG-003.md) · Play the dungeons of version 3 | in-progress | — | W79, W80 |
+| 3 | 3 | [DNG-003](Tasks/DNG-003.md) · Play the dungeons of version 3 | in-progress | — | W79, W80, W97 |
 | 4 | 1 | [TRM-001](Tasks/TRM-001.md) · Challenge bosses through trial memories | review | [GRP-001](Tasks/GRP-001.md) | T54 |
 
 ## Equipment and economy
@@ -136,9 +137,9 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 |---|---|---|---|---|---|
 | 6 | 2 | [EVT-001](Tasks/EVT-001.md) · Race along a flight course | review | — | T47, K02 |
 | 6 | 2 | [EVT-002](Tasks/EVT-002.md) · Complete a parkour course | review | — | T48, K01 |
+| 6 | 2 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal festivals | in-progress | — | W96, T50 |
 | 6 | 2 | [MIN-002](Tasks/MIN-002.md) · Give all small games one common frame | review | — | W82 |
 | 6 | 2 | [MIN-004](Tasks/MIN-004.md) · Drive hundreds off together | review | — | W84 |
-| 6 | 3 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal festivals | backlog | — | T50 |
 | 6 | 3 | [EVT-005](Tasks/EVT-005.md) · Hide and seek at the banquet of the pumpkins | review | — | W86 |
 | 6 | 3 | [MIN-001](Tasks/MIN-001.md) · Identify playable card and leisure games | backlog | — | T25 |
 | 6 | 3 | [MIN-003](Tasks/MIN-003.md) · Run from boss to boss | review | — | W83 |

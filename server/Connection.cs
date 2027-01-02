@@ -86,6 +86,8 @@ sealed class Connection(TcpClient tcp, Stream net, System.Net.IPAddress from, in
     public long OwnNumber;          // the number of the account the client knows, it finds its own home by it
     public long? StrangerSince;     // since when the player does not belong to its copy any more
     public bool InWorld; // false while a map is loading: positions sent then belong to the old map
+    /// <summary>The everyday people around him and their map. Only the clock that shows them uses it, see Game.Bystanders.cs.</summary>
+    public readonly System.Collections.Concurrent.ConcurrentDictionary<long, (int Map, Quests.Npc Who)> Around = [];
     readonly HashSet<long> _visible = []; // ids of all actors the client knows, the player included
     public Place Shown = Place.Birth; // what the other players were told last
     public long Target; // whom the player has chosen, as the client says. 0 for nobody

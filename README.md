@@ -40,6 +40,7 @@ Many more things are built but only checked by the automated test. Details are i
 
 - Windows 10 or 11, 64-bit
 - Swords of Legends Online, installed through Steam or as an existing game folder
+- If you have it: the current version of the game from China. With it enemies, people and quests are as in the original. It works without it, too
 
 ## Three steps
 
@@ -57,6 +58,7 @@ Many more things are built but only checked by the automated test. Details are i
 | **Join** | Play on someone else's server |
 
 The game folder is usually found by itself. The first start takes a few minutes, because the server reads the game data from your client. The download itself contains no game data.
+If you also have the version from China, enter it under "Folder of the China version". It is there already if it lies where WeGame installs games. The button below adds the [dungeons of version 3](docs/SETUP.md#dungeons-of-version-3) if you like.
 If Windows warns about an unknown publisher, that is because the program is not signed: "More info" → "Run anyway".
 
 ### Play alone

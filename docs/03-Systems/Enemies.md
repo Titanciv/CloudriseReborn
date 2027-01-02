@@ -36,6 +36,8 @@ Ordinary enemies use the same [programs](Programs.md) as bosses. `enemies.progra
 
 ## Where they stand
 
+Creatures of faction 16 leave everybody alone until somebody attacks them. Since export 162 they stand there too, 1122 of 83 kinds (`Meek`). Whatever the original only had since version 3 (`patch30_start`) stays away.
+
 With the [tables of the original server](Original-Tables.md) each kind stands in all of its places, and many more kinds are there than quests ask for. On an open map with more than 120 of them a player only has those within 100 m, and keeps them until 130 m, so the client never loads hundreds at once (`Game.Nearby.cs`). Bosses, quests and events are seen from everywhere. What follows is for a server without these tables.
 
 Known places come first. NPCs with a guessed place are spread at least 2.6 m apart and leave the arrival point free. Enemies with a guessed place are put at least 30 m away from people. Both are approximations.

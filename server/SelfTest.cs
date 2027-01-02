@@ -28,13 +28,14 @@ static partial class SelfTest
         ThreadPool.GetMinThreads(out int workers, out int ports);
         ThreadPool.SetMinThreads(Math.Max(workers, 64), ports);
         var parts = new List<Task<bool>>();
-        bool Wanted(string name) => part == name || part is not ("allgemein" or "ranglisten" or "auftraege" or "begegnungen" or "ereignisse" or "angeln" or "spiel" or "lektionen" or "schutz" or "post" or "auktion" or "gilden" or "schmiede" or "kampfplatz" or "runen" or "dungeons" or "housing" or "sterne" or "dinge" or "fenster" or "bosse" or "biografien" or "geschichten" or "hauptgeschichte" or "fortschritt" or "laterne" or "karten" or "taten" or "spiele" or "lager" or "sammlungen" or "begleiter" or "helfer" or "erkundung" or "sets" or "nachruecken" or "zauber");
+        bool Wanted(string name) => part == name || part is not ("allgemein" or "ranglisten" or "leute" or "auftraege" or "begegnungen" or "ereignisse" or "angeln" or "spiel" or "lektionen" or "schutz" or "post" or "auktion" or "gilden" or "schmiede" or "kampfplatz" or "runen" or "dungeons" or "housing" or "sterne" or "dinge" or "fenster" or "bosse" or "biografien" or "geschichten" or "hauptgeschichte" or "fortschritt" or "laterne" or "karten" or "taten" or "spiele" or "lager" or "sammlungen" or "begleiter" or "helfer" or "erkundung" or "sets" or "nachruecken" or "zauber");
         if (Wanted("spiel")) parts.Add(Apart(Playing));
         if (Wanted("schutz")) parts.Add(Apart(Protection));
         if (Wanted("post")) parts.Add(Apart(Post));
         if (Wanted("auktion")) parts.Add(Apart(Auction));
         if (Wanted("gilden")) parts.Add(Apart(GuildPart));
         if (Wanted("ranglisten")) parts.Add(Apart(RankingPart));
+        if (Wanted("leute")) parts.Add(Apart(BystanderPart));
         if (Wanted("dungeons")) parts.Add(Apart(DungeonPart));
         if (part == "begegnungen") parts.Add(Apart(EncounterPart)); // only the programs of the bosses, otherwise they run with the dungeons
         if (Wanted("housing")) parts.Add(Apart(HousingPart));
@@ -72,7 +73,12 @@ static partial class SelfTest
     }
 
     /// <summary>A part with settings of its own: what it changes in <see cref="Config"/>, <see cref="Loot"/> and the times of the game counts for its own servers only.</summary>
-    static Task<bool> Apart(Func<Task<bool>> part) => Task.Run(() => { Group.Begin(); return part(); });
+    static Task<bool> Apart(Func<Task<bool>> part) => Task.Run(() =>
+    {
+        Group.Begin();
+        Config.Now = Config.Now with { Bystanders = false }; // they have a part of their own, all others count whom they see
+        return part();
+    });
 
     static async Task<bool> Playing()
     {

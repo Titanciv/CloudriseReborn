@@ -4,10 +4,11 @@ namespace CloudriseReborn;
 sealed partial class Game
 {
     const int BubbleStays = 3000;
+    const double SpeaksWithin = 1000;
 
     async Task<bool> SaysSomething(Connection c, long uid, CancellationToken stop)
     {
-        if (Quests.On(c.Place.Map).FirstOrDefault(n => n.Uid == uid) is not { } npc || Sayings.Of(npc.Tid) is not { } who) return false;
+        if ((Bystanders.IsOne(uid) ? c.Around.GetValueOrDefault(uid).Who is { } near && WayTo(c.Place, near, Environment.TickCount64) < SpeaksWithin ? near : null : Quests.On(c.Place.Map).FirstOrDefault(n => n.Uid == uid)) is not { } npc || Sayings.Of(npc.Tid) is not { } who) return false;
         long now = Environment.TickCount64;
         if (c.Spoken is var (last, at) && last == uid && now - at < BubbleStays) return true;
         c.Spoken = (uid, now);

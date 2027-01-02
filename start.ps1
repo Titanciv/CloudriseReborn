@@ -1,6 +1,7 @@
 ﻿# Baut den Server, startet ihn in einem eigenen Fenster und danach das Spiel.
 param(
     [string]$Client = '',       # Spielordner, falls er nicht von selbst gefunden wird
+    [string]$Second = '',       # Ordner der China-Version, falls sie auch da ist und nicht von selbst gefunden wird. off: nicht benutzen
     [int]$Port = 0,             # 0: aus data\server.json, sonst 8001
     [Alias('ServerOnly')][switch]$NurServer,         # das Spiel nicht starten
     [switch]$Lan,               # andere Rechner im Heimnetz zulassen
@@ -109,7 +110,10 @@ if (-not $Client) {
 }
 $find = @('--find-client', '--data', $data)
 if ($Client) { $find += '--client', $Client }
+if ($Second) { $find += '--second-client', $Second }
 & $exe @find 2>$null | Out-Null
+if ($LASTEXITCODE -eq 5) { Stop-WithMessage 'There is no China version of the game in the second folder (bin64\gujianol.exe is missing). Choose another one, or leave it empty.' }
+if ($LASTEXITCODE -eq 6) { Stop-WithMessage 'The second folder has another version of the game, not the one from China. Choose another one, or leave it empty.' }
 if ($LASTEXITCODE -ne 0) { Stop-WithMessage 'There is no game in this folder (bin64\gujianol.exe is missing). Use: start.cmd -Client "<game folder>"' }
 $ErrorActionPreference = 'Stop'
 $folder = (Get-Content -LiteralPath (Join-Path $data 'client-path.txt') -Raw -Encoding UTF8).Trim()

@@ -179,8 +179,8 @@
     "skillPrograms": true,
     // The clients hear when a passive or buff makes a skill faster, cheaper or ready at once, and show it. false: they show and check only what is in their tables.
     "shareRows": true,
-    // The tables of the original server from a second client, the Chinese one, if it is installed on this PC: where enemies stood, how they fought, how large everybody is. "" looks where WeGame installs
-    // games, a folder is used as it is, "off" leaves it out. Read once into data\original.zip, after that the second client is not needed any more. See docs/03-Systems/Original-Tables.md.
+    // The tables of the original server from a second client, the Chinese one, if it is installed on this PC: where enemies stood, how they fought, how large everybody is. "" takes the folder
+    // chosen in the launcher or looks where WeGame installs games, a folder is used as it is, "off" leaves it out. Read once into data\original.zip, after that the second client is not needed any more. See docs/03-Systems/Original-Tables.md.
     "secondClient": "",
     // Only if the game hangs when the map changes: true takes your own character away and builds it again, as before. Icons of skills may then stand still until the next login.
     "rebuildFigure": false,

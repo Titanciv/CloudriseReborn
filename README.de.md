@@ -40,6 +40,7 @@ Vieles mehr ist gebaut, aber nur mit dem automatischen Test geprüft. Einzelheit
 
 - Windows 10 oder 11, 64 Bit
 - Swords of Legends Online, über Steam installiert oder als vorhandener Spielordner
+- Wenn du sie hast: die aktuelle China-Version des Spiels. Mit ihr stehen Gegner, Leute und Quests wie im Original. Es geht auch ohne
 
 ## In drei Schritten
 
@@ -57,6 +58,7 @@ Vieles mehr ist gebaut, aber nur mit dem automatischen Test geprüft. Einzelheit
 | **Join** (beitreten) | Beim Server eines anderen mitspielen |
 
 Der Spielordner wird meist von selbst gefunden. Der erste Start dauert einige Minuten, weil der Server die Spieldaten aus deinem Client liest. Der Download selbst enthält keine Spieldaten.
+Hast du auch die China-Version, trägst du sie unter „Folder of the China version“ ein. Liegt sie dort, wo WeGame Spiele installiert, steht sie schon da. Der Knopf darunter holt auf Wunsch die [Dungeons aus Version 3](docs/SETUP.de.md#die-dungeons-aus-version-3) dazu.
 Warnt Windows vor einem unbekannten Herausgeber, liegt das daran, dass das Programm nicht signiert ist: „Weitere Informationen“ → „Trotzdem ausführen“.
 
 ### Allein spielen
