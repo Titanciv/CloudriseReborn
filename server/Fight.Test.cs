@@ -67,8 +67,9 @@ sealed partial class Fight
     internal void Appease(long pid) { lock (_lock) { foreach (var e in _enemies.Values) if (e.Attackers.Remove(pid)) e.Threat.Remove(pid); _players.Remove(pid); } }
 
     /// <summary>A blow that takes so much of a player, by an enemy.</summary>
-    internal void StrikeForTest(long pid, long from, double damage)
+    internal void StrikeForTest(long pid, long from, double damage, bool player = false)
     {
+        if (player) lock (_lock) _brawls[from] = Environment.TickCount64 + BrawlLasts; // as if he had begun it
         lock (_lock) Hurt(pid, from, damage * 3, false, 0, 0, false, _fell); // three times as much, armour takes its part
         Settle();
     }

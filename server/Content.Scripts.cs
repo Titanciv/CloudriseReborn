@@ -11,7 +11,7 @@ using Table = Dictionary<object, object?>;
 /// </summary>
 static partial class Content
 {
-    public const string ScriptFile = "scripts.bin", RowFile = "rows.bin", BossRowFile = "rows-bosses.bin";
+    public const string ScriptFile = "scripts.bin", RowFile = "rows.bin", BossRowFile = "rows-bosses.bin", GameRowFile = "rows-games.bin";
     /// <summary>The kinds of rows and where they come from. A program of the kind "skill" is called combat/skill/ID.</summary>
     static readonly (string Kind, string Table)[] ScriptTables = [("skill", "skill"), ("effect", "instant_effect"), ("buff", "buff"), ("passive", "passive_skill"), ("dummy", "dummy"), ("projectile", "projectile"), ("charge", "skill_combo"), ("bar", "skill_transform"), ("level", "instant_effect_level_info")];
     // What a program does with the number behind it
@@ -26,7 +26,7 @@ static partial class Content
     /// <summary>Writes both files. Returns the buffs the programs of the classes know. The server also runs without them, so nothing here may stop it.</summary>
     static int[] ScriptContent(Source from, IEnumerable<int> skills, IReadOnlySet<int> groups, IEnumerable<int> passives, IEnumerable<int> ofEnemies)
     {
-        foreach (var old in new[] { ScriptFile, RowFile, BossRowFile }) try { File.Delete(Path.Combine(_dir, old)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        foreach (var old in new[] { ScriptFile, RowFile, BossRowFile, GameRowFile }) try { File.Delete(Path.Combine(_dir, old)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         try
         {
             if (from.Client == "" || from.Raw is null) return [];
@@ -48,6 +48,11 @@ static partial class Content
                 var theirs = ScriptRows(programs, kinds, all, ofEnemies, new HashSet<int>(), [], Choreography.Named().Concat(Stagings.Named).Concat(Fight.OfWaters));
                 File.WriteAllBytes(Path.Combine(_dir, BossRowFile), PackRows(theirs));
                 Program.Log($"The skills of the enemies know {string.Join(", ", theirs.Select(r => $"{r.Value.Count} {r.Key}"))} rows");
+                // The small games put other skills in place of somebody's own, and nobody learns those
+                var played = ScriptRows(programs, kinds, all, [], new HashSet<int>(), [], kinds["bar"].Keys.Select(b => ("bar", (int)b)).Concat(Play.Programs));
+                foreach (var (kind, known) in played) foreach (int id in known.Keys.Where(id => rows[kind].ContainsKey(id) || theirs[kind].ContainsKey(id)).ToArray()) known.Remove(id);
+                File.WriteAllBytes(Path.Combine(_dir, GameRowFile), PackRows(played));
+                Program.Log($"The bars of the small games know {string.Join(", ", played.Select(r => $"{r.Value.Count} {r.Key}"))} more rows");
             }
             catch (Exception e) when (e is not OutOfMemoryException) { Program.Log("The rows for the skills of the enemies cannot be read: " + e.Message); }
             Program.Log($"{programs.Count} programs of skills, with {string.Join(", ", rows.Select(r => $"{r.Value.Count} {r.Key}"))} rows");

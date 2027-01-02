@@ -223,5 +223,21 @@
         "countdownSeconds": 10,
         "waitSeconds": 30,
         "seals": 1
+    },
+    // Small games such as the flying competition, !play lists them. "ownGames": also those that never were in the original, like the Boss-Rush. "closed": words of games nobody can play.
+    // "waitSeconds": how long the last one who signed up waits for more. "prizes": what you give for a game, such as "race": [{ "item": 123, "count": 1, "place": 3 }], without "place" for everybody,
+    // with "points" for whoever has so many, in the Boss-Rush bosses. "rush": minutes of fighting, the level of equipment every boss is made for at least, and by how much each next one is harder.
+    "modes": {
+        "enabled": true,
+        "ownGames": false,
+        "closed": [],
+        "waitSeconds": 30,
+        "countdownSeconds": 10,
+        "prizes": {},
+        "rush": {
+            "minutes": 20,
+            "level": 0,
+            "harder": 0
+        }
     }
 }

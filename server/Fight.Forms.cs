@@ -53,7 +53,7 @@ sealed partial class Fight
         public void Reshape(long pid)
         {
             if (Closed) return;
-            var now = Own;
+            var now = _bars.GetValueOrDefault(pid) is not 0 and var own && SkillsOf(own).Length > 0 ? Own with { Bar = own } : Own;
             foreach (var b in F.Buffs.AllOf(pid))
             {
                 if (Library.Row("buff", b.Tid) is not { } row) continue;

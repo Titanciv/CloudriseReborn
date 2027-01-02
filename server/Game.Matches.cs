@@ -83,6 +83,7 @@ sealed partial class Game
     bool ArenaMessage(Connection c, int msg, object?[] a)
     {
         if (a.FirstOrDefault() is not long id || c.Selected is not { } me) return false;
+        if (Modes.Of(id) is { } mode) return ModeMessage(c, mode, msg, a);
         if (Matches.SearchOf(id) is not { } search)
         {
             if (msg != Finder.Join || !Matches.Battlefields.Contains((int)id)) return false;

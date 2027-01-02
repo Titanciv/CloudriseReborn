@@ -39,7 +39,8 @@ sealed partial class Game
                 var shares = _teams!.Share(_fight!.Credited(by));
                 lock (_world) foreach (var (pid, share) in shares) if (_online.TryGetValue(pid, out var o)) o.Defeated.Enqueue((enemy.Npc.Tid, enemy.Npc.Level, share * worth));
                 Spoils(enemy, shares);
-                if (enemy.Npc.Boss && _instances.ByUid(enemy.Scene) is { } copy) { _ = Unveil(copy, enemy); OpenGates(copy); }
+                if (_instances.ByUid(enemy.Scene)?.Contest is { } game) game.Hears(() => game.Play.Slain(enemy, by.Select(game.Of).OfType<Contestant>().LastOrDefault()));
+                if (enemy.Npc.Boss && _instances.ByUid(enemy.Scene) is { Contest: null } copy) { _ = Unveil(copy, enemy); OpenGates(copy); }
             },
             pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Place ?? PartnerOf(pid)?.At ?? _fight?.AllyOf(pid)?.At; },
             (pid, death, defeated) =>
@@ -49,7 +50,9 @@ sealed partial class Game
                 if (c is null) return;
                 c.Log("The character fell");
                 _ = Fallen(c, pid, death);
-                if (defeated && c.Place.Copy?.Match is null) _ = WearOut(c);
+                if (defeated && c.Place.Copy is not ({ Match: not null } or { Contest: not null })) _ = WearOut(c);
+                if (c.Place.Copy?.Contest is { } game && game.Of(pid) is { } fallen)
+                    game.Hears(() => { long by = fallen.BeatenBy; fallen.BeatenBy = 0; game.Play.Fell(fallen, by == 0 ? null : game.Of(by)); });
                 if (defeated && c.Place.Copy is { } inside && Dungeons.All.ContainsKey(inside.Book)) c.Happened.Enqueue(Achievements.DungeonFall);
             },
             pid => { lock (_world) return _online.GetValueOrDefault(pid)?.Stats ?? PartnerOf(pid)?.Outfit.Stats ?? _fight?.AllyOf(pid)?.Stats ?? Stats.Bare; },
@@ -116,6 +119,7 @@ sealed partial class Game
             c?.Post(World.ScriptFrame, Pickle.Pack(World.ChatMessage, 60L, "", $"Come back to the flag within {seconds} seconds, or the duel is lost", null));
         };
         _fight.Cooling = _cooldowns;
+        _fight.Recorded = (scene, record, key, value, pid) => _instances.ByUid(scene)?.Contest?.Show(Modes.Board.Value(record, pid, key), value);
         _fight.MealEnded = pid => _ = Task.Run(() => MealOver(pid));
         _fight.ToOthers = (scene, who, type, frame) => { lock (_world) foreach (var o in Viewers(who, scene)) if (o.Selected is not { } a || Pid(a) != who) o.Post(type, frame); };
         _fight.PlacesChanged = pid => _ = Task.Run(() => RenewBars(pid));
@@ -168,7 +172,7 @@ sealed partial class Game
     readonly SharedBank _shared;
     readonly AuctionHouse _auction;
     readonly Cooldowns _cooldowns = new();
-    public Task RunWorld(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMatches(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunSight(stop), RunReports(stop));
+    public Task RunWorld(CancellationToken stop) => Task.WhenAll(_fight.Run(stop), RunTeams(stop), RunTrades(stop), RunLessons(stop), RunEvents(stop), RunMatches(stop), RunContests(stop), RunMail(stop), RunGuilds(stop), RunDaylight(stop), RunAuction(stop), RunDungeons(stop), RunSight(stop), RunReports(stop));
 
     readonly HashSet<Task> _playing = [];
 

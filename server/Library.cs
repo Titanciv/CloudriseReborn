@@ -11,7 +11,7 @@ sealed class Library(Func<string, byte[]?> programOf, Func<string, int, Lua.Tabl
     {
         if (Content.Bytes(Content.ScriptFile) is not { } code || Content.Bytes(Content.RowFile) is not { } packed) return null;
         var programs = Content.UnpackScripts(code);
-        var files = new[] { packed, Content.Bytes(Content.BossRowFile) }.OfType<byte[]>().Select(Content.UnpackRows).ToArray();
+        var files = new[] { packed, Content.Bytes(Content.BossRowFile), Content.Bytes(Content.GameRowFile) }.OfType<byte[]>().Select(Content.UnpackRows).ToArray();
         Lua.Table? RowOf(string kind, int id)
         {
             foreach (var (texts, rows) in files) if (rows.GetValueOrDefault(kind)?.GetValueOrDefault(id) is { } row) return Content.UnpackRow(texts, row);

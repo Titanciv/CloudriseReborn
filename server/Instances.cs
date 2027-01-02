@@ -21,6 +21,8 @@ sealed class Instance(int uid, int map, int difficulty, string owner, Place entr
     public Progress? Progress;
     /// <summary>A match of two teams that is fought here, see Game.Matches.</summary>
     public Game.ArenaMatch? Match;
+    /// <summary>A small game that is played here, see Game.Modes.</summary>
+    public Game.Contest? Contest;
     /// <summary>A dungeon somebody has put together himself, null for all others.</summary>
     public Site? Site;
     /// <summary>The dungeon of the original whose rules count here: that of the map, 0 for one of somebody's own.</summary>

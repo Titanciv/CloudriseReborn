@@ -131,10 +131,13 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 
 | Phase | Priority | Task | Status | Depends on | Client checks |
 |---|---|---|---|---|---|
-| 6 | 2 | [EVT-001](Tasks/EVT-001.md) · Race along a flight course | backlog | [MOV-001](Tasks/MOV-001.md) | T47, K02 |
-| 6 | 2 | [EVT-002](Tasks/EVT-002.md) · Complete a parkour course | backlog | — | T48, K01 |
+| 6 | 2 | [EVT-001](Tasks/EVT-001.md) · Race along a flight course | review | — | T47, K02 |
+| 6 | 2 | [EVT-002](Tasks/EVT-002.md) · Complete a parkour course | review | — | T48, K01 |
+| 6 | 2 | [MIN-002](Tasks/MIN-002.md) · Give all small games one common frame | review | — | W82 |
+| 6 | 2 | [MIN-004](Tasks/MIN-004.md) · Drive hundreds off together | review | — | W84 |
 | 6 | 3 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal festivals | backlog | — | T50 |
 | 6 | 3 | [MIN-001](Tasks/MIN-001.md) · Identify playable card and leisure games | backlog | — | T25 |
+| 6 | 3 | [MIN-003](Tasks/MIN-003.md) · Run from boss to boss | review | — | W83 |
 
 ## Housing
 

@@ -478,6 +478,8 @@ sealed partial class Fight
                 ["GetCollectionByTID"] = (f, a) => Sides.Buttons.Contains((int)N(a, 1)) && f.S.F.SideOf(f.Real.Uid).Side != Sides.None ? true : null,
                 ["SetCollectionCD"] = (f, a) => { f.S.F.RestButton?.Invoke(f.Real.Uid, (int)N(a, 1), (int)Math.Clamp(D(a, 2), 0, 86_400_000)); return null; },
                 ["ShowActivityHint"] = (f, a) => { if (V(a, 1) is string text) f.S.F.Hinted?.Invoke(f.Real.Uid, text); return null; },
+                // The small games, see Fight.Modes.cs
+                ["SetTransFormBar"] = (f, a) => { f.S.ChangeBar(f.Real.Uid, N(a, 1), (int)N(a, 2)); return null; }, ["GetTransformBarSkill"] = (f, a) => f.S.SkillsOf(f.S.BarOf(f.Real.Uid)).ElementAtOrDefault((int)N(a, 1) - 1),
                 ["SwitchMapByTID"] = (_, _) => null, // only on a map this server does not have
                 ["GetEquipSuitesBonus"] = (f, _) => f.Real.Person?.Bonuses is { Length: > 0 } all ? Lua.Table.Of(Lua.Table.Of([.. all.Select(b => (object?)b.Aggregate(new Lua.Table(), (t, prop) => { t[prop] = 1L; return t; }))])) : new Lua.Table(),
                 ["GetPropertyValue"] = (f, a) => f.Property((int)N(a, 1)), ["SetPropertyValue"] = (f, a) => { f.Set((int)N(a, 1), V(a, 2)); return null; },

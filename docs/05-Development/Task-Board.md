@@ -75,13 +75,18 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 6 | 2 | [BIO-001](Tasks/BIO-001.md) · Apply the missing conditions to biographies | review | [REP-001](Tasks/REP-001.md), [COL-001](Tasks/COL-001.md), [ACH-001](Tasks/ACH-001.md), [FRI-001](Tasks/FRI-001.md), [ONL-001](Tasks/ONL-001.md) | W14, W21 |
 | 6 | 2 | [COL-002](Tasks/COL-002.md) · Hide the collectibles all over the world | review | [COL-001](Tasks/COL-001.md) | W75 |
 | 6 | 2 | [DYE-001](Tasks/DYE-001.md) · Dye clothing with crafted pigments | review | [FSH-001](Tasks/FSH-001.md) | T21 |
+| 6 | 2 | [EVT-001](Tasks/EVT-001.md) · Race along a flight course | review | — | T47, K02 |
+| 6 | 2 | [EVT-002](Tasks/EVT-002.md) · Complete a parkour course | review | — | T48, K01 |
 | 6 | 2 | [EXP-002](Tasks/EXP-002.md) · Show exploration progress and area rewards | review | — | T12 |
 | 6 | 2 | [EXP-004](Tasks/EXP-004.md) · Join public area quests | review | — | T14 |
 | 6 | 2 | [FRI-001](Tasks/FRI-001.md) · Build friendship with the masters | review | — | W14, W19 |
 | 6 | 2 | [FSH-002](Tasks/FSH-002.md) · Record catches in the fish book | review | [FSH-001](Tasks/FSH-001.md), [COL-001](Tasks/COL-001.md) | T19 |
+| 6 | 2 | [MIN-002](Tasks/MIN-002.md) · Give all small games one common frame | review | — | W82 |
+| 6 | 2 | [MIN-004](Tasks/MIN-004.md) · Drive hundreds off together | review | — | W84 |
 | 6 | 2 | [PET-001](Tasks/PET-001.md) · Feed and develop companions | review | — | T22, W07 |
 | 6 | 2 | [SOC-003](Tasks/SOC-003.md) · Choose portraits and avatars | review | — | T39 |
 | 6 | 2 | [TTL-001](Tasks/TTL-001.md) · Unlock and display titles | review | — | T31 |
+| 6 | 3 | [MIN-003](Tasks/MIN-003.md) · Run from boss to boss | review | — | W83 |
 | 6 | 3 | [ONL-001](Tasks/ONL-001.md) · Count the time online | review | — | W14, W18 |
 
 ## Ready
@@ -108,8 +113,6 @@ No tasks.
 | 5 | 3 | [GRP-004](Tasks/GRP-004.md) · Keep a fixed team | backlog | [GRP-002](Tasks/GRP-002.md) | T57 |
 | 5 | 3 | [PVP-005](Tasks/PVP-005.md) · Track PvP records and weekly awards | backlog | [PVP-003](Tasks/PVP-003.md) | T46 |
 | 5 | 3 | [PVP-006](Tasks/PVP-006.md) · Watch matches | backlog | [PVP-003](Tasks/PVP-003.md) | T58 |
-| 6 | 2 | [EVT-001](Tasks/EVT-001.md) · Race along a flight course | backlog | [MOV-001](Tasks/MOV-001.md) | T47, K02 |
-| 6 | 2 | [EVT-002](Tasks/EVT-002.md) · Complete a parkour course | backlog | — | T48, K01 |
 | 6 | 2 | [SOC-001](Tasks/SOC-001.md) · Connect player mentors and apprentices | backlog | — | T37 |
 | 6 | 2 | [SOC-002](Tasks/SOC-002.md) · Customize a visiting card | backlog | — | T38, W09 |
 | 6 | 3 | [ACT-002](Tasks/ACT-002.md) · Show upcoming activities and reset times | backlog | [ACT-001](Tasks/ACT-001.md) | T26 |

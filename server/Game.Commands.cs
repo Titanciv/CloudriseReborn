@@ -103,7 +103,7 @@ sealed partial class Game
 
     async Task Command(Connection c, string line, CancellationToken stop)
     {
-        if (await GuildCommand(c, line, stop) || await LeaveCommand(c, line, stop) || await CompassCommand(c, line, stop) || await StoryCommand(c, line, stop) || await SideCommand(c, line, stop) || await ArenaCommand(c, line, stop) || await BiographyCommand(c, line, stop) || await AstralCommand(c, line, stop) || await HintCommand(c, line, stop) || await WarningCommand(c, line, stop) || await TrialCommand(c, line, stop) || await ResidenceCommand(c, line, stop)) return;
+        if (await GuildCommand(c, line, stop) || await LeaveCommand(c, line, stop) || await PlayCommand(c, line, stop) || await CompassCommand(c, line, stop) || await StoryCommand(c, line, stop) || await SideCommand(c, line, stop) || await ArenaCommand(c, line, stop) || await BiographyCommand(c, line, stop) || await AstralCommand(c, line, stop) || await HintCommand(c, line, stop) || await WarningCommand(c, line, stop) || await TrialCommand(c, line, stop) || await ResidenceCommand(c, line, stop)) return;
         if (!MayCommand(c)) { c.Log("Command refused, the account is not an administrator"); return; }
         if (!c.InWorld || c.Selected is null || line.Length > 500) return;
         var w = line[1..].Split(' ', StringSplitOptions.RemoveEmptyEntries);

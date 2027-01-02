@@ -136,6 +136,7 @@ sealed partial class Game
     async Task Fallen(Connection c, long pid, long death)
     {
         if (c.Place.Copy?.Match is not null) { await Tell(c, "You get up again with the next round.", CancellationToken.None); return; }
+        if (c.Place.Copy?.Contest is { Play.RisesAfter: var rises }) { await Tell(c, rises > 0 ? "You get up again in a moment." : "You are out of this game.", CancellationToken.None); return; }
         int patience = LongestFall;
         bool copy = c.Place.Copy is { Map: not HomeRules.Map };
         // Holds the gate, so that a late message does not open the window again after the player has risen.

@@ -531,6 +531,8 @@ sealed partial class Fight
                 // The zones of the maps are not in the client. Those of a boss are the place he fights at.
                 ["GetActorsByTrigger"] = (t, _) => Lua.Table.Of([.. t.S.Near(t.Who, 3, t.Who.Spot, 6000, 0)]),
                 ["SetCustomValue"] = (t, a) => { if (a.Length > 2) t.S._sceneNotes[(t.Who.Scene, Figure.Key(a, 1, a.Length - 1))] = a[^1]; return null; }, ["GetCustomValue"] = (t, a) => Figure.Key(a, 1, a.Length) is var key && t.S._sceneNotes.TryGetValue((t.Who.Scene, key), out var noted) ? noted : Figure.Counted(key),
+                ["SetRecordCustomValue"] = (t, a) => { t.S.Record(t.Who.Scene, T(a, 1), T(a, 2), V(a, 3), N(a, 4)); return null; }, ["GetRecordCustomValue"] = (t, a) => t.S.RecordOf(t.Who.Scene, T(a, 1), T(a, 2), N(a, 3)),
+                ["GetRecordPlayerList"] = (t, _) => t.S.Recorded(t.Who.Scene),
                 ["GetAttachedGroundZ"] = (t, a) => t.Who.Ground(SpotOf(V(a, 1)) ?? t.Who.Spot).Z, ["SetFightNpcFightPos"] = (_, _) => null,
                 // Floors and walls of the map, see Footing.cs
                 ["SetSpanMask"] = (t, a) => { t.S.F.SetFloor(t.Who.Map, t.Who.Scene, (int)N(a, 1), true); return null; }, ["UnSetSpanMask"] = (t, a) => { t.S.F.SetFloor(t.Who.Map, t.Who.Scene, (int)N(a, 1), false); return null; },

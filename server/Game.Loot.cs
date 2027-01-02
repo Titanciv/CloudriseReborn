@@ -27,6 +27,7 @@ sealed partial class Game
     {
         int difficulty = _instances.DifficultyOf(enemy.Scene); // 0 outside of dungeons
         TellReturn(enemy);
+        if (_instances.ByUid(enemy.Scene)?.Contest is not null) return; // a small game has prizes of its own
         if (enemy.Npc.Event) CountEvent(enemy.Npc.Uid, shares.Keys);
         if (Spirits.Of(enemy.Npc.Uid) is not null)
         {

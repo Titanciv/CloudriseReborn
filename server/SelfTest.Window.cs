@@ -280,6 +280,10 @@ static partial class SelfTest
             bool free = !Config.Now.Dungeons.LootLimits && !(await Look()).GetProperty("rules").GetProperty("limits").GetBoolean();
             await Want(new { @do = "limits", on = true });
             Expect(free && Config.Now.Dungeons == usualRules && usualRules.LootLimits, "Spielleitung: Beute einmal am Tag oder in der Woche, oder jedes Mal");
+            await Want(new { @do = "games", on = true });
+            bool open = Config.Now.Modes.OwnGames && (await Look()).GetProperty("rules").GetProperty("games").GetBoolean();
+            await Want(new { @do = "games", on = false });
+            Expect(open && !Config.Now.Modes.OwnGames, "Spielleitung: eigene Minispiele an und aus");
             Expect((await Want(new { @do = "line", text = "!who" })).Any(s => s.Contains("2 online")) && await Want(new { @do = "line", text = "ohne Ausrufezeichen" }) is ["This cannot be done"] && await Want(new { @do = "unsinn", who = both }) is ["This cannot be done"]
                 && (await Ask("/api/game", new { @do = "place", id = "x" })).Status == 400, "Spielleitung: Befehle gehen, Unsinn nicht");
 

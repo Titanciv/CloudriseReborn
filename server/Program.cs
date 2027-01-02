@@ -76,6 +76,7 @@ static class Program
             OwnPortals.Open(data);
             GuildSides.Open(data);
             Matches.Open(data);
+            Rush.Open(data);
             if (int.TryParse(Opt("--port", ""), out int wanted)) config = config with { Port = wanted };
             if (int.TryParse(Opt("--login-port", ""), out int wantedLogin)) config = config with { LoginPort = wantedLogin };
             if (config.Lan && !args.Contains("--lan") && !args.Contains("--internet") && !args.Any(a => a is "--check-config" or "--start-info" or "--find-client" or "--selftest" or "--bot"))

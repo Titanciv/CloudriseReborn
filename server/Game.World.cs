@@ -203,6 +203,7 @@ sealed partial class Game
                 TellCompass(c);
                 await SendWorldBosses(c, stop, arriving: true);
                 await SendArena(c, stop);
+                await SendContest(c, stop);
                 await ArriveAtEvents(c, stop);
                 await c.Send(stop, Talents.All, pid, Talents.List(Learn(c)));
                 var pages = c.Selected![IStorage.PreferenceKey] as LuaTable;

@@ -12,7 +12,9 @@ sealed partial class Game
 
     static double WayTo(Place at, Quests.Npc n) => Math.Sqrt(Math.Pow(at.X - n.X, 2) + Math.Pow(at.Y - n.Y, 2));
     /// <summary>Whether somebody at this place has this enemy from the beginning.</summary>
-    internal static bool InSight(Place at, Quests.Npc n) => at.Copy is not null || n.From != Origin.Here || !Crowded.Value.Contains(at.Map) || WayTo(at, n) < ComesIntoSight;
+    internal static bool InSight(Place at, Quests.Npc n) => n.From != Origin.Here || !IsFull(at) || WayTo(at, n) < ComesIntoSight;
+    /// <summary>An open map the tables of the original fill, or a small game with hundreds of enemies.</summary>
+    static bool IsFull(Place at) => at.Copy is { } copy ? copy.Contest?.IsCrowded == true : Crowded.Value.Contains(at.Map);
 
     async Task RunSight(CancellationToken stop)
     {
@@ -21,7 +23,7 @@ sealed partial class Game
         try
         {
             while (await clock.WaitForNextTickAsync(stop))
-                foreach (var c in SignedIn().Where(c => c.InWorld && c.Selected is not null && c.Place.Copy is null && Crowded.Value.Contains(c.Place.Map)))
+                foreach (var c in SignedIn().Where(c => c.InWorld && c.Selected is not null && IsFull(c.Place)))
                     try { LookAround(c); } catch (Exception e) when (e is not OperationCanceledException) { Program.Log("Enemies nearby: " + e); }
         }
         catch (OperationCanceledException) { }

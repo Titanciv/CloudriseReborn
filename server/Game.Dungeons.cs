@@ -273,7 +273,7 @@ sealed partial class Game
     }
 
     /// <summary>Whether the player may stay where it is. Administrators who followed a player may.</summary>
-    static bool Belongs(Connection c, Instance copy) => !copy.Closed && (copy.Map == HomeRules.Map || copy.Owner == OwnerOf(c) || copy.Owner == OwnerOf(Pid(c.Selected!)) || c.Guest == copy || copy.Match?.Of(Pid(c.Selected!)) is not null);
+    static bool Belongs(Connection c, Instance copy) => !copy.Closed && (copy.Map == HomeRules.Map || copy.Owner == OwnerOf(c) || copy.Owner == OwnerOf(Pid(c.Selected!)) || c.Guest == copy || copy.Contest?.Of(Pid(c.Selected!)) is not null || copy.Match?.Of(Pid(c.Selected!)) is not null);
 
     async Task RunDungeons(CancellationToken stop)
     {
@@ -297,7 +297,7 @@ sealed partial class Game
             try
             {
                 if (!c.InWorld || c.Selected is null || c.Place.Copy != copy) continue;
-                if (Scenes.TryGetValue(copy.Book, out var scenes))
+                if (copy.Contest is null && Scenes.TryGetValue(copy.Book, out var scenes))
                 {
                     await WatchScenes(c, stop);
                     foreach (var scene in scenes.Where(s => s.Near is null && !Released(copy, s.Name)))

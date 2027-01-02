@@ -32,6 +32,7 @@ sealed record Config
     public CoinMerchants Merchants { get; init; } = new();
     public Professions Crafting { get; init; } = new();
     public Matches.Settings Arena { get; init; } = new();
+    public Modes.Settings Modes { get; init; } = new();
     public HiddenRules Collections { get; init; } = new();
     public GuildRates Guild { get; init; } = new();
 
@@ -288,6 +289,7 @@ sealed record Config
         Need(Shop is not null && new[] { Shop.StartCoins, Shop.QuestCoins, Shop.EnemyCoins }.All(n => n is >= 0 and <= 1_000_000), "the coins under shop must be between 0 and 1000000");
         Need(Arena is { Rounds: >= 1 and <= 5, RoundSeconds: >= 30 and <= 1800, CountdownSeconds: >= 3 and <= 60, WaitSeconds: >= 0 and <= 600, Seals: >= 0 and <= 100 },
             "arena needs rounds 1 to 5, roundSeconds 30 to 1800, countdownSeconds 3 to 60, waitSeconds 0 to 600 and seals 0 to 100");
+        Need(Modes is { Sensible: true }, "modes has a value out of range: waitSeconds 0 to 600, countdownSeconds 3 to 60, closed and prizes as lists, a prize with item and count 1 to 9999, rush with minutes 1 to 240, level 0 to 390 and harder 0 to 50");
         Need(Collections is not null, "collections needs onMap, true or false");
         Need(Crafting is { GatherSeconds: >= 0 and <= 60, GatherAmount: >= 1 and <= 99, RegrowSeconds: >= 0 and <= 86_400, RarePercent: >= 0 and <= 100, NodesPerKind: >= 1 and <= CloudriseReborn.Crafting.MostNodes },
             "crafting needs gatherSeconds 0 to 60, gatherAmount 1 to 99, regrowSeconds 0 to 86400, rarePercent 0 to 100 and nodesPerKind 1 to 30");

@@ -4,6 +4,13 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- New: **Small games** Race through the rings in the sky, collect balls on a run through the clouds or drive hundreds of sailors out of their camps, alone or with others. Type `!play`.
+  - One [common frame](docs/03-Systems/Modes.md) for all of them: signing up by command or with the client's own search (`arena_queue`), a copy of the map, countdown, board, places, prizes of the host, way back. A game is one class in one file, with a guide for whoever wants to add one. MIN-002, MIN-004, EVT-001, EVT-002, W82, W84, T47, T48.
+  - Board by values of the map (490), large letters and countdown by 714, a bar of other skills by `SetTransFormBar`. Export 157 adds `modes.json`, and `rows-games.bin` with the skills of all games that are still to come.
+
+- New: **Boss-Rush, for servers that want it** Twenty minutes, one boss after the other on extreme, and a list of the best groups of the week.
+  - Our own, never in the original, so it is off until the host sets `modes.ownGames`. 36 fights of 12 dungeons, the order of a week is the same on every server, `!play rush 3 7 12` takes only those one chooses. MIN-003, W83.
+
 - New: **Bridges, tiles and doors hold** You no longer fall through a bridge of light or the floor of a boss, and a closed door is closed.
   - Every floor in the heights of a map has a number, and all but the ground and the water are only firm for a client after the server has named them (frame 25). It never did. [Switched floors](docs/03-Systems/Footing.md), W81.
   - Numbers come from the figures in the tables of the original (`relate_hmap_mask`), from the programs of skills and buffs (`SetSpanMask` and the like) and from the heights themselves: a plate over nothing is a bridge, a wall waits until somebody asks for it. The third boss of Wild Demon Isle has his 52 tiles and tears eleven of them away.

@@ -172,6 +172,7 @@ sealed partial class Game
                 NoteDefeat(match, loser, winner);
                 return;
             }
+            if (loser.Place.Copy?.Contest is { } game) { if (game.Of(who) is { } fallen) fallen.BeatenBy = by; return; }
             foreach (long pid in helped) _online.GetValueOrDefault(pid)?.Victories.Enqueue(loser.Place.Map); // everybody who has hit him counts it
         }
         Say(loser, $"{NameOf(winner)} of {Sides.Plain(SideOf(winner))} has defeated you.");
