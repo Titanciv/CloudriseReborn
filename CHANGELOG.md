@@ -8,6 +8,7 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
   - Optional: for a server that has the tables of the original server as a second source. They come from an installed Chinese live client, or as `data/original.zip` or finished content from somebody who has one. Nothing of them is part of this project, and without them everything stays as it was. [Tables of the original server](docs/03-Systems/Original-Tables.md).
   - 6691 enemies on 164 maps, 206 ways with their formations, 118 areas of boss fights, 4793 ways of fighting: a usual attack, skills with their first time, pause, distance and conditions, how far somebody looks and follows. Files in `bosses/` come first. Export 155. D98, D99, W77.
   - On an open map with more than 120 of them a player has those within 100 m, so the client never loads hundreds at once.
+  - One enemy of the Imperial Garden (5406) keeps his former blow: the jar of poison his row names does nothing here yet (`Fight.Habits.cs`).
 
 - New: **A dungeon counts like the original** Strong enemies fill the bar faster than weak ones, and the bosses count as well.
   - Points, needed points and weights of `pubquest_target`, the chests stand at its places. Only with the same tables, D98.

@@ -17,7 +17,9 @@ sealed partial class Fight
 
     /// <summary>The same for the blows themselves. Null if the content does not say what any of his skills does, then he strikes as somebody the table does not know.</summary>
     Origin.Habit? BlowsOf(Enemy e) => HabitOf(e) is { } habit && (habit.Basic < 0 || Described(habit.Basic) || habit.Skills.Any(s => Described(s.Skill))) ? habit : null;
-    static bool Described(int skill) => skill > 0 && (Combat.HitsOf(skill) is not null || Combat.TimeOf(skill) is not null);
+    static bool Described(int skill) => skill is > 0 and not JarOfPoison && (Combat.HitsOf(skill) is not null || Combat.TimeOf(skill) is not null);
+    /// <summary>The usual attack of enemy 5406 in the Imperial Garden calls a jar that bursts. It does nothing here yet, so he strikes the way he did before.</summary>
+    const int JarOfPoison = 400158;
 
     /// <summary>What he does next by the table: a skill and on whom. Null if the usual attack is next, which needs his target close enough.</summary>
     (Combat.Attack Attack, (long Pid, Place At, double Way) Target)? ByHabit(Enemy e, Origin.Habit habit, Combat.Attack[] own, (long Pid, Place At, double Way) target, long now)

@@ -247,7 +247,11 @@ static partial class SelfTest
                 places[1] = At(77, 5000); places[2] = At(77, 90000);
                 strolls.NextStroll = 1;
                 steps.Clear(); casts.Clear();
-                await Comes(() => updates.Any(u => u.SequenceEqual(World.Pace(990010, 0.25))) && forward.Contains(990010));
+                await Comes(() =>
+                {
+                    if (strolls.Goal is null) strolls.NextStroll = 1; // now and then it only wants to go a hand's breadth
+                    return updates.Any(u => u.SequenceEqual(World.Pace(990010, 0.25))) && forward.Contains(990010);
+                });
                 Expect(strolls.Attackers.Count == 0 && steps.Any(p => p.Uid == 990010), "ein Gegner geht umher, solange niemand nah ist");
                 Expect(forward.Contains(990010), "und zwar vorwärts auf dem Boden, sonst fehlt die Laufbewegung");
                 Expect(updates.Any(u => u.SequenceEqual(World.Pace(990010, 0.24))) && updates.Any(u => u.SequenceEqual(World.Pace(990010, 0.25))), "das Tempo ändert sich kurz nach dem Losgehen, erst dann beginnt die Bewegung");
