@@ -27,6 +27,7 @@ sealed partial class Guilds
     static Guild Fresh(Guild g)
     {
         if (g.Day != Today) g = g with { Day = Today, DayExp = 0 };
+        if (g.Week != ThisWeek) Rankings.EndWeek(g.Week, g.Id, g.Name, g.Activity);
         if (g.Week != ThisWeek) g = g with { Week = ThisWeek, Activity = 0, Tasks = new Dictionary<int, long>(), Kind = g.NextKind is 1 or 2 ? g.NextKind : g.Kind, NextKind = 0, Members = [.. g.Members.Select(m => m with { Points = 0 })] };
         return g;
     }

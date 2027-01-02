@@ -92,6 +92,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 6 | 3 | [MIN-003](Tasks/MIN-003.md) · Run from boss to boss | review | — | W83 |
 | 6 | 3 | [MIN-005](Tasks/MIN-005.md) · Throw snowballs at each other | review | — | W85 |
 | 6 | 3 | [ONL-001](Tasks/ONL-001.md) · Count the time online | review | — | W14, W18 |
+| 6 | 3 | [RANK-001](Tasks/RANK-001.md) · Display rankings | review | — | T32 |
 
 ## Ready
 
@@ -125,7 +126,6 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 6 | 3 | [EVT-004](Tasks/EVT-004.md) · Investigate seasonal festivals | backlog | — | T50 |
 | 6 | 3 | [FSH-003](Tasks/FSH-003.md) · Compete in fishing matches | backlog | [FSH-001](Tasks/FSH-001.md) | T20 |
 | 6 | 3 | [MIN-001](Tasks/MIN-001.md) · Identify playable card and leisure games | backlog | — | T25 |
-| 6 | 3 | [RANK-001](Tasks/RANK-001.md) · Display rankings | backlog | — | T32 |
 
 ## Operations
 

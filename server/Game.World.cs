@@ -66,8 +66,9 @@ sealed partial class Game
                         await AgendaVictory(c, kind, stop);
                         GuildHunt(c, kind);
                         await Achieve(c, d => d.Count(Achievements.Enemy(kind)), stop);
-                        if (c.Place.Copy is { } fought && Dungeons.All.ContainsKey(fought.Map)) 
+                        if (c.Place.Copy is { } fought && Dungeons.All.ContainsKey(fought.Map))
                         {
+                            Interlocked.CompareExchange(ref fought.Begun, Environment.TickCount64, 0);
                             await Achieve(c, d => d.Reach(Achievements.Boss(fought.Map, fought.Difficulty, kind), 1), stop);
                             if (fought.Progress is null && IsCleared(fought)) await Achieve(c, d => d.Reach(Achievements.Dungeon(fought.Map, fought.Difficulty), 1), stop); // raids do not count in percent
                             if (fought.Progress is null && IsCleared(fought)) await CountRun(c, fought, stop);

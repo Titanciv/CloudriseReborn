@@ -42,6 +42,8 @@ interface IStorage : IDisposable
     Dictionary<long, Person> People(IEnumerable<long> pids);
     /// <summary>All characters whose name contains the text, best ones first.</summary>
     List<Person> Search(string name, int most);
+    /// <summary>Those with the highest level, by their experience if it is the same.</summary>
+    List<Person> Highest(int most);
 
     // ---- letters, see <see cref="Mail"/>. Read anew each time, also what is not written yet.
 

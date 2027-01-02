@@ -46,6 +46,23 @@ RevivePanel.Open uses szNotice and button tables with bIsEnable, szText, dwCD an
 
 The 467 registry in Game.Windows accepts only registered script/function pairs. ModifyQuest, OnHomeOperationGuide, OnHomeOpenCraftFrame and OnHomeOpenHotkeyFrame are accepted without changing state. AcceptGuideQuest requires 4875 and exactly the two successors 4876 and 4877. Eligibility is checked separately. See [housing](Housing.md) and [dungeon entry](Finder.md).
 
+## Rankings
+
+Read from `modules/ranklist` and `addons/RankList`, not seen in the real client yet. What a list is, see [Rankings](../03-Systems/Rankings.md).
+
+| ID | Sender | Content |
+|---|---|---|
+| 409 | Client | Asks for all lists when the window opens |
+| 714 | Server | RankList, OnRankHeader(nil, nil, nil, tree). The original sends its table packed (574), this is what the client makes of it: {name, {ID, name, tableHeaderList}, ...} for each group |
+| 275 | Client | List, page, chosen filter, ... |
+| 764 | Server | Page, pages, lines, list, nothing. 15 lines a page |
+| 467 | Client | `scripts/common/ranklist/get_ranklist_info.lua`, GetRankListItemBySubjectUID(list, kind, global, show it) |
+| 714 | Server | RankList, OnUpdateMyRankInfo(found, list, place, show it) |
+
+`tableHeaderList` is a list of columns and has object_type (0 player, 1 group, 2 alliance). A column has index (its place in a line), orderIndex, type (1 name, 2 value, 3 word), text, weight (part of the width) and format (`TIME_HOUR` and `DATE` in milliseconds). A line: 1 place, 2 number of the player or alliance, 3 name, or for a group {[player] = {name, vocation}}, 4 class, 5 to 7 values, 8 to 13 words.
+
+Only numbers the window knows may be used, any other stops it with an error.
+
 ## Lessons
 
 Read from the client scripts, not seen in the real client yet. Script `scripts/common/skilltrain/lesson.lua`, module SkillTrain.

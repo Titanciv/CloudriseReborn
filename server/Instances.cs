@@ -34,6 +34,8 @@ sealed class Instance(int uid, int map, int difficulty, string owner, Place entr
     public bool HasSeen(string scene) => _seen.ContainsKey(scene);
     /// <summary>Since when the bosses before a cutscene have been defeated.</summary>
     public readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> Ready = [];
+    /// <summary>When the first enemy fell, in ticks, 0 before. From then on the clock for the rankings runs.</summary>
+    public long Begun;
 }
 
 /// <summary>All copies of maps. It knows nothing about dungeons: what stands on a copy and who may enter is up to the caller.</summary>

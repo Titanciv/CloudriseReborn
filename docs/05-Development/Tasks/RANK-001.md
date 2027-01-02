@@ -1,20 +1,20 @@
 ---
 id: RANK-001
 type: task
-system: Windows
+system: Rankings
 area: Rewards
 phase: 6
 after: []
-status: backlog
+status: review
 priority: 3
 tests: [T32]
-updated: 2026-12-29
+updated: 2027-01-02
 ---
 # Display rankings
 
-[Windows](../../03-Systems/Windows.md) · [Roadmap](../../ROADMAP.md) · [Client checks](../../CLIENT-TESTS.md)
+[Rankings](../../03-Systems/Rankings.md) · [Roadmap](../../ROADMAP.md) · [Client checks](../../CLIENT-TESTS.md)
 
-Identify one ranklist category with measurable scores, tie rules and a known period.
+The window has its lists: level, alliances, dungeons, raids and the Boss Rush. Automated players asked for all of them, finished a dungeon and found their own place. The real client has not shown it yet.
 
 ## Acceptance
 

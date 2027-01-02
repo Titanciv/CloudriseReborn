@@ -101,7 +101,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 6 | 3 | [ACT-002](Tasks/ACT-002.md) · Show upcoming activities and reset times | backlog | [ACT-001](Tasks/ACT-001.md) | T26 |
 | 6 | 3 | [BOOK-001](Tasks/BOOK-001.md) · Collect and read books | backlog | [COL-001](Tasks/COL-001.md) | T24 |
 | 6 | 3 | [ONL-001](Tasks/ONL-001.md) · Count the time online | review | — | W14, W18 |
-| 6 | 3 | [RANK-001](Tasks/RANK-001.md) · Display rankings | backlog | — | T32 |
+| 6 | 3 | [RANK-001](Tasks/RANK-001.md) · Display rankings | review | — | T32 |
 
 ## Social and guilds
 

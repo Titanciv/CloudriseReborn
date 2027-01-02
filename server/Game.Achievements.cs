@@ -46,6 +46,7 @@ sealed partial class Game
     async Task CountRun(Connection c, Instance copy, CancellationToken stop)
     {
         GuildRun(copy);
+        RankRun(copy);
         if (!Dungeons.IsRaid(copy.Book) && copy.See($"counted/{Pid(c.Selected!)}")) await Achieve(c, d => d.Count(Achievements.SmallDungeon), stop);
     }
 

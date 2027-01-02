@@ -4,6 +4,10 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- New: **Rankings** See who has the highest level, which alliance was busiest this week, and how fast your group was in each dungeon.
+  - The window RankList asks (409, 275, 467) and gets [lists of the server](docs/03-Systems/Rankings.md): level, alliances, the twelve small dungeons, raids with the fastest and the first group, the Boss Rush of the week. RANK-001, T32.
+  - A run counts from the first enemy to the end, not in story mode and not with the help of an administrator. Kept in `data/rankings.json`.
+
 - New: **Quests ask for what they asked for in the western version** The tracker says what to do, you collect or defeat as many as it wants, read letters and use talismans, and the marks lead to the right place.
   - Only with the [tables of the original](docs/03-Systems/Quests.md#as-in-the-original). Export 160 puts 2914 lines, 800 exact places, 531 goals that want several and 140 things to use into the quests. 129 quests could be handed in at once before, 70 of them of the main story. `quests.counts` false makes everything count once.
   - The bar has the words and the time of the original, and the figure kneels, searches or reads meanwhile (579, rows of `sing_actions`). What a quest lends lies in the part of the bag for quests and is gone with it. QST-005, W87 to W90.

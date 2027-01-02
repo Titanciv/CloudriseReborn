@@ -272,6 +272,7 @@ sealed partial class Game
             await AstralMessage(c, msg, a, stop) ||
             await InspectMessage(c, msg, a, stop) ||
             await TitleMessage(c, msg, a, stop) ||
+            await RankMessage(c, msg, a, stop) ||
             await PortraitMessage(c, msg, a) ||
             await TeamMessage(c, msg, a, stop) ||
             c.InWorld && DropMessage(c, msg, a) ||

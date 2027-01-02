@@ -64,6 +64,7 @@ Implementation describes scope. Linked test IDs may include other systems. Consu
 | [Programs](../03-Systems/Programs.md) | partial | K05, K09, K10, K54, K56, K57, K58, K59, K60, K70, K72, K73, K74, K77, K78, K79, K80, T03, D08, D57, K81, K18, T02, K88 |
 | [PvP](../03-Systems/PvP.md) | partial | K08, S08, S54, T44, T56 |
 | [Quests](../03-Systems/Quests.md) | partial | W87, W88, W89, W90, W91, W01, W02, W10, W11, W12, W13, W14, W16, W17, W18, W19, W52, W53, W64, W20, W21, W22 |
+| [Rankings](../03-Systems/Rankings.md) | implemented | T32 |
 | [Reputation](../03-Systems/Reputation.md) | partial | W15, W14, K20 |
 | [Runes](../03-Systems/Runes.md) | implemented | K94 |
 | [Shop](../03-Systems/Shop.md) | partial | W03, W04, W05, W73 |

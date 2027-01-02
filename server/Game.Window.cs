@@ -245,6 +245,8 @@ sealed partial class Game
 
         string[] alone = ["dungeon", "again", "boss", "phase", "slay", "strength", "health", "trust", "walk", "limits", "games", "planned", "fit", "say", "line", "test", "dummy", "size", "times", "arena", "wall", "look", "portal", "queue", "own"];
         if (who.Length == 0 && !alone.Contains(o.Do) && !(o.Do == "buff" && o.Strong)) return ["Nobody is chosen who is on a map right now"];
+        if (o.Do is "heal" or "safe" or "boss" or "phase" or "slay" or "strength" or "health" or "size" or "wall" or "arena" or "buff")
+            foreach (var c in who.Append(me)) c.Place.Copy?.See(Helped); // as with the commands, such a run does not stand in the rankings
         switch (o.Do)
         {
             case "ready": await ForEach(who, stop, async c => said.Add(await Prepare(c, o.Id, WayFor(c), o.Strong, stop))); break;

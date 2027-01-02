@@ -109,6 +109,7 @@ sealed partial class Game
         var w = line[1..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (w.Length == 0) return;
         c.Log($"Command from {c.Account}: {Pickle.Dump(line)}");
+        if (w[0] is not ("help" or "who" or "where" or "find" or "announce" or "reports")) c.Place.Copy?.See(Helped); // such a run does not stand in the rankings
         string From(int i) => string.Join(' ', w.Skip(i));
         Task Say(string text) => Tell(c, text, stop);
         Task Usage(string name) => Say("Use: " + Help.First(h => h.Name == name).Text);

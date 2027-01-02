@@ -58,6 +58,7 @@ sealed partial class Game
         [(TreasureHover, "OnTreasureInit")] = ThingsButton,
         [(HomeScript, "PlayerTransport")] = HomeTravelButton,
         [("scripts/activities/guide.lua", "AcceptGuideQuest")] = AcceptHomeGuide,
+        [(Rankings.Script, "GetRankListItemBySubjectUID")] = OwnRank,
         [(HomeScript, "PlayerWaterSoil")] = WaterButton,
         [(HomeScript, "PlayerHomeUnStuck")] = (c, v, stop) => HomeOnly(true, () => HomeUnstuck(c, stop)),
         [(HomeScript, "PlayerClearDecorations")] = (c, v, stop) => HomeOnly(true, () => ClearHome(c, stop)),

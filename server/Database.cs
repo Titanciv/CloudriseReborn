@@ -1593,6 +1593,11 @@ sealed class Database : IStorage
         return found;
     }
 
+    public List<Person> Highest(int most)
+    {
+        lock (_reading) return [.. Rows(_read, PersonColumns + "ORDER BY level DESC, experience DESC, id LIMIT @0", (long)most).Select(ToPerson)];
+    }
+
     public List<Person> Search(string name, int most)
     {
         var open = Unwritten();
