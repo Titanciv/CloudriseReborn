@@ -2,7 +2,7 @@
 id: SYS-BATTLE-COMPANIONS
 type: system
 implementation: partial
-reviewed_at: 2027-01-01
+reviewed_at: 2027-01-02
 source_digest: dc7a3b2353fcd53f7f21969c6a3ebe2c7f1c732ec34cd89723d31d0fc43face0
 review_interval_days: 30
 sources: [server/Allies.cs, server/Game.Allies.cs, server/Fight.Allies.cs, server/Content.Allies.cs]

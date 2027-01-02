@@ -2249,7 +2249,7 @@ static partial class Content
             if (groundOf(x.Map)?.At(at[0], at[1]) is { } below) Put(x, [at[0], at[1], below[2]], Num(Sub(shot, "tOri"), 1L) + 180, "camera");
         }
         foreach (var x in talks)
-            if (AreaOf(t, x.Map, x.Tid) is var (ax, ay) && groundOf(x.Map)?.At(ax, ay) is { } below) Put(x, [ax, ay, below[2]], 0, "area");
+            if (AreaOf(t, x.Map, x.Tid) is var (ax, ay) && groundOf(x.Map)?.SpotAt(ax, ay) is { } spot) Put(x, [spot[0], spot[1], spot[2]], 0, "area"); // the middle itself can be inside a building or a rock
     }
 
     /// <summary>

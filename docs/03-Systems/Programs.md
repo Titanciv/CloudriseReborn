@@ -2,8 +2,8 @@
 id: SYS-PROGRAMS
 type: system
 implementation: partial
-reviewed_at: 2027-01-01
-source_digest: 291572718c071d770b0632367ddf5c5f4d8847c5c7ac46f26f82f5efddd01291
+reviewed_at: 2027-01-02
+source_digest: f5881de64d2385595d6103003426a2e69535458b3d3e6615bb70ea79dab9a899
 review_interval_days: 30
 sources: [server/Fight.Hearts.cs, server/Fight.Rescue.cs, server/Fight.Stealth.cs, server/Fight.Ties.cs, server/Fight.Together.cs, server/Lua.cs, server/Library.cs, server/ClientScripts.cs, server/Content.Scripts.cs, server/Fight.Stage.cs, server/Fight.Acts.cs, server/Fight.Figures.cs, server/Fight.Things.cs, server/Fight.Shots.cs, server/Fight.Scripted.cs, server/Fight.Forms.cs, server/Fight.Rows.cs, server/Fight.Creatures.cs, server/TinyMt.cs, server/LuaPatterns.cs]
 tests: [K05, K09, K10, K54, K56, K57, K58, K59, K60, K70, K72, K73, K74, K77, K78, K79, K80, T03, D08, D57, K81, K18, T02, K88]
@@ -197,6 +197,8 @@ Class 5 calls NPC 10000115 with two skills. 1063024 sends one after an enemy, wh
 ## Animals of the summoners
 
 Class 4 calls Golden Feather (1053003, 6 seconds), Stone Pylon (1053001, 18) and Spirit Beaver (1053002, 10). Each is a thing of the table `dummy` without a model of its own. A buff on it brings the model on the client and makes it use a skill at intervals. Everything said about a thing has to go to those who see its master, because clients got to know it that way. The program on the client does not start these skills, so the server announces each as frame 15 with the values it was given. The bird marks its target with a seal and slows it. Its description in 2.1 names no damage, an older one did. Pylon and beaver need a free place that comes back after some seconds.
+
+What a thing carries ends with it. Until 2027-01-01 such a buff without an end of its own went on after the animal had gone: it struck on unseen, and its master stayed in a fight for good, however far away. Scenes and journeys of the story wait for the end of a fight, so the story stood still, and mounting and recovery were blocked as well. A beast that walks with its master forgets a target that has fallen or is more than 50 m from him. That distance is our own choice.
 
 Pylon and beaver share one place on the bar. With Radiant Skylight (1050105, choice 501 from level 46) it holds the pylon, with glyph 572 (passive 1532) the beaver instead. With Eastern Sun (1050104) it holds the skill that calls Mingshi. The owner saw the bird and the beaver in the client on 2026-12-31, both hard to see. The pylon is self-test only.
 

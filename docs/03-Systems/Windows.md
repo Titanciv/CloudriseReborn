@@ -2,7 +2,7 @@
 id: SYS-WINDOWS
 type: system
 implementation: partial
-reviewed_at: 2027-01-01
+reviewed_at: 2027-01-02
 source_digest: be8833c339c54c5d025df46b407410e7b5afe40c7bcc0ebeee400946b2ab8260
 review_interval_days: 30
 sources: [server/Game.Windows.cs, server/Gestures.cs, server/Fight.Gestures.cs, server/GuildRules.cs, server/Cards.cs, server/Visible.cs, server/Daylight.cs, server/Game.Daylight.cs, server/Agenda.cs, server/Game.Agenda.cs, server/SignIn.cs, server/Game.SignIn.cs, server/Game.Gear.cs, server/Shouts.cs, server/Game.Shouts.cs, server/Fight.Shouts.cs, server/Content.Shouts.cs, server/SelfTest.Shouts.cs, server/Achievements.cs, server/Game.Achievements.cs, server/Content.Achievements.cs, server/SelfTest.Achievements.cs, server/SelfTest.Exploring.cs, server/Titles.cs, server/Game.Titles.cs, server/Content.Titles.cs]

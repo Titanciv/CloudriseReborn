@@ -88,6 +88,21 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
   - COL-001: the fuller module of the main project for collections (levels, shared ones, hidden ones in the world) replaces the smaller one of this line. Achievements, biographies and treasure maps of this line count on it.
   - Kept from this line: portraits for each character, the sides of the war, chapters, charm, the merchants' prices for supplies. What only this line keeps in the bag lies below -200 now, so that both can go on adding places.
   - Checked with the real tables of the client where they are at hand. Casting a line, the pieces of the sets and the figures of the events have to be seen in the real client first, see W72, W73 and the tests of the main project.
+- Fixed: **The story goes on after An Ominous Message** The person who gives the next quest stands in the open now and can be talked to.
+  - PRG-001: NPC 20049 (quests 844 and 5591) stood in the middle of a named area, where the waypoint net of maps 1 and 22 has a gap. Places taken from an area are now the nearest spot of the net. Export 148, no database step. Self-test only, W17 open.
+- Fixed: **Story no longer stands still after a fight** Summoners get out of a fight again, so scenes and journeys of the story go on.
+  - PRG-001: Buffs on a removed thing of the table `dummy` were never ended, so 1051029 to 1051031 went on casting 1054003 to 1054005. Walking beasts forget fallen targets and those more than 50 m from their master. Scene 116 and the journey to NPC 5615 after 2955 had waited for that. Self-test only, no export or database step, W11 and K18 open.
+- Improved: **Quest objects appear when they are needed** Things you only need for a quest show up with its step and vanish after use.
+  - PRG-001: Targets of TargetGear that nobody else needs, per player, also after giving up and after a new entry. Message 73 still names all of a map. Self-test only, W17 open.
+
+- Improved: **Learn your skills step by step** New characters begin with their basic attacks and learn further skills by level and quests, as in the original.
+  - `skillsByLevel` is true by default. Levels come from the client table for upgrades. Lower-level characters lose skills until they reach them, arranged bars stay. False in server.json keeps all skills from the start. The self-test uses the old rule except for its own checks. No export or storage change, self-test only, K55 open.
+
+- Improved: **Server update checks.** The server retries a failed game data refresh on the next start.
+  - OPS-005: The full integration self-test passed on retry after a dungeon boss reset check failed once.
+- Improved: **More reliable spirit hunt and lesson checks**
+  - OPS-006: The lantern test checks rewards and respawns after a controlled defeat. Lesson 36 targets the training figure by its NPC template. Server self-tests only, no export or storage change.
+
 - Improved: **Cast and projectile diagnostics** The combat self-test reports cast and flight times separately.
 
 - Improved: **Heart Demon dungeon guide** now documents the two finder difficulties.

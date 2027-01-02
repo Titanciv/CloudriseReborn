@@ -2,7 +2,7 @@
 id: SYS-REPUTATION
 type: system
 implementation: partial
-reviewed_at: 2027-01-01
+reviewed_at: 2027-01-02
 source_digest: 237ac773026bdbfc08dba371c9cfa6ff26bda5843968604d8a29db5a024fb191
 review_interval_days: 30
 sources: [server/Reputations.cs, server/Game.Reputation.cs, server/Content.Reputations.cs, server/SelfTest.Reputations.cs]

@@ -2,15 +2,15 @@
 id: SYS-COMBAT
 type: system
 implementation: partial
-reviewed_at: 2027-01-01
-source_digest: 92f602a4cc8c0c4132ea44f6eee1ed6371cd5ff8c84f620f0c83643dbab0e014
+reviewed_at: 2027-01-02
+source_digest: 53bf695b642cf89c5cc279ade6d4d0a0858dbcc65c3a7eac2a6f4c4125075a72
 review_interval_days: 30
 sources: [server/Fight.Hearts.cs, server/Fight.Rescue.cs, server/Combat.cs, server/Fight.cs, server/Fight.Enemies.cs, server/Game.Rescue.cs, server/Game.Inspect.cs, server/Game.Fight.cs, server/Resources.cs, server/Might.cs, server/Fight.Might.cs, server/Fight.Counter.cs, server/Fight.Haste.cs, server/Fight.Dress.cs, server/Fight.Beasts.cs, server/Groundwork.cs, server/Buffs.cs, server/Cooldowns.cs, server/Talents.cs, server/Game.Talents.cs, server/Content.Attacks.cs]
 tests: [K03, K04, K05, K08, K09, K15, K17, K18, K55, K63, K64, K65, K66, K68, K69, K70, K71, K72, K75, K76, K77, K78, K81]
 ---
 # Combat
 
-Known casts must pass Resources.Affords after talent cost adjustments. Allowed logs uncertain failures and permits administrators. A rejected cast resynchronizes resources. Buff renewal retains ticks, oldest shield absorbs first. Skills and passives rise with the character level or a quest (`combat_skill_upgrade`), without a price. By default every skill is there from the start with at least level 1 (custom rule). With `skillsByLevel` each one comes with its first level as in the original, those of a class that begins at level 10 there from the start, and extra skills come along with the one they belong to (`Combat.LevelsOf`). The damage grows with the level of a skill, passives and most glyphs only change a fight, while [skill programs](Programs.md) run.
+Known casts must pass Resources.Affords after talent cost adjustments. Allowed logs uncertain failures and permits administrators. A rejected cast resynchronizes resources. Buff renewal retains ticks, oldest shield absorbs first. Skills and passives rise with the character level or a quest (`combat_skill_upgrade`), without a price. By default (`skillsByLevel`) each skill comes with its first level as in the original: most classes begin with the two on the mouse buttons and one to three more, those of a class that begins at level 10 there from the start, and extra skills come along with the one they belong to (`Combat.LevelsOf`). With `skillsByLevel` false every skill is there from the start with at least level 1 (custom rule). The damage grows with the level of a skill, passives and most glyphs only change a fight, while [skill programs](Programs.md) run.
 
 ## Energy
 

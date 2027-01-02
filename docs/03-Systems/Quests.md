@@ -2,15 +2,15 @@
 id: SYS-QUESTS
 type: system
 implementation: partial
-reviewed_at: 2027-01-01
-source_digest: 46b655c46b1478112fa83325f4291a7ac0cacf6d57ef7c653826879aa6ff2722
+reviewed_at: 2027-01-02
+source_digest: 3c8a05a799aa6ad5095a6e450e1d3e791adea0b8438a75ea0de84109a24ed2d7
 review_interval_days: 30
-sources: [server/Content.cs, server/OnlineTime.cs, server/Quests.cs, server/Quests.Doubles.cs, server/Quests.Talks.cs, server/Crowd.cs, server/Game.Quests.cs, server/Game.Mausoleum.cs, server/Content.Scenes.cs, server/Story.cs, server/Game.Story.cs, server/Levels.cs, server/Travel.cs, server/SelfTest.Quests.cs, server/Biographies.cs, server/Game.Biographies.cs, server/Chapters.cs, server/Game.Chapters.cs, server/Content.Biographies.cs, server/SelfTest.Biographies.cs, server/SelfTest.Stories.cs, server/SelfTest.Walker.cs, server/SelfTest.MainStory.cs, server/SelfTest.Spots.cs, server/Game.Signs.cs, server/Secluded.cs, server/Game.Secluded.cs, server/Content.Friendship.cs, server/Friendship.cs, server/Game.Friendship.cs, server/SelfTest.Friendship.cs, server/Items.cs]
+sources: [server/Content.cs, server/OnlineTime.cs, server/Quests.cs, server/Quests.Doubles.cs, server/Quests.Talks.cs, server/Crowd.cs, server/Game.Quests.cs, server/Game.Mausoleum.cs, server/Content.Scenes.cs, server/Story.cs, server/Game.Story.cs, server/Levels.cs, server/Travel.cs, server/SelfTest.Quests.cs, server/Biographies.cs, server/Game.Biographies.cs, server/Chapters.cs, server/Game.Chapters.cs, server/Content.Biographies.cs, server/SelfTest.Biographies.cs, server/SelfTest.Stories.cs, server/SelfTest.Walker.cs, server/SelfTest.MainStory.cs, server/SelfTest.Spots.cs, server/Game.Signs.cs, server/Secluded.cs, server/Game.Secluded.cs, server/Content.Friendship.cs, server/Friendship.cs, server/Game.Friendship.cs, server/SelfTest.Friendship.cs, server/Items.cs, server/Quests.Things.cs, server/SelfTest.Props.cs]
 tests: [W01, W02, W10, W11, W12, W13, W14, W16, W17, W18, W19, W52, W53, W64, W20, W21, W22]
 ---
 # Quests
 
-See [quest inventory](../QUESTS.md). A1 approximates missing scripts by reaching or speaking to traced targets. A2 starts eligible chains at the submitter or automatically, omits unsupported objectives and keeps recognizable combat-only work out. A3 prefers cutscene actors, dialogue, camera, area then guesses. Missing predecessors are replaced by earlier links. Quest amounts and many region radii are approximations. Signs above givers, takers and goals come from `Quests.SignOf`. NPC 8465 on map 5 receives sign 3. Its sign was missing in one client test and appeared when the owner retested, see [QST-002](../05-Development/Tasks/QST-002.md). Quests the developers had put aside are left out.
+See [quest inventory](../QUESTS.md). A1 approximates missing scripts by reaching or speaking to traced targets. A2 starts eligible chains at the submitter or automatically, omits unsupported objectives and keeps recognizable combat-only work out. A3 prefers cutscene actors, dialogue, camera, area then guesses. Whoever is placed by an area stands on the spot of the waypoint net nearest to its middle, because the middle itself can lie inside a building or a rock. Missing predecessors are replaced by earlier links. Quest amounts and many region radii are approximations. Signs above givers, takers and goals come from `Quests.SignOf`. NPC 8465 on map 5 receives sign 3. Its sign was missing in one client test and appeared when the owner retested, see [QST-002](../05-Development/Tasks/QST-002.md). Quests the developers had put aside are left out.
 
 Internal level 37 displays as 1. Experience approximates three same-level quests or 25 kills per level. Test class 6/7/9 starts on 3006 with 4331/4298/6548 and class 8 fallback on map 5. Confirmed examples include dialogue 921, object 1137, location 1120, monster 1117, custom 3583 and 2573, rewards 3588 and chain 2932–2936 into 2955.
 
@@ -54,6 +54,12 @@ The client gives a person a number of its own in almost every chapter, and the c
 - No quest loses its giver. The self-test asks for every number alone, and the 94 biographies wait for each person to appear over the connection.
 
 Different people a cutscene puts closer than 1.5 m step a few meters aside, the one with the most quests keeps the spot (`Crowd.Spread`). Places from the guide of the client and places set by hand never move. Things keep their own numbers side by side. The self-test fails if more than nine figures stand within 4 m or two within 1 m of each other on any map. That the original showed each number only in its chapter is likely but not proven: a search of public guides on 2026-12-30 found nothing about it or about places inside of Cloudrise. The order and the distances are our own.
+
+## Things for one step
+
+Chests, footprints, bodies on the ground and the like that exist only as the target of a quest appear for a player once a running quest asks for them, and vanish when they were used, the quest is given up or handed in. On the first map these are seven. Others see them by their own quests. Always there are those who also give or take quests or talk, those that lead to another place, merchants, and those who speak in an acted talk, because such a talk can come after the step. In a dungeon a thing that waits for a boss still does.
+
+Which things these are comes from the quests. When they come and go is our own reading, the scripts of the original server are lost. The client looks at the running quests when somebody appears, so a thing that comes late should shine like any other. Opponents of the open world are shared by all players and stay visible.
 
 ## Cutscenes of the story
 

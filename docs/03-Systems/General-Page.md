@@ -2,7 +2,7 @@
 id: SYS-GENERAL-PAGE
 type: system
 implementation: partial
-reviewed_at: 2027-01-01
+reviewed_at: 2027-01-02
 source_digest: e5c7799c61bfd5e5732ffc284512214a08dd80fa00aa76df4267b1473bb4ef11
 review_interval_days: 30
 sources: [server/General.cs, server/Game.General.cs]

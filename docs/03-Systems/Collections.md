@@ -2,7 +2,7 @@
 id: SYS-COLLECTIONS
 type: system
 implementation: partial
-reviewed_at: 2027-01-01
+reviewed_at: 2027-01-02
 source_digest: 6f4ef961b8ad934f1fa6a493ac9e1ef88ae7fe36fa317a21fbe78e49e655f667
 review_interval_days: 30
 sources: [server/Collectibles.cs, server/Game.Collectibles.cs, server/Content.Collectibles.cs, server/Content.Hidden.cs]

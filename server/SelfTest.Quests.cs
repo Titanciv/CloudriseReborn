@@ -45,6 +45,11 @@ static partial class SelfTest
         Expect(idle.Length == 0, $"jede Klasse bekommt am Anfang eine Quest{(idle.Length > 0 ? ", ohne: " + string.Join(", ", idle) : "")}");
         Expect(reached.Count > 500, "Questketten sind spielbar");
         Expect(Quests.Enemies.Values.SelectMany(e => e).Any(e => e.Level > Levels.First), "Gegner haben Stufen");
+        // Whoever only has the name of a part of the map as his place stands where one can walk, not in the middle of it: that can be inside a rock (quest 844)
+        var stuck = Quests.All.SelectMany(q => new[] { (q.Value.Map, Tid: q.Value.AcceptNpc), (Map: q.Value.SubmitMap, Tid: q.Value.SubmitNpc) }).Distinct()
+            .SelectMany(w => Quests.On(w.Map).Where(n => n.Tid == w.Tid && n.From == "area").Select(n => (w.Map, Npc: n)))
+            .Where(w => !Floor.Around(w.Map, w.Npc.X, w.Npc.Y, w.Npc.Z, 30).Any()).Select(w => $"{w.Npc.Tid} auf {w.Map}").ToArray();
+        Expect(stuck.Length == 0, $"wer nach einem Gebiet steht, hat Boden unter sich{(stuck.Length > 0 ? ", nicht: " + string.Join(", ", stuck) : "")}");
         // The signs that only come while a quest is open: whom to talk to, who waits for the end of it
         var (talk, about) = Quests.All.First(q => q.Value.SubmitNpc != 0 && q.Value.Goals is [{ Kind: "TargetDialog", Step: 0 } g] && g.Tids is [var asked] && asked != q.Value.SubmitNpc);
         var open = new Quests.State(0);
@@ -83,7 +88,7 @@ static partial class SelfTest
     {
         Expect(Id(await c.Next()) == 399 && Id(await c.Next()) == 494, "Tasche und Bank");
         var later = Quests.DoublesFor(new Quests.State(1), 5, _ => false).Where(d => !d.Shown).Select(d => d.Npc.Uid).ToHashSet(); // the same people in a later chapter
-        foreach (var n in Quests.Enemies.GetValueOrDefault(5, []).Concat(Quests.On(5).Where(n => !later.Contains(n.Uid))).Where(n => !Content.InMausoleum.ContainsKey((5, n.Tid)))) // those of the vision only come with it
+        foreach (var n in Quests.Enemies.GetValueOrDefault(5, []).Concat(Quests.On(5).Where(n => !later.Contains(n.Uid) && !Quests.IsIdle(new(1), 5, n))).Where(n => !Content.InMausoleum.ContainsKey((5, n.Tid)))) // those of the vision only come with it
         {
             var f = await c.Next();
             Expect(c.LastType == 7 && BinaryPrimitives.ReadInt64LittleEndian(f) == n.Uid && f[8] == 2, $"NPC {n.Tid} erscheint");
@@ -96,6 +101,7 @@ static partial class SelfTest
             {
                 var f = await c.Next();
                 if (c.LastType == 10) paid++; // the money of a finished quest
+                else if (c.LastType is World.SyncEnter or World.SyncEnterFinish or World.SyncLeave) continue; // the things for a quest come and go with it
                 else if (Pickle.Unpack(f) is var m && (long)m[0]! != 12) return m;
             }
         }

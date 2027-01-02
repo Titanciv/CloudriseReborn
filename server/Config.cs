@@ -97,7 +97,7 @@ sealed record Config
     /// <summary>Whether a click on a travel point of the same map lets the player walk or ride there by himself, as in the original. Without it he is there at once.</summary>
     public bool WalkToTravelPoints { get; init; } = true;
 
-    /// <summary>Whether the skills of a class come one after the other with the level of the character and with quests, as in the original. Without it all of them are there from the start.</summary>
+    /// <summary>Whether the skills of a class come one after the other with the level of the character and with quests, as in the original. Otherwise all of them are there from the start, which is the default here as long as the classes are being checked.</summary>
     public bool SkillsByLevel { get; init; }
 
     /// <summary>What the rules find wrong with a player is only written into the log, as for administrators. For an evening with people one knows, and to find rules that are too strict for the real game.</summary>
