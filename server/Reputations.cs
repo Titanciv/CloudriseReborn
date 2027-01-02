@@ -37,6 +37,8 @@ static class Reputations
     public const int Hidden = 3;
     /// <summary>Who pays for the bounties. The client only says so in the text about this faction.</summary>
     public const int Bounties = 44;
+    /// <summary>With the guild one is in. The client lists it once there are points.</summary>
+    public const int Guild = 50;
     /// <summary>Added to the difficulty where the character remembers which bosses have counted in this period.</summary>
     public const int Remembered = 1000;
 

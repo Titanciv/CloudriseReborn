@@ -3,10 +3,10 @@ id: SYS-VENDORS
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 1ab8189a106f4e23a3287c65b5e4284ae8bbac5915fbd87386c6aec86d549834
+source_digest: 0db9d5902a3b962009e6a87e0bab6979d5a8021474dd9f27114ff35bded90d0d
 review_interval_days: 30
-sources: [server/Shops.cs, server/Game.Shops.cs, server/SelfTest.Coins.cs]
-tests: [B05, B09, B10, B11, B12, W02]
+sources: [server/Shops.cs, server/Shops.Offers.cs, server/Content.Offers.cs, server/Game.Shops.cs, server/SelfTest.Coins.cs, server/SelfTest.Offers.cs]
+tests: [B05, B09, B10, B11, B12, B55, W02]
 ---
 # Vendors
 
@@ -39,6 +39,26 @@ Fifty people of ordinary trades have no place in the guide, a cutscene or a ques
 
 Where the client files nobody of a trade under a map, 2044, 5522, 5523, 5527, 5531, 5532, 5534, 5535 and 5536 fill in around the travel point. Whether the original had such a merchant there is unknown.
 
+## As in the original
+
+Until 2027-01-02 every price in a currency, every level of reputation and most prices of clothes were our own estimates, because the client names none. The [tables of the original server](Original-Tables.md) have all of them. Each line of theirs says for which versions of the game it is meant (the western one is 3, what its client calls itself in `share/design_share`) and from which day on, and the days of the last equipment for the arena are those of the western patch of summer 2022. So these are the prices of the western version and not those of today's Chinese one.
+
+- On a server with these tables the merchants below ask what they asked there: money and up to two currencies at once, a level of reputation, a level of the guild, and no more than so many in a week or for good. `merchants.original` false is the old way, and without the tables nothing changes.
+- The client still decides what a merchant has. From the tables come more goods only if they were for sale in the western version, this client knows them and this server knows what they do.
+- Something the client lists but the west never sold, or sold in a currency nobody gets here, keeps another line of the table as its price or our estimate.
+- Some currencies got a new number later. They are found by their name.
+- A limit for a whole account counts for each character here.
+
+Four kinds of shops are only open with these tables, because nothing else names their goods:
+
+| Shop | Where | For |
+|---|---|---|
+| 1200 Alliance Merchant | the guild manager of Cloudrise (NPC 2019), who asks whether it is about the guild or his goods | Alliance Contribution (齐盟令, 33554451) from the [tasks of the guild](Guilds.md#tasks-of-the-week) |
+| 1281, 1299, 1314 Hero Token Shops | NPC 2072, beside his own goods | the three Hero Tokens that bosses give on extreme: a horse for 540, titles, portraits, looks for weapons |
+| 1267 Leisureland Shop | NPC 20103 | Leaves of Joy (逍遥树种, 33554540) from the [small games](Modes.md) |
+
+The Book of Mysteries (秘文册, shops 2111 to 2119) is in the tables as well but not built, see [EQP-007](../05-Development/Tasks/EQP-007.md).
+
 ## Merchants of the factions
 
 Sixteen merchants sell for money to those with enough [reputation](Reputation.md). Merchant, map and place come from `helper_guide`, the faction from the client's table of reputations, and all of them stand on the floor of their map.
@@ -58,7 +78,7 @@ Sixteen merchants sell for money to those with enough [reputation](Reputation.md
 
 - Goods come from the client: clothes, weapon looks, bags, looks of companions, recipes and, at all of them but 504 and 505, one [title](Windows.md#titles). For 504 and 505 it lists none, so they sell the three things all six other classes have in common. That is our guess.
 - That they took money is inferred: the client names no currency for them and gives most goods a real price.
-- Estimates: the level needed (1 for recipes and companions, 2 for clothes, 3 for bags, 4 for weapon looks and titles) and the price of clothes and titles (20,000) and weapon looks (50,000), for which the client only has a placeholder. `merchants.prices` multiplies these prices, but never below what the client names.
+- Estimates, for a server without the [tables of the original](#as-in-the-original): the level needed (1 for recipes and companions, 2 for clothes, 3 for bags, 4 for weapon looks and titles) and the price of clothes and titles (20,000) and weapon looks (50,000), for which the client only has a placeholder. `merchants.prices` multiplies these prices, but never below what the client names.
 - The window of reputation shows the goods of a faction from anywhere. Buying needs the merchant.
 - Clothes, weapon looks, titles and companions are sold once and only to a character who can use them.
 - Shop 60 with NPC 2075 on map 14 takes 应卯签, which boxes give. It sells a home recipe, one piece of clothing and the bell of the [calendar](Windows.md#dragonstar-calendar), prices are estimates.
@@ -79,7 +99,7 @@ Sixteen merchants sell for money to those with enough [reputation](Reputation.md
 - Currency: 十洲令 33554600, the one that the activities of this client give. Battlegrounds, the war of the factions and PvP quests gave it. The server has none of them, so nothing gives writs yet, see [PVP-004](../05-Development/Tasks/PVP-004.md).
 - His neighbour 钟族 (Zhong Zu, NPC 2071) at 2949, 9043 is the Garden of Blades Trader. He takes the seal of the [arena](PvP.md#the-arena), 璇光印 33554601, which the window of the arena promises for a victory. His shops carry the same mark of version 2.1.
 - That the first shop takes money follows a [Chinese patch of December 2018](http://gjol.wangyuan.com/2018/12/20/006491.shtml).
-- Estimates: all prices. Money: 30,000 for a weapon or its companion piece, 15,000 for the rest. Writs and seals: 2,400 and 1,200, twice that for level 255. `merchants.prices` multiplies them.
+- Estimates, for a server without the [tables of the original](#as-in-the-original): all prices. Money: 30,000 for a weapon or its companion piece, 15,000 for the rest. Writs and seals: 2,400 and 1,200, twice that for level 255. `merchants.prices` multiplies them.
 - The original also asked for a PvP tier. That is waived, the server has none.
 - The question which shop to open is our own way, as with the [shared storage](Inventory.md#shared-storage).
 - Compared with equipment of dungeons of the same level these pieces have about 60 percent of the main values. The rest is protection and power against players, which duels do not count yet.
@@ -99,8 +119,8 @@ The client table `helper_guide` names merchant, place and currency. All five sta
 | 506 琅泉之路 | 2074 晋楚寿 | 2988, 6990 | 步云令 | recipes, bag and mount from public notes, two stones for strengthening chosen by us because the client names such material without details |
 | 540 古三研发团 | 21055 庚天宇 | 8851, 9735 | 梦之砂, 11 world bosses | one mount, which the wiki lists at the successor shop 510 of the same merchant |
 
-- Estimates: every price, and where they look. No source with the original prices was found. In Dew coins a stone costs 10, an enchantment 20, a recipe 60, a piece of clothing 100, a title 150, a weapon look 250, a bag 300 and a mount 700. The factor is 1.3 for 檀金钞, 2 for 步云令 and 20 for 梦之砂, after what one boss gives. `merchants.prices` multiplies all, `merchants.enabled` closes the shops.
-- The original also asked for reputation. That is still waived for these five.
+- Estimates: where they look, and for a server without the [tables of the original](#as-in-the-original) every price. In Dew coins a stone costs 10, an enchantment 20, a recipe 60, a piece of clothing 100, a title 150, a weapon look 250, a bag 300 and a mount 700. The factor is 1.3 for 檀金钞, 2 for 步云令 and 20 for 梦之砂, after what one boss gives. `merchants.prices` multiplies all, `merchants.enabled` closes the shops.
+- The original also asked for reputation. Without its tables that is waived for these five.
 - Shop 39 (NPC 2328, map 14) sells bait and rods, see [Fishing](Fishing.md). Food merchant 5521 stood on the same spot after a cutscene and makes room, because the guide of the client names the place of 2328.
 - Portrait vouchers use the existing merchant currencies and gates. See [Portraits and titles](Windows.md#portraits-and-titles).
 - Left out, because the server lacks the effect: name cards, music, the vials that last a week, 玉蕊璎珞, 五石指环 and 秘文残片·动态. Shops 513, 510 and 17 are not built. The other missing merchants are listed in [VND-001](../05-Development/Tasks/VND-001.md).

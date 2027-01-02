@@ -18,6 +18,7 @@ static partial class SelfTest
                 if (c.LastType == 0) said.Add(Pickle.Unpack(f));
             }
         }
+        using var guessing = new Guessing(); // the places and our own prices, what the original asked has a test of its own
         const int Map = 14;
         var all = Shops.On(Map).Where(m => Shops.CurrencyOf(m.Shop) is not (0 or Shops.Attendance or Shops.Writ or Matches.Seal or Treasures.Coin or Fishing.Coin)).ToDictionary(m => m.Shop, m => m.Npc);
         Expect(all.Keys.Order().SequenceEqual([11, 37, 51, 506, 540]) && all[51] is { Tid: 2836, X: 187, Y: 6928 } && all[37] is { Tid: 7589, X: 187, Y: 9209 }, "Münzhändler: alle fünf stehen dort, wo der Client sie nennt");

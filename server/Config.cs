@@ -42,6 +42,9 @@ sealed record Config
         public double Experience { get; init; } = 1;
         public double Tokens { get; init; } = 1;
         public int DailyExperience { get; init; } = 5000;
+        /// <summary>How many a group needs for a dungeon or the boss of a raid to count as a task of the guild, companions included, and how many members the boss of the week. The client says five and ten.</summary>
+        public int SmallGroup { get; init; } = 5;
+        public int LargeGroup { get; init; } = 10;
     }
 
     public Homestead Housing { get; init; } = new();
@@ -183,6 +186,8 @@ sealed record Config
         public bool Enabled { get; init; } = true;
         /// <summary>Factor for all their prices.</summary>
         public double Prices { get; init; } = 1;
+        /// <summary>Prices, levels of reputation and limits as in the original, for a server that has its tables. Otherwise our own estimates.</summary>
+        public bool Original { get; init; } = true;
     }
 
     public sealed record Rate
@@ -281,7 +286,7 @@ sealed record Config
             Need(name is { Length: >= 1 and <= 32 } && !string.IsNullOrWhiteSpace(name) && !name.Any(ch => char.IsControl(ch) || ":[]{}\"\\".Contains(ch)), $"{key} needs 1 to 32 characters, without : [ ] {{ }} \" and \\");
         Need(Auction is { Sensible: true }, "auction has a value out of range: rates 0 to 1, mostListings up to 1000, letterDays 1 to 3650");
         Need(Gear is not null && new[] { Gear.StrengthenChance, Gear.WearOnDeath }.All(p => p is >= 0 and <= 100), "strengthenChance and wearOnDeath under gear must be between 0 and 100");
-        Need(Guild is { Experience: >= 0 and <= 100, Tokens: >= 0 and <= 100, DailyExperience: >= 0 and <= 10_000_000 }, "guild has a value out of range: experience and tokens 0 to 100, dailyExperience up to 10000000");
+        Need(Guild is { Experience: >= 0 and <= 100, Tokens: >= 0 and <= 100, DailyExperience: >= 0 and <= 10_000_000, SmallGroup: >= 1 and <= 40, LargeGroup: >= 1 and <= 40 }, "guild has a value out of range: experience and tokens 0 to 100, dailyExperience up to 10000000, smallGroup and largeGroup 1 to 40");
         Need(Port is >= 1024 and <= 65535, "port must be between 1024 and 65535");
         Need(LoginAt is >= 1024 and <= 65535 && LoginAt != Port, "loginPort must be between 1024 and 65535 and differ from port");
         Need(Address == "" || (Lan || Internet) && IPAddress.TryParse(Address, out var a) && a.ToString() == Address && Program.IsPrivate(a), "address must be an address of the home network and needs lan: true");
@@ -290,7 +295,7 @@ sealed record Config
         Need(Shop is not null && new[] { Shop.StartCoins, Shop.QuestCoins, Shop.EnemyCoins }.All(n => n is >= 0 and <= 1_000_000), "the coins under shop must be between 0 and 1000000");
         Need(Arena is { Rounds: >= 1 and <= 5, RoundSeconds: >= 30 and <= 1800, CountdownSeconds: >= 3 and <= 60, WaitSeconds: >= 0 and <= 600, Seals: >= 0 and <= 100 },
             "arena needs rounds 1 to 5, roundSeconds 30 to 1800, countdownSeconds 3 to 60, waitSeconds 0 to 600 and seals 0 to 100");
-        Need(Modes is { Sensible: true }, "modes has a value out of range: waitSeconds 0 to 600, countdownSeconds 3 to 60, closed and prizes as lists, a prize with item and count 1 to 9999, rush with minutes 1 to 240, level 0 to 390 and harder 0 to 50");
+        Need(Modes is { Sensible: true }, "modes has a value out of range: waitSeconds 0 to 600, countdownSeconds 3 to 60, closed and prizes as lists, leaves 0 to 1000, a prize with item and count 1 to 9999, rush with minutes 1 to 240, level 0 to 390 and harder 0 to 50");
         Need(Collections is not null, "collections needs onMap, true or false");
         Need(Crafting is { GatherSeconds: >= 0 and <= 60, GatherAmount: >= 1 and <= 99, RegrowSeconds: >= 0 and <= 86_400, RarePercent: >= 0 and <= 100, NodesPerKind: >= 1 and <= CloudriseReborn.Crafting.MostNodes },
             "crafting needs gatherSeconds 0 to 60, gatherAmount 1 to 99, regrowSeconds 0 to 86400, rarePercent 0 to 100 and nodesPerKind 1 to 30");

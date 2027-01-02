@@ -3,7 +3,7 @@ id: SYS-ORIGINAL-TABLES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: d9004f82c629ff4f8f106a4190d37d1e526cd30c488fe606ce72fa46087098d0
+source_digest: ed223798d9522edcd34cac393d16c8f0d4c745aaa574085c8d6bf418fb77460f
 review_interval_days: 30
 sources: [server/Original.cs, server/Origin.cs, server/Content.Original.cs, server/Fight.Habits.cs]
 tests: [D98, D99, W77]
@@ -37,6 +37,7 @@ The western client does not say where most enemies stood, how they fought or wha
 | `npc/ai/ai_data.tab` | How somebody fights: usual attack, skills in the order of their importance with first time, pause, chance, distance, health and buffs, what follows what, how far and how wide he looks, how far he follows |
 | `quest/pubquest_target.tab` | What the window of a dungeon counts: points for each kind, how many are needed, the weight of a line, and where the chests stand |
 | `npc/npc_numeric.tab`, `npc/numeric_tpl/*` | How long a boss fight was planned, for how many, and how hard he hits a large group ([Bosses](Bosses.md#how-long-a-fight-was-meant-to-last)) |
+| `item/shop/goods.tab`, `item/shop/purchase_restriction.tab`, `date/date.tab`, `item/itempart/money.tab` and `ingredient.tab` | What the merchants of the western version asked and from when on, 1220 prices in 32 shops ([Vendors](Vendors.md#as-in-the-original)) |
 | `npc/npc_list.tab` | How large somebody is, for 4517 kinds. The western client has no size of anybody. A size in `data/sizes.json` comes first ([Bosses](Bosses.md)) |
 
 - **Counting.** A strong enemy is worth about four weak ones, and a boss counts in the line of the enemies too. In Frostbitten Path 78 to 80 percent of the ordinary enemies are needed, in others between 43 and 98. The sum of the points of everybody who stands there and the number that is asked for fit together in every small dungeon, which speaks for the places as well.
@@ -52,4 +53,4 @@ The western client does not say where most enemies stood, how they fought or wha
 
 ## Not used yet
 
-Strength of ordinary enemies and the golden shell of bosses (`npc/npc_numeric.tab`), poses and day times of people, loot (`npc_drop.tab`, `dropcenter`), how many ores and herbs grow on a map (`gathers.tab`), menus of people, revival points and merchants in dungeons, shouts. See [ORG-001](../05-Development/Tasks/ORG-001.md).
+Strength of ordinary enemies and the golden shell of bosses (`npc/npc_numeric.tab`), poses and day times of people, loot (`npc_drop.tab`, `dropcenter`), how many ores and herbs grow on a map (`gathers.tab`), menus of people, revival points and merchants in dungeons, shouts. Shops with a mark of the western version that are not open yet: the Book of Mysteries (2111 to 2119), the shops of its festivals (1274, 1282, 1298, 1310) and the equipment of its earlier versions against players (1257 to 1263, 1284 to 1305). See [ORG-001](../05-Development/Tasks/ORG-001.md).

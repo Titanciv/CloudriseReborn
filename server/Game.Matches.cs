@@ -457,6 +457,7 @@ sealed partial class Game
         int winner = redLeft != blueLeft ? redLeft ? Matches.Red : Matches.Blue : m.Won[0] == m.Won[1] ? -1 : m.Won[0] > m.Won[1] ? Matches.Red : Matches.Blue;
         int search = m.Search.Id;
         var before = m.Players.ToDictionary(p => p.Pid, p => Matches.Of(search, p.Pid).Score);
+        GuildMatch(m, winner);
         if (!m.Practice) Matches.Count(search, [.. m.Players.Select(p => (p.Pid, p.Name, p.Team, p.Heals))], winner);
         TellMatch(m, winner < 0 ? $"The match ends {m.Won[0]}:{m.Won[1]}, nobody has won." : $"{Matches.NameOf(winner)} wins the match {m.Won[winner]}:{m.Won[1 - winner]}!");
         TellMatch(m, string.Join(", ", m.Players.OrderByDescending(p => p.Victories).Select(p => $"{p.Name} ({Matches.NameOf(p.Team)}) {p.Victories} defeated, {p.Falls} times fallen")), false);

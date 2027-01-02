@@ -74,6 +74,27 @@ static partial class SelfTest
         using (var db = new Database(dir)) Expect(db.Guild(5) is null && db.Guild(7) is not null, "Gilden: ohne Mitglieder verschwindet eine Gilde beim Start");
     }
 
+    /// <summary>What a group does for its guild: when it counts, once for the guild, a share for every member, and that the members get it.</summary>
+    static async Task GroupTasks(Game running, long id, Peer leader, long pidL, Peer member, long pidM, Func<Peer, object?[], Task<List<object?[]>>> send)
+    {
+        var guilds = running.GuildsForTest;
+        const long Stranger = 99_001, Another = 99_002;
+        Expect(!guilds.Together(Guilds.SmallDungeon, [pidL, pidM, Stranger], 4) && !guilds.Together(Guilds.SmallDungeon, [pidL, pidM, Stranger, Another], 5) && !guilds.Together(Guilds.ArenaMatch, [pidL, pidM], 2) && !guilds.Together(Guilds.WeeklyBoss, [pidL, pidM], 2)
+            && !guilds.Together(Guilds.SmallDungeon, [Stranger, Another], 5), "Guild tasks: not for too small a group, nor with half of it from elsewhere");
+        var (boss, player) = (GuildRules.Tasks[Guilds.SmallDungeon], running.PlayerForTest(pidL)!);
+        LuaTable Here(Connection c) => new LuaTable().Set("x", c.Place.X).Set("y", c.Place.Y).Set("z", c.Place.Z);
+        await send(leader, [97, Here(player)]);
+        await send(member, [97, Here(running.PlayerForTest(pidM)!)]);
+        int had = player.Items!.Count(OtherShops.Contribution), points = player.Quests!.Standing.PointsOf(Reputations.Guild);
+        Expect(guilds.Together(Guilds.SmallDungeon, [pidL, Stranger, pidM], 5), "Guild tasks: more than half of a group of five is enough, and companions make it up to five");
+        var said = await send(leader, [97, Here(player)]);
+        static long Points(object? o) => o is long p ? p & 0xFFFFFFFFFFFF : -1;
+        Expect(said.Count(x => x is [107L, long g, (long)Guilds.SmallDungeon, 1L] && g == id) == 1 && said.Where(x => x is [552L, ..]).Select(x => (LuaTable)x[2]!).Select(d => ((long)d["pid"]!, Points(d["round_vitality"]))).Order().SequenceEqual(new[] { (pidL, (long)boss.MemberPve), (pidM, (long)boss.MemberPve) }.Order()),
+            "Guild tasks: the guild counts it once, and every member his share");
+        Expect(boss.MemberPve > 0 && (Items.Of(OtherShops.Contribution) is null || player.Items.Count(OtherShops.Contribution) == had + boss.MemberPve) && player.Quests.Standing.PointsOf(Reputations.Guild) - points == boss.Reputation, "Guild tasks: contributions in the bag and reputation with the guild");
+        Expect(Guilds.WantedIn("2018-01-04") is null || Guilds.WantedIn("2018-01-04") is { } one && Guilds.WantedIn("2018-01-11") is { } next && (one != next || WorldBosses.Bounties.Count(b => b.Kind == 2) < 2), "Guild tasks: another bounty every week");
+    }
+
     static async Task Guilding(IPEndPoint game, Accounts accounts, Game running, string dir, CancellationToken stop)
     {
         var frames = new Dictionary<Peer, List<byte[]>>(); // property updates since the last look
@@ -482,6 +503,8 @@ static partial class SelfTest
             (m, tcpM, _, said) = await Join("Sparer", pidM);
             using var closingM4 = tcpM;
             Expect(Info(said) is var next && next["quest_progress_type"] is 2L && next["quest_progress_ready"] is 0L && next["daily_exp"] is 5000L && Of(said, Guilds.AllTasks) is [_, _, 0L, 0L, LuaTable { Hash.Count: 0, Array.Count: 0 }, _], "Gilden: eine neue Woche beginnt von vorn, mit der gewählten Art");
+
+            await GroupTasks(running, id, l, pidL, m, pidM, Do);
 
             // The bank
             var chest = Shops.On(3).First(s => s.Shop == Shops.GuildBank).Npc;

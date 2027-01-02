@@ -132,6 +132,7 @@ static partial class SelfTest
         var (own, before) = (Config.Parse("""{ "modes": { "prizes": { "Race": [ { "place": 1, "item": 5 }, { "item": 6, "count": 3, "points": 2 } ] } } }""").Modes, Modes.ForTest);
         Modes.ForTest = own;
         Expect(Modes.PrizesOf(race, 1, 1).SequenceEqual([(5, 1)]) && Modes.PrizesOf(race, 2, 2).SequenceEqual([(6, 3)]) && Modes.PrizesOf(race with { Word = "rush" }, 1, 9) is var none && !none.Any(), "Small games: the host can give prizes for a place or for points");
+        LeafPrizes();
         Modes.ForTest = before;
         static bool Refuses(string text) { try { Config.Parse(text); return false; } catch (InvalidDataException) { return true; } }
         Expect(Refuses("""{ "modes": { "prizes": { "race": [ { "item": 5, "count": 0 } ] } } }""") && Refuses("""{ "modes": { "rush": { "minutes": 0 } } }"""), "Small games: settings out of range are refused");
@@ -371,5 +372,22 @@ static partial class SelfTest
         int worth = balls.Sum(x => x.Tid switch { 1503 => 1, 1502 => 3, 1501 => 5, _ => 10 });
         Expect(m.Of(a.Pid)!.Points == worth, $"Small games: {balls.Length} balls are worth {worth} points");
         stop.Cancel();
+    }
+
+    /// <summary>Leaves of Joy are only given where somebody takes them.</summary>
+    static void LeafPrizes()
+    {
+        try
+        {
+            Origin.ForTest(null);
+            Expect(!Modes.LeavesFor(1, 5, 4).Any() && BossRush.TokensFor(false, 3) is [], "Small games: no Leaves of Joy and no Hero Tokens without their merchants");
+            if (Shops.GoodsOf(OtherShops.Leisure).Length == 0 || Shops.GoodsOf(OtherShops.Heroic).Length == 0) return;
+            Origin.ForTest(new([], [], []) { Offers = new() { [OtherShops.Leisure] = [new(1, 1)], [OtherShops.Heroic] = [new(1, 1)] } });
+            int usual = Modes.Rules.Leaves;
+            Expect(Modes.LeavesFor(1, 5, 4).SequenceEqual([(OtherShops.Leaf, usual + usual * 2 / 3)]) && Modes.LeavesFor(1, 5, 1).SequenceEqual([(OtherShops.Leaf, usual)]) && Modes.LeavesFor(2, 1, 4).SequenceEqual([(OtherShops.Leaf, usual)]) && !Modes.LeavesFor(1, 0, 4).Any(),
+                "Small games: Leaves of Joy for everybody who has done something, and more for the best of several");
+            Expect(BossRush.TokensFor(false, 3) is [(OtherShops.HeroToken, var some)] && some == 3 * Rush.Rules.Tokens && BossRush.TokensFor(true, 3) is [] && BossRush.TokensFor(false, 0) is [], "Boss-Rush: Hero Tokens for every boss, but not for those of one's own choice");
+        }
+        finally { Origin.AfterTest(); }
     }
 }

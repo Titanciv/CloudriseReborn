@@ -702,7 +702,7 @@ sealed partial class Game
             {
                 if (c.Items is not { } bag || m.At(p) is null) return;
                 bool given = false;
-                foreach (var (tid, count) in m.Play.Prize(p, place).Concat(Modes.PrizesOf(m.Mode, place, p.Points)))
+                foreach (var (tid, count) in m.Play.Prize(p, place).Concat(Modes.LeavesFor(place, p.Points, order.Length)).Concat(Modes.PrizesOf(m.Mode, place, p.Points)))
                     if (count > 0 && Items.Of(tid) is not null && Fitting(bag, tid, count) is > 0 and var fits) { bag.Give(tid, fits); given = true; }
                 if (!given) return;
                 Store(c, ItemKey, bag.Save());

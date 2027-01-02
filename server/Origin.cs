@@ -120,7 +120,25 @@ static class Origin
         /// <summary>How each boss was planned, by difficulty and number like the habits, and the curves over the number of players these name.</summary>
         public SortedDictionary<long, Measures.Measure> Measures { get; init; } = [];
         public Measures.Crowd[] Crowds { get; init; } = [];
+        /// <summary>What the shops of the western version asked, by the number of the shop.</summary>
+        public SortedDictionary<int, Offer[]> Offers { get; init; } = [];
     }
+
+    /// <summary>
+    /// What a shop asks for one thing: money and up to three currencies, all of them at once, each with its number. Money below 0: the client's own price. Needs: ways to be allowed, of which one is enough, each with
+    /// the level of every faction in it, as the client counts them. Guild: the level it has to have.
+    /// </summary>
+    public sealed record Offer(int Tid, long Money)
+    {
+        /// <summary>It was for sale in the western version. Otherwise this is only the price of something that the client itself says a merchant has.</summary>
+        public bool Sold { get; init; }
+        public int[][] Coins { get; init; } = [];
+        public int[][][] Needs { get; init; } = [];
+        public int Guild { get; init; }
+        public Limit? Limit { get; init; }
+    }
+    /// <summary>So many of it in every span of milliseconds, counted from one moment on. Shared: for all characters of an account together. Id: several things can have one limit together.</summary>
+    public sealed record Limit(int Id, int Most, long Every, long Since, bool Shared);
 
     static readonly Lazy<File?> Read = new(() => Content.Bytes(FileName) is null ? null : Content.Load<File>(FileName));
     /// <summary>Other tables for a part of the self-test. Null inside of it: as if there were none.</summary>
@@ -134,6 +152,8 @@ static class Origin
     public static Plan? Of(int map) => Data?.Maps.GetValueOrDefault(map);
     public static Dictionary<string, JsonElement>? LookOf(int tid) => Data?.Looks.GetValueOrDefault(tid);
     public static double[]? SizeOf(int tid) => Data?.Sizes.GetValueOrDefault(tid);
+    public static IReadOnlyDictionary<int, Offer[]> Offers => Data?.Offers ?? [];
+    public static Offer? OfferOf(int shop, int tid) => Data?.Offers.GetValueOrDefault(shop)?.FirstOrDefault(o => o.Tid == tid);
     public static (Measures.Measure Own, Measures.Crowd Curves)? MeasureOf(int tid, int mode) =>
         Data is { } d && d.Measures.TryGetValue(((long)mode << 32) + tid, out var own) && own.Crowd >= 0 && own.Crowd < d.Crowds.Length ? (own, d.Crowds[own.Crowd]) : null;
     /// <summary>A difficulty without a line of its own has that of the one before it, as the table says itself.</summary>

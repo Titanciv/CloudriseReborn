@@ -64,6 +64,7 @@ sealed partial class Game
                         await CountActivity(c, Activities.Bounty, kind, stop);
                         await AstralVictory(c, kind, stop);
                         await AgendaVictory(c, kind, stop);
+                        GuildHunt(c, kind);
                         await Achieve(c, d => d.Count(Achievements.Enemy(kind)), stop);
                         if (c.Place.Copy is { } fought && Dungeons.All.ContainsKey(fought.Map)) 
                         {
@@ -87,6 +88,7 @@ sealed partial class Game
                         if (done.Kind == Activities.Random) await CountRandom(c, stop); else await CountActivity(c, done.Kind, done.What, stop);
                     await CountBosses(c, stop);
                     await CountVictories(c, stop);
+                    await TakeShares(c, stop);
                     await TakeLoot(c, stop);
                     if (c.BountyDay != Loot.Period(1, DateTime.Now)) { await SendBounties(c, stop); await SendSpirits(c, stop); await SendWorldBosses(c, stop); await SendVictories(c, stop); await SendActivities(c, stop); await SendCalendar(c, stop); if (c.Quests is { } journal) await SendBook(c, Friendship.Earned(journal), false, stop); await SendTreasures(c, stop); } // some can be hunted again
                     await ItemNews(c, stop);

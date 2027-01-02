@@ -26,6 +26,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 3 | 2 | [BOS-002](Tasks/BOS-002.md) · Give the raid bosses their own fights | in-progress | [BOS-001](Tasks/BOS-001.md) | T52, D14 |
 | 3 | 3 | [DNG-003](Tasks/DNG-003.md) · Play the dungeons of version 3 | in-progress | — | W79, W80 |
 | 5 | 1 | [PVP-001](Tasks/PVP-001.md) · Verify duel boundaries | in-progress | — | K08, S08 |
+| 5 | 2 | [GLD-001](Tasks/GLD-001.md) · Run guild activities and boss fights | in-progress | — | T40, S04, S05, S56 |
 
 ## Review and client retests
 
@@ -63,7 +64,7 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 | 4 | 2 | [EQP-002](Tasks/EQP-002.md) · Recover materials by dismantling gear | review | — | T28 |
 | 4 | 2 | [EQP-051](Tasks/EQP-051.md) · Restore the ladder of equipment | review | — | D55, K62, K63, K65, D65, B13 |
 | 4 | 2 | [EXP-001](Tasks/EXP-001.md) · Follow treasure maps and recover buried loot | review | — | T11 |
-| 4 | 2 | [VND-001](Tasks/VND-001.md) · Build the merchants that are still missing | review | — | B09, B11, B12 |
+| 4 | 2 | [VND-001](Tasks/VND-001.md) · Build the merchants that are still missing | review | — | B09, B11, B12, B55 |
 | 4 | 3 | [ACT-003](Tasks/ACT-003.md) · Collect daily sign-in rewards | review | — | T27 |
 | 4 | 3 | [EQP-005](Tasks/EQP-005.md) · Save and switch equipment sets | review | — | T59 |
 | 5 | 1 | [PVP-003](Tasks/PVP-003.md) · Enter arenas and earn currency | review | [PVP-001](Tasks/PVP-001.md) | T44 |
@@ -93,7 +94,9 @@ Now holds at most three tasks to build and one [play session](../06-Testing/Play
 
 ## Ready
 
-No tasks.
+| Phase | Priority | Task | Status | Depends on | Client checks |
+|---|---|---|---|---|---|
+| 4 | 2 | [EQP-007](Tasks/EQP-007.md) · Make equipment with the Book of Mysteries | ready | — | B56 |
 
 ## Blocked
 
@@ -107,7 +110,6 @@ No tasks.
 |---|---|---|---|---|---|
 | 2 | 1 | [BAL-001](Tasks/BAL-001.md) · Balance damage, healing and enemy difficulty | backlog | [CMB-003](Tasks/CMB-003.md) | T04, K19, K13, D09 |
 | 2 | 1 | [QST-001](Tasks/QST-001.md) · Verify quest offers on both maps | backlog | — | W02 |
-| 5 | 2 | [GLD-001](Tasks/GLD-001.md) · Run guild activities and boss fights | backlog | — | T40, S04, S05 |
 | 5 | 2 | [PVP-002](Tasks/PVP-002.md) · Fight team duels | backlog | [PVP-001](Tasks/PVP-001.md) | T43, S08 |
 | 5 | 2 | [PVP-004](Tasks/PVP-004.md) · Queue for battlegrounds | backlog | [PVP-003](Tasks/PVP-003.md) | T45 |
 | 5 | 3 | [GLD-002](Tasks/GLD-002.md) · Access guild land | backlog | — | T41, S05 |

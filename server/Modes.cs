@@ -91,10 +91,12 @@ static class Modes
         public int WaitSeconds { get; init; } = 30;
         public int CountdownSeconds { get; init; } = 10;
         public Rush.Settings Rush { get; init; } = new();
+        /// <summary>Leaves of Joy for everybody who has done something in a game, and two thirds more for the best of several. Only where their merchant is open.</summary>
+        public int Leaves { get; init; } = 15;
         /// <summary>What the host gives for a game, by its word, besides what it gives by itself.</summary>
         public IReadOnlyDictionary<string, Award[]> Prizes { get; init; } = Nothing;
         static readonly Dictionary<string, Award[]> Nothing = []; // one for all, so that two settings without prizes are equal
-        public bool Sensible => Closed is not null && Prizes is not null && WaitSeconds is >= 0 and <= 600 && CountdownSeconds is >= 3 and <= 60 && Rush is { Minutes: >= 1 and <= 240, Level: >= 0 and <= 390, Harder: >= 0 and <= 50 }
+        public bool Sensible => Closed is not null && Prizes is not null && Leaves is >= 0 and <= 1000 && WaitSeconds is >= 0 and <= 600 && CountdownSeconds is >= 3 and <= 60 && Rush is { Minutes: >= 1 and <= 240, Level: >= 0 and <= 390, Harder: >= 0 and <= 50, Tokens: >= 0 and <= 1000 }
             && Prizes.Values.All(list => list is not null && list.All(a => a is { Place: >= 0, Points: >= 0, Item: > 0, Count: >= 1 and <= 9999 }));
     }
     /// <summary>Place: the last one that gets it, 0 for everybody. Points: so many at least, in the Boss-Rush the bosses.</summary>
@@ -107,6 +109,9 @@ static class Modes
     }
     public static IEnumerable<(int Tid, int Count)> PrizesOf(Mode mode, int place, double points) =>
         Rules.Prizes.Where(p => p.Key.Equals(mode.Word, StringComparison.OrdinalIgnoreCase)).SelectMany(p => p.Value).Where(a => (a.Place == 0 || place <= a.Place) && points >= a.Points).Select(a => (a.Item, a.Count));
+    /// <summary>A later version gives 10 or 15 for a game and 15 or 25 to the winner, in a currency of its own. Here it is the one of the Leisureland merchant, as the western texts say.</summary>
+    public static IEnumerable<(int Tid, int Count)> LeavesFor(int place, double points, int players) =>
+        Rules.Leaves > 0 && points > 0 && Shops.HasLeisure ? [(OtherShops.Leaf, Rules.Leaves + (place == 1 && players > 1 ? Rules.Leaves * 2 / 3 : 0))] : [];
     internal static Settings? ForTest;
     public static Settings Rules => ForTest ?? Config.Now.Modes;
 

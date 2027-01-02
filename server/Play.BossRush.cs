@@ -125,4 +125,8 @@ sealed class BossRush : Play
     }
 
     public override string Result(Game.Contestant p) => $"{_times.Count} bosses in {Rush.Clock(_last)}";
+
+    /// <summary>Only in the order of the week, the same for everybody: of one's own choice they would be the easiest ones again and again.</summary>
+    internal static (int Tid, int Count)[] TokensFor(bool chosen, int bosses) => chosen || bosses == 0 || Rush.Rules.Tokens == 0 || !Shops.HasHeroes ? [] : [(OtherShops.HeroToken, Rush.Rules.Tokens * bosses)];
+    public override IEnumerable<(int Tid, int Count)> Prize(Game.Contestant p, int place) => TokensFor(_chosen, _times.Count);
 }

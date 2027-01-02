@@ -5,8 +5,8 @@ static class GuildRules
 {
     /// <summary>Weekly: paid for a week, not for good. Needs: another ability that comes first. Prop and Value: what the members get, for example 0.05.</summary>
     public sealed record Ability(bool Weekly, int Price, int Level, int Needs, int Pages, int Places, string Prop, double Value);
-    /// <summary>Total: how often it has to be done in a week for the reward of the guild. Pve and Pvp: how much each time adds to the activity, the other two what it adds to the member.</summary>
-    public sealed record Task(int Total, int Exp, int Tokens, int Pve, int Pvp, int MemberPve, int MemberPvp);
+    /// <summary>Total: how often it has to be done in a week for the reward of the guild. Pve and Pvp: how much each time adds to the activity, the other two what it adds to the member, who also gets as many contributions. Reputation: with his guild.</summary>
+    public sealed record Task(int Total, int Exp, int Tokens, int Pve, int Pvp, int MemberPve, int MemberPvp, int Reputation = 0);
     /// <summary>Reward of the guild when the activity of the week reaches this value.</summary>
     public sealed record Milestone(int At, int Exp, int Tokens);
     public sealed record File(SortedDictionary<int, long> Levels, SortedDictionary<int, Ability> Abilities, SortedDictionary<int, Task> Tasks, Milestone[] Milestones);

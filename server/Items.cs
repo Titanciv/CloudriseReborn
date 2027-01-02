@@ -257,6 +257,10 @@ sealed partial class Bag
     public bool NeverLed(int map, int tid) => !_claims.ContainsKey((map, SpiritCore, tid)) && !_claims.ContainsKey((map, SpiritAgain, tid));
 
     const int TitlePlace = -80, TitleWorn = -81;
+    /// <summary>What merchants only sell so many of in a span of time, by the number of the limit.</summary>
+    const int BoughtPlace = -220;
+    public int BoughtOf(int limit, long span) => Counted((0, BoughtPlace, limit), span);
+    public void CountBought(int limit, long span, int count) => _claims[(0, BoughtPlace, limit)] = span * PerPeriod + Math.Min(Counted((0, BoughtPlace, limit), span) + count, PerPeriod - 1);
     public const long ForGood = 1;
     public IEnumerable<(int Title, long Ends)> Titles() => _claims.Where(c => c.Key is { Map: 0, Mode: TitlePlace }).Select(c => (c.Key.Source, c.Value));
     /// <summary>Until when the character has this title, 0 if it has none.</summary>
@@ -996,6 +1000,16 @@ sealed partial class Bag
     {
         if (count < 1 || price < 0 || Money < price || Room(tid) < count) return false;
         Pay(-price);
+        Give(tid, count);
+        return true;
+    }
+
+    /// <summary>For money and several currencies at once. Everything or nothing.</summary>
+    public bool Buy(int tid, int count, long price, (int Tid, long Count)[] coins)
+    {
+        if (count < 1 || price < 0 || Money < price || Room(tid) < count || coins.Any(c => c.Count is < 1 or > int.MaxValue || Count(c.Tid) < c.Count)) return false;
+        foreach (var (coin, sum) in coins) Remove(coin, (int)sum);
+        if (price > 0) Pay(-price);
         Give(tid, count);
         return true;
     }

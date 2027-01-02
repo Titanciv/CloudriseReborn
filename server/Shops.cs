@@ -4,7 +4,7 @@ namespace CloudriseReborn;
 /// Merchants. Which shop sells what, and the prices, come from the client's tables. Where ordinary merchants stood is not in the client,
 /// so <see cref="Content"/> puts them around the travel point of each map. All others stand where its guide says.
 /// </summary>
-static class Shops
+static partial class Shops
 {
     /// <summary>Type is the client's number for the icon: 1 weapons, 2 armour, 3 food, 4 groceries. Repair: the factor for the price of repairs, 0 for none. Currency: the item it takes instead of money. Faction: whose window of reputation lists it. Without a currency it also asks for reputation with it.</summary>
     public sealed record Shop(string Name, int Type, int[] Goods, double Repair = 0, int Currency = 0, int Faction = 0)
@@ -56,8 +56,9 @@ static class Shops
     public const int Writ = 33554600;
 
     /// <summary>The shops of one of the two traders for equipment against players, with what he calls them. Empty for every other shop.</summary>
-    static (int Shop, string Name)[] Family(int shop) => ArenaShops.Traders.FirstOrDefault(t => t.Any(s => s.Shop == shop)) ?? [];
-    static bool IsArena(int shop) => Family(shop).Length > 0;
+    static (int Shop, string Name)[] Family(int shop) => ArenaShops.Traders.FirstOrDefault(t => t.Any(s => s.Shop == shop)) ?? OtherShops.With(shop, HasGoods);
+    /// <summary>Only one of the guild managers has goods, as in the original.</summary>
+    static (int Shop, string Name)[] Family((Quests.Npc Npc, int Id, Shop Shop) m) => m.Id == Guild && m.Npc.Tid != OtherShops.GuildMerchant ? [] : [.. Family(m.Id).Select(s => (s.Shop, Called(s.Shop, s.Name)))];
     // Our own prices, no source names any. The original let somebody earn a few thousand writs a week.
     static bool ForDuels(int tid) => Equips.Of(tid) is { Pvp: true };
     static int EquipmentWrits(int tid) => (tid >> 24 == 5 ? 2400 : 1200) * (Equips.Of(tid)!.Level >= 255 ? 2 : 1);
@@ -85,7 +86,7 @@ static class Shops
         return Math.Max(1, (int)Math.Round(price * Worth(currency) * Config.Now.Merchants.Prices));
     }
 
-    static bool Sells(int id) => Config.Now.Merchants.Enabled || Data.Shops.GetValueOrDefault(id) is not ({ Currency: > 0 } or { Faction: > 0 });
+    static bool Sells(int id) => OtherShops.All.Contains(id) ? Config.Now.Merchants is { Enabled: true, Original: true } && Origin.Offers.ContainsKey(id) : Config.Now.Merchants.Enabled || Data.Shops.GetValueOrDefault(id) is not ({ Currency: > 0 } or { Faction: > 0 });
 
     const int BankType = 7, PostType = 8, GuildType = 22;
     public const int OpenBank = 1;
@@ -117,10 +118,10 @@ static class Shops
         if (Of(c.Place, uid) is not { } m || c.Items is not { } bag) return false;
         if (m.Id == Bank) { await SharedBank.Ask(c, uid, stop); return true; }
         if (m.Id == Post) { await c.Send(stop, Mail.Open, uid); return true; }
+        if (Family(m) is { Length: > 0 } several) { await AskArena(c, uid, several, stop); return true; }
         if (m.Id == Guild) { await c.Send(stop, Guilds.Open, uid); return true; }
         if (m.Id == Smith) { await c.Send(stop, Forge.Open, uid); return true; }
         if (m.Id == GuildBank) return false; // Game opens it, it needs to know the guild
-        if (Family(m.Id) is { Length: > 0 } several) { await AskArena(c, uid, several, stop); return true; }
         if (m.Id == Auction) { if (Config.Now.Auction.Enabled) await c.Send(stop, AuctionHouse.Open, uid); return true; }
         await Present(c, bag, uid, m.Id, m.Shop, stop);
         return true;
@@ -128,7 +129,7 @@ static class Shops
 
     static Task Present(Connection c, Bag bag, long uid, int id, Shop shop, CancellationToken stop) =>
         c.Send(stop, Open, new LuaTable().Set("name", new LText(shop.Name)).Set("type", shop.Type).Set("repair_coef", shop.Repair)
-            .Set("purchase_restrictions_info", new LuaTable()).Set("repurchase_items", bag.Sold()).Set("is_debris_shop", false).Set("goods", Rows(id, shop)), uid, id);
+            .Set("purchase_restrictions_info", LimitsOf(id, shop, bag)).Set("repurchase_items", bag.Sold()).Set("is_debris_shop", false).Set("goods", Rows(id, shop)), uid, id);
 
     /// <summary>
     /// One trader with several shops asks which it shall be, like the warehouse keeper. How the original led there is not in the client.
@@ -151,22 +152,24 @@ static class Shops
     /// <summary>True if this answer was for a trader with several shops.</summary>
     public static async Task<bool> AnswerArena(Connection c, long trader, long answer, CancellationToken stop)
     {
-        if (Of(c.Place, trader) is not { } m || !IsArena(m.Id)) return false;
+        if (Of(c.Place, trader) is not { } m || Family(m).Length == 0) return false;
         c.Keeper = null;
-        if (Family(m.Id).Any(s => s.Shop == answer)) await ShowArena(c, trader, (int)answer, stop);
+        if (Family(m).Any(s => s.Shop == answer)) await ShowArena(c, trader, (int)answer, stop);
         return true;
     }
 
-    static Task ShowArena(Connection c, long trader, int shop, CancellationToken stop) => c.Items is { } bag ? Present(c, bag, trader, shop, Find(shop), stop) : Task.CompletedTask;
+    static Task ShowArena(Connection c, long trader, int shop, CancellationToken stop) => shop == Guild ? c.Send(stop, Guilds.Open, trader) : c.Items is { } bag ? Present(c, bag, trader, shop, Find(shop), stop) : Task.CompletedTask;
 
     static LuaTable Rows(int id, Shop shop) => new([.. shop.Goods.Select((tid, i) =>
     {
         if (Treasures.Kinds.FirstOrDefault(k => k.Item == tid) is { } map) return MapRow(id, i + 1, map);
-        var (currency, count) = CoinsFor(shop, tid);
-        var row = new LuaTable().Set("id", i + 1).Set("tid", tid).Set("price", currency == 0 ? MoneyPrice(shop, tid) : 0).Set("shop_id", id).Set("bundle", 1);
-        if (currency != 0) row.Set("currency1_tid", currency).Set("currency1_count", count);
+        var (money, coins) = PriceOf(id, shop, tid);
+        var row = new LuaTable().Set("id", i + 1).Set("tid", tid).Set("price", money).Set("shop_id", id).Set("bundle", 1);
+        foreach (var (n, coin) in coins.Index()) row.Set($"currency{n + 1}_tid", coin.Tid).Set($"currency{n + 1}_count", coin.Count);
         // A list of ways to be allowed, each with a level for every faction in it
-        if (NeedOf(shop, tid) is { } need) row.Set("rep_restriction", new LuaTable(new LuaTable().Set((long)need.Faction, (long)need.Level)));
+        if (NeedsOf(id, shop, tid) is { Length: > 0 } ways) row.Set("rep_restriction", new LuaTable([.. ways.Select(way => { var all = new LuaTable(); foreach (var need in way) all.Set((long)need.Faction, (long)need.Level); return (object?)all; })]));
+        if (GuildFor(id, tid) is > 0 and var least) row.Set("guild_lv_restriction", (long)least);
+        if (OfferOf(id, tid)?.Limit is { } limit) row.Set("restriction_id", (long)limit.Id);
         return (object?)row;
     })]);
 
@@ -203,13 +206,14 @@ static class Shops
 
     /// <summary>Whether the player stands at this merchant. The client sends NPC and shop with everything it does there.</summary>
     static Shop? Visited(Connection c, long? uid, long? shop) => uid is { } u && Of(c.Place, u) is { } m && Near(c.Place, m.Npc)
-        ? m.Id == shop ? m.Shop : Family(m.Id).Any(s => s.Shop == shop) ? Find((int)shop) : null : null;
+        ? m.Id == shop ? m.Shop : Family(m).Any(s => s.Shop == shop) ? Find((int)shop) : null : null;
 
     /// <summary>The factor for the price of repairs at this merchant, null if the player is not there or it repairs nothing.</summary>
     public static double? RepairAt(Connection c, long? uid, long? shop) => Visited(c, uid, shop) is { Repair: > 0 } s ? s.Repair : null;
 
     /// <summary>Returns what the player has to know if nothing was bought. The client itself checks money and room.</summary>
-    public static string? Buy(Connection c, long? uid, long? shop, long? id, long? count)
+    /// <param name="guild">The level of the buyer's guild, 0 without one.</param>
+    public static string? Buy(Connection c, long? uid, long? shop, long? id, long? count, int guild = 0)
     {
         if (Visited(c, uid, shop) is not { } s || id is not { } n || n < 1 || n > s.Goods.Length || count is not (> 0 and <= 999)) { c.Log("Purchase refused"); return null; }
         int tid = s.Goods[n - 1];
@@ -219,8 +223,8 @@ static class Shops
             c.Log(refused is null ? $"Bought {count} treasure maps {tid}" : $"Treasure map {tid}: {refused}");
             return refused;
         }
-        var (currency, each) = CoinsFor(s, tid);
-        if (NeedOf(s, tid) is { } need && c.Quests?.Standing.Meets(need) != true) return $"This needs level {need.Level - Reputations.Hidden} of the reputation with this faction.";
+        var (money, coins) = PriceOf((int)shop!, s, tid);
+        if (Refusal(c, (int)shop, s, tid, count.Value, guild) is { } reason) return reason;
         if (Items.UseOf(tid) is { Collection: > 0, CollectionExperience: 0 } collects) // for good, a second one would be lost
         {
             if (c.Collected?.Takes(collects) != true) return "You already have this collection or your character cannot use it yet.";
@@ -231,7 +235,7 @@ static class Shops
             if (!Game.MayGetPortrait(c, portrait)) return "You already have this portrait or your character cannot use it.";
             if (count != 1 || c.Items!.Count(tid) > 0) return "One of these is enough.";
         }
-        if (currency != 0 || s.ForFriends)
+        if (coins.Length > 0 || s.ForFriends || OfferOf((int)shop, tid) is not null)
         {
             // These are for good, a second one would be lost
             if (Items.UseOf(tid) is { } use && (use.Mount != 0 || use.Exterior != 0 || use.Pet != 0 || use.Title != 0))
@@ -242,13 +246,17 @@ static class Shops
                 if (count != 1 || c.Items!.Count(tid) > 0) return "One of these is enough.";
             }
         }
-        if (currency != 0)
+        if (!c.Items!.Buy(tid, (int)count, money * count.Value, [.. coins.Select(coin => (coin.Tid, coin.Count * count.Value))]))
         {
-            if (c.Items!.Buy(tid, (int)count, currency, each * count.Value)) { c.Log($"Bought {count} of {tid} for {each * count} of {currency}"); return null; }
-            c.Log($"Buying {tid} is not possible: not enough of {currency} or no room");
-            return "You do not have enough of this currency or your bag is full.";
+            c.Log($"Buying {tid} is not possible: not enough of {(coins.Length == 0 ? "money" : string.Join(", ", coins.Select(coin => coin.Tid)))} or no room");
+            return coins.Length == 0 ? null : "You do not have enough of this currency or your bag is full.";
         }
-        if (!c.Items!.Buy(tid, (int)count, MoneyPrice(s, tid) * count.Value)) c.Log($"Buying {tid} is not possible: not enough money or room");
+        if (coins.Length > 0) c.Log($"Bought {count} of {tid} for {string.Join(", ", coins.Select(coin => $"{coin.Count * count} of {coin.Tid}"))}{(money > 0 ? $" and {money * count}" : "")}");
+        if (OfferOf((int)shop, tid)?.Limit is { } limit)
+        {
+            c.Items.CountBought(limit.Id, SpanOf(limit), (int)count);
+            c.Post(World.ScriptFrame, Pickle.Pack(LimitNews, (long)limit.Id, (long)LeftOf(c.Items, limit), null));
+        }
         return null;
     }
 
@@ -278,11 +286,11 @@ static class Shops
 /// </summary>
 static class ArenaShops
 {
-    public const int ForMoney = 1316, ForWrits = 1317, ForSeals = 1320;
+    public const int ForMoney = 1316, ForWrits = 1317, ForSeals = 1320, ForSealsAlone = 1321;
     public static readonly (int Shop, string Name)[][] Traders =
     [
         [(ForMoney, "Equipment for money (item level 235)"), (ForWrits, "Equipment for writs (240 to 245)"), (1318, "Advanced equipment for writs (255)"), (1319, "Jewellery for writs (245 to 255)")],
-        [(ForSeals, "Equipment for seals of the arena"), (1321, "Advanced equipment for seals of the arena")],
+        [(ForSeals, "Equipment for seals of the arena"), (ForSealsAlone, "Advanced equipment for seals of the arena")],
     ];
     public static readonly int[] All = [.. Traders.SelectMany(t => t).Select(s => s.Shop)];
     /// <summary>What a shop takes, 0 for money.</summary>

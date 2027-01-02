@@ -28,6 +28,8 @@ static class Rush
         public int Minutes { get; init; } = 20;
         public int Level { get; init; }
         public int Harder { get; init; }
+        /// <summary>Hero Tokens for every boss in the order of the week, where their shop is open. Never equipment.</summary>
+        public int Tokens { get; init; } = 5;
     }
     public static Settings Rules => Modes.Rules.Rush;
 

@@ -35,6 +35,7 @@
 | 210 / 652 | Server | Skills |
 | 530 / 112 | Server | Recommendations |
 | 188 | Server | Weekly tasks |
+| 756 | Server | The bounty of the week for task 8: map and NPC, and the same for a second kind of boss that the western window does not show |
 | 107 / 276 / 317 / 691 | Server | Progress, activity and rewards |
 | 285, 295 / 389 | Server | Bank open and updates |
 | 599 / 79 | Server | Pages and permissions |

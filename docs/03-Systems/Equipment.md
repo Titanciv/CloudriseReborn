@@ -3,7 +3,7 @@ id: SYS-EQUIPMENT
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: 0eb64d65407752aafd3fd06d1a522ddc72a05bf2c23cd32cf015d842e683bf69
+source_digest: 7cbd7692dbc4898836871cac1c24f3a81c849704a1855b1e8a5d5fe157362135
 review_interval_days: 30
 sources: [server/Suites.cs, server/Content.Suites.cs, server/SelfTest.Suites.cs, server/Forge.cs, server/Gems.cs, server/Game.Forge.cs, server/Equips.cs, server/Shops.cs, server/SelfTest.Forge.cs]
 tests: [B04, B05, B07, B13, K62, D65]
@@ -118,7 +118,7 @@ Counted on 2026-12-30 from the export. Levels are those the client shows. Every 
 - The five hard modes list no equipment of their own but a Lucky Soul Crystal. Its text in the client says that it is exchanged for the box with a piece of item level 180 or 195 in the shop of the Arcane Codex (秘文册). It had no use here until 2026-12-30. That window is not built yet. With `gear.sellSupplies` grocers take one crystal for one box, the place and the number are our own rule.
 - Between character levels 38 and 72 there is only item level 165. Nothing in the client fills that gap apart from boxes and equipment against players.
 - A whole set of average pieces costs about 6,000 to repair when it is fully worn out, a quest gives 500 at normal rates.
-- Missing: the Arcane Codex itself. In the client it is a window with shops for item level 225 to 270, all 162 pieces of each are listed. Its currency came from dungeons and daily tasks, prices are unknown. The levels of fortune (机缘) that a piece can have are missing as well.
+- Missing: the Arcane Codex itself, in the English client the Book of Mysteries. Everything about it that is known now, with its prices, stands in [EQP-007](../05-Development/Tasks/EQP-007.md). The levels of fortune (机缘) that a piece can have are missing as well.
 
 Public sources: [Arcane Codex](https://wiki.biligame.com/gjqtwiki/秘文册) (last edited 2021, without prices), [guide for dungeons](https://wiki.biligame.com/gjqtwiki/历世引导). Neither mentions the crystals. The first one also describes what secures raid drops: two pieces in eight bosses, and one after four defeats of the same boss. Ours is one after four bosses without any, see [Loot](Loot.md#fairness).
 

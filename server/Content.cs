@@ -12,7 +12,7 @@ using Table = Dictionary<object, object?>;
 static partial class Content
 {
     const int UnknownGift = 16794217; // lies in the boxes of the calendar, but the client does not say what is in it. Nothing would happen with it here
-    public const int Version = 158; // raise it when the exported files change, then they are created again
+    public const int Version = 159; // raise it when the exported files change, then they are created again
     static readonly int[] StartQuests = [2932, 2933, 2934, 2935, 2936];
 
     /// <summary>Set by hand: who appears in the vision of the mausoleum, along the dry corridor of its floor (see Game.Mausoleum), at least 3 m from the ponds beside it.
@@ -357,7 +357,7 @@ static partial class Content
         var abilities = Each(t["guild_ability"], a => new GuildRules.Ability(a.GetValueOrDefault("is_vitality") is true, Int(a, "vitality_price"), Int(Sub(a, "targets"), "guild_lv"), Int(Sub(a, "targets"), "buy_ability"),
             Int(Sub(a, "guild_rewards"), "bank_page"), Int(Sub(a, "guild_rewards"), "member_capacity"), Str(Sub(a, "member_rewards"), "reward_prop1"), Num(Sub(a, "member_rewards"), "reward_prop_value1")));
         var tasks = Each(t["guild_quest"], q => new GuildRules.Task(Int(q, "target_total"), Int(q, "target_guild_exp"), Int(q, "target_guild_vitality"), Int(q, "pve_quest_progress"), Int(q, "pvp_quest_progress"),
-            Int(q, "member_vitality_pve"), Int(q, "member_vitality_pvp")));
+            Int(q, "member_vitality_pve"), Int(q, "member_vitality_pvp"), Int(q, "member_repute")));
         GuildRules.Milestone[] stones = [.. t["guild_quest_progress"].Values.OfType<Table>().Select(m => new GuildRules.Milestone(Int(m, "quest_progress"), Int(m, "guild_exp"), Int(m, "guild_vitality"))).OrderBy(m => m.At)];
         var levels = new SortedDictionary<int, long>(t["guild_lv"].Where(l => l.Key is long && l.Value is long).ToDictionary(l => (int)(long)l.Key, l => (long)l.Value!));
         Program.Log($"{levels.Count + 1} guild levels, {abilities.Count} abilities, {tasks.Count} tasks");
@@ -1098,6 +1098,12 @@ static partial class Content
                 if (!from.Merchants.TryGetValue(one.Map, out var goods)) from.Merchants[one.Map] = goods = [];
                 goods[one.Npc] = one.Shop;
             }
+            foreach (var (map, npc, place) in LeisureMerchants(from))
+            {
+                put(map, npc, place);
+                if (!from.Merchants.TryGetValue(map, out var fun)) from.Merchants[map] = fun = [];
+                fun[npc] = OtherShops.Leisure;
+            }
             foreach (var (map, npc, place) in AcademyMerchants(from))
             {
                 put(map, npc, place);
@@ -1197,7 +1203,7 @@ static partial class Content
         Write("gestures.json", new Gestures.File(new(own), Gestures.GuessActs.ToDictionary(id => id, id => Act(id) ?? throw new InvalidDataException($"gesture {id} is missing")), Act(Gestures.Map)));
     }
 
-    static void WriteShops(Source from) => Write("shops.json", new { shops = ShopContent(from.Tables), merchants = from.Merchants, reputation = ReputationScrolls(from.Tables), supplies = Supplies(from.Tables) });
+    static void WriteShops(Source from) => Write("shops.json", new { shops = ShopContent(from.Tables, from.Original?.Offers), merchants = from.Merchants, reputation = ReputationScrolls(from.Tables), supplies = Supplies(from.Tables) });
 
     /// <summary>The shops for reputation and of the homestead, of which only the recipe scrolls are taken.</summary>
     static readonly int[] ScrollShops = [37, 39, 51, 1267];
@@ -1451,7 +1457,7 @@ static partial class Content
     /// The goods of the common shops and of those in <see cref="CoinShops"/>. The client lists with every item where to buy it. The other
     /// shops for reputation, events and arenas are left out.
     /// </summary>
-    static object ShopContent(Dictionary<string, Table> t)
+    static object ShopContent(Dictionary<string, Table> t, SortedDictionary<int, Origin.Offer[]>? offers)
     {
         var goods = new Dictionary<int, SortedSet<(int Level, int Tid)>>();
         foreach (var s in t["item_source"].Values.OfType<Table>())
@@ -1478,7 +1484,7 @@ static partial class Content
             var row = Sub(t["shops"], (long)one.Shop);
             // For the classes that came later the client lists no goods. They get what all other classes have in common.
             var own = goods.GetValueOrDefault(one.Shop, []).Select(g => g.Tid).ToArray();
-            if (own.Length == 0) own = [.. ClassShops.Select(s => goods.GetValueOrDefault(s, []).Select(g => g.Tid)).Aggregate((a, b) => a.Intersect(b))];
+            if (own.Length == 0 && offers?.ContainsKey(one.Shop) != true) own = [.. ClassShops.Select(s => goods.GetValueOrDefault(s, []).Select(g => g.Tid)).Aggregate((a, b) => a.Intersect(b))];
             shops[one.Shop] = new(Str(row, "name"), Int(row, "type"), [.. own.Where(i => IsOfUse(t, i)).Order()], Num(row, "repair_coef"), one.Currency, one.Currency == 0 ? FactionOf(t, one.Shop) : 0);
             Program.Log($"Shop {one.Shop}: {shops[one.Shop].Goods.Length} goods, faction {shops[one.Shop].Faction}, by {one.Npc} on map {one.Map}");
         }
@@ -1491,6 +1497,7 @@ static partial class Content
                 ArenaShops.CurrencyOf(id));
             Program.Log($"Shop {id}: {shops[id].Goods.Length} goods against players");
         }
+        AddOffers(t, shops, offers);
         // The smith sells nothing, here is only what the map calls that kind of service
         long smith = (t.GetValueOrDefault("npc_function") ?? []).Where(f => f.Key is long && f.Value is Table row && new[] { "炼铸", "强化", "铸造" }.Any(Str(row, "name").Contains)).Select(f => (long)f.Key).Order().FirstOrDefault(1);
         shops[CloudriseReborn.Shops.Smith] = new("", (int)smith, [], 0);

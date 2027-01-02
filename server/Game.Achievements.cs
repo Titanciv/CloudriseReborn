@@ -45,12 +45,14 @@ sealed partial class Game
     /// <summary>A dungeon that is no raid counts once for every run, however it tells that it is over.</summary>
     async Task CountRun(Connection c, Instance copy, CancellationToken stop)
     {
+        GuildRun(copy);
         if (!Dungeons.IsRaid(copy.Book) && copy.See($"counted/{Pid(c.Selected!)}")) await Achieve(c, d => d.Count(Achievements.SmallDungeon), stop);
     }
 
     /// <summary>A boss of a raid counts once until its rewards reset: "without having beaten it before" says the client.</summary>
     async Task CountRaidBoss(Connection c, Instance copy, int tid, CancellationToken stop)
     {
+        GuildBoss(copy, tid);
         const int Remembered = 2000; // added to the difficulty, beside what gave reputation
         if (!Dungeons.IsRaid(copy.Book) || c.Items is not { } bag || !Dungeons.All[copy.Book].Stops.Any(s => s.Bosses.Any(b => b.Tid == tid))) return;
         long period = Loot.Period(Dungeons.All[copy.Book].Modes[copy.Difficulty].Refresh, DateTime.Now);

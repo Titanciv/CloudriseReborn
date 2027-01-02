@@ -18,6 +18,7 @@ static partial class Content
         {
             from.Original = OriginalContent(tables, from.Tables["scene"].Keys.OfType<long>().Select(id => (int)id), tid => Sub(from.Tables["new_npcs"], (long)tid), skill => Sub(from.Tables["skill"], (long)skill) is not null,
                 map => Int(Sub(from.Tables["scene"], (long)map), "type") == 1, map => IsLater(from, map));
+            from.Original = from.Original with { Offers = Optional<SortedDictionary<int, Origin.Offer[]>>("What the shops of the original asked", [], () => OfferContent(tables, HasOffers, tid => Sub(from.Tables["items"], (long)tid) is not null, CoinNamed(from.Tables["items"]))) };
             Write(Origin.FileName, from.Original, true);
             return null;
         });

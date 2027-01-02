@@ -3,7 +3,7 @@ id: SYS-MODES
 type: system
 implementation: partial
 reviewed_at: 2027-01-02
-source_digest: c4293b48925045ff3a75f0126154fd94c0136879044f14e075d758aab3809ebc
+source_digest: 87321ad51048cf6fe5feff5c4a5e0b74f3b9e344c80c93f75d75271c8887c462
 review_interval_days: 30
 sources: [server/Modes.cs, server/Game.Modes.cs, server/Fight.Modes.cs, server/Content.Modes.cs, server/Play.SkyRace.cs, server/Play.CloudRun.cs, server/Play.Horde.cs, server/Play.BossRush.cs, server/Play.Snow.cs, server/Play.Pumpkins.cs, server/Rush.cs]
 tests: [T47, T48, W82, W83, W84, W85, W86]
@@ -52,6 +52,7 @@ Twenty minutes, one boss of the small dungeons after the other, all on extreme, 
 
 - `!play rush` takes the order of this week. It is the same on every server, and the best groups of the week stand in `!play rush top`. The week begins on Thursday, like that of the original.
 - `!play rush 3 7 12` takes only the bosses one chooses. Such a run does not count for the list. `!play rush list` has their numbers.
+- Every boss in the order of the week gives five Hero Tokens, where the [Hero Token Shop](Vendors.md#as-in-the-original) is open: a horse, titles and portraits, never equipment. Bosses of one's own choice give none.
 - The record is `rush-record.json` in the data folder. ([Rush.cs](../../server/Rush.cs))
 
 ## Settings
@@ -65,10 +66,11 @@ Under `modes` in `server.json`, all of them optional. The [window of the game ma
 | `closed` | Words of games nobody can play | none |
 | `waitSeconds` | How long the last one who signed up waits for more | 30 |
 | `countdownSeconds` | The countdown before a game | 10 |
+| `leaves` | Leaves of Joy for everybody who has done something in a game, and two thirds more for the best of several. Only on a server whose [Leisureland Shop](Vendors.md#as-in-the-original) is open | 15 |
 | `prizes` | What the host gives for a game, by its word: a list of `{ "item": 123, "count": 1, "place": 3, "points": 5 }`. Without `place` everybody gets it, with `points` whoever has at least so many. In the Boss-Rush the points are the bosses | none |
-| `rush` | `minutes` of fighting, `level` of equipment every boss is made for at least, `harder`: so many levels more with each boss that has fallen | 20, 0, 0 |
+| `rush` | `minutes` of fighting, `level` of equipment every boss is made for at least, `harder`: so many levels more with each boss that has fallen, `tokens` for each of them | 20, 0, 0, 5 |
 
-What the original gave for its games came from its server and is not in the client. Until somebody finds it out a game has no prize of its own.
+What the original gave for its games came from its server. The texts of the western client name Leaves of Joy as the currency of this side of the game, and a later version gives 10 or 15 of its own currency for a game and 15 or 25 to the winner (`leisure/leisure_activity.tab`). That is where our number comes from. Without the merchant for these leaves a game has no prize of its own.
 
 ## A new game
 

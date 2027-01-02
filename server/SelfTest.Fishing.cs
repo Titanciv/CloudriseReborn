@@ -12,6 +12,7 @@ static partial class SelfTest
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(360)); // a bite takes six to eight seconds even with the best rod
         try
         {
+            using var guessing = new Guessing(); // the merchant with our own prices, those of the original have a test of their own
             Directory.CreateDirectory(dir);
             FishingRules();
             await FishingTrip(dir, new Accounts(dir), stop.Token);

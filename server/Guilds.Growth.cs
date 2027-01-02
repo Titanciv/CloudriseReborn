@@ -9,7 +9,7 @@ sealed partial class Guilds
         OnlyWeekly = -2515775521577540076, VotedAlready = 283608959585465995, NotVoted = 601821654764538290;
     static readonly TimeSpan AbilityTime = TimeSpan.FromDays(7), MostAbilityTime = TimeSpan.FromDays(28); // the client's own
 
-    /// <summary>The tasks that something here counts for. The others need dungeons, arenas or events.</summary>
+    /// <summary>The tasks of one member alone. Those of a group are in Guilds.Together, the remaining ones need battlefields or the events of a guild.</summary>
     public const int DailyLogin = 1, QuestDone = 3, NewMemberQuest = 13, NewMemberLevel = 14;
 
     // ---- time: a day begins at 6 in the morning, a week on Thursday, as the texts of the client say
@@ -105,6 +105,9 @@ sealed partial class Guilds
     static long PagesOf(Guild g) => 1 + g.Abilities.Sum(a => (long)(GuildRules.Abilities.GetValueOrDefault(a.Id)?.Pages ?? 0));
     static long PlacesOf(IEnumerable<int> abilities) => Capacity + abilities.Sum(a => (long)(GuildRules.Abilities.GetValueOrDefault(a)?.Places ?? 0));
     static long PlacesOf(Guild g) => PlacesOf(g.Abilities.Select(a => a.Id));
+
+    /// <summary>The level of his guild, 0 without one.</summary>
+    public int LevelOf(long pid) { lock (_lock) return GuildOf(pid)?.Level ?? 0; }
 
     /// <summary>Whether the guild of this player has the ability now.</summary>
     public bool Has(long pid, int ability) { lock (_lock) return GuildOf(pid) is { } g && Active(g, ability); }
@@ -203,14 +206,18 @@ sealed partial class Guilds
     /// <summary>The client counts a member as new for a week. The founder is not one.</summary>
     static bool IsNew(Guild g, long pid) => g.Members.First(m => m.Pid == pid) is { Rank: not 1 } m && m.Joined > DateTime.UtcNow.AddDays(-7);
 
-    Guild Count(Guild g, long pid, int task)
+    Guild Count(Guild g, long pid, int task) => Count(g, [pid], task);
+
+    /// <param name="pids">The members who have done it, which counts as one time.</param>
+    Guild Count(Guild g, long[] pids, int task, bool won = true)
     {
         if (GuildRules.Tasks.GetValueOrDefault(task) is not { } kind) return g;
         long before = g.Tasks.GetValueOrDefault(task), count = Math.Min(before + 1, kind.Total);
         long top = GuildRules.Milestones.Max(m => m.At), activity = Math.Min(top, g.Activity + (g.Kind == 2 ? kind.Pvp : kind.Pve));
-        var m = g.Members.First(x => x.Pid == pid);
-        var member = m with { Points = Math.Min(1_000_000, m.Points + (g.Kind == 2 ? kind.MemberPvp : kind.MemberPve)), Seen = task == DailyLogin ? Today : m.Seen };
-        var now = g with { Activity = activity, Tasks = new Dictionary<int, long>(g.Tasks) { [task] = count }, Members = [.. g.Members.Select(x => x.Pid == pid ? member : x)] };
+        // The client names the same share for both kinds of guilds, one of the two columns is empty for what only one kind does
+        int share = won ? Math.Max(kind.MemberPve, kind.MemberPvp) : 1;
+        var now = g with { Activity = activity, Tasks = new Dictionary<int, long>(g.Tasks) { [task] = count },
+            Members = [.. g.Members.Select(m => !pids.Contains(m.Pid) ? m : m with { Points = Math.Min(1_000_000, m.Points + share), Seen = task == DailyLogin ? Today : m.Seen })] };
         if (before < kind.Total && count == kind.Total) now = Rewarded(now, kind.Exp, kind.Tokens);
         var reached = GuildRules.Milestones.Index().Where(x => g.Activity < x.Item.At && activity >= x.Item.At).ToArray();
         foreach (var (_, stone) in reached) now = Rewarded(now, stone.Exp, stone.Tokens);
@@ -218,7 +225,11 @@ sealed partial class Guilds
         if (count != before) TellAll(now, 0, TaskCount, g.Id, (long)task, count);
         if (activity != g.Activity) TellAll(now, 0, ActivityNow, g.Id, (long)g.Kind, activity);
         foreach (var (i, _) in reached) TellAll(now, 0, MilestoneReached, (long)i + 1);
-        if (member.Points != m.Points) TellAll(now, 0, Changed, g.Id, new LuaTable().Set("pid", pid).Set("round_vitality", Points(member.Points)));
+        foreach (var (was, m) in g.Members.Zip(now.Members))
+        {
+            if (m.Points != was.Points) TellAll(now, 0, Changed, g.Id, new LuaTable().Set("pid", m.Pid).Set("round_vitality", Points(m.Points)));
+            if (pids.Contains(m.Pid)) playing(m.Pid)?.Guild.Earned.Enqueue((share, won ? kind.Reputation : 1));
+        }
         TellGrowth(g, now);
         return now;
     }
@@ -240,6 +251,7 @@ sealed partial class Guilds
         LuaTable counts = new(), stones = new();
         foreach (var (task, count) in g.Tasks) counts.Set(task, count);
         foreach (var (i, stone) in GuildRules.Milestones.Index()) if (g.Activity >= stone.At) stones.Set(i + 1, true);
+        TellWanted(c);
         Tell(c, AllTasks, g.Id, g.Kind == 1 ? g.Activity : 0L, g.Kind == 2 ? g.Activity : 0L, counts, stones);
     }
 }

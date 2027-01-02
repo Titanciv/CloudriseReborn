@@ -4,6 +4,16 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 ## 2027-01-02
 
+- New: **Spend your Hero Tokens** The Hero Token Shops, the Alliance Merchant and the Leisureland Shop are open in Cloudrise, with a horse, titles, portraits and looks for weapons.
+  - Only on a server with the [tables of the original](docs/03-Systems/Vendors.md#as-in-the-original), nothing else names their goods. Shops 1281, 1299 and 1314 for the tokens of extreme bosses, 1200 for contributions to a guild, 1267 for Leaves of Joy, which the small games give (`modes.leaves`, 15). The Boss-Rush gives five Hero Tokens for every boss in the order of the week (`modes.rush.tokens`). B55.
+  - A merchant with several shops asks which one. Limits for a week or for good are kept with the character (`purchase_restrictions_info`, 644).
+
+- Improved: **Merchants ask what they asked in the western version** Money, tokens and the reputation they want are those of the original at 32 merchants.
+  - Optional like all tables of the original server. Its lines are marked for the version they are meant for, 1220 prices replace our estimates. Money and two currencies at once, several ways to be allowed, the level of a guild. `merchants.original` false is the old way. Export 159.
+
+- New: **Your guild counts what you do together** Small dungeons, raid bosses, arena matches and the boss of the week count for the tasks of your guild, and everybody who helped gets Alliance Contribution and reputation with it.
+  - Once for a group of five of whom more than half are in the guild, companions included. The client names the boss of the week in the task (756). [Tasks of the week](docs/03-Systems/Guilds.md#tasks-of-the-week), `guild.smallGroup` and `guild.largeGroup` for small servers. GLD-001, S56.
+
 - New: **Hide and seek with pumpkins** Turn into a candle or a bucket at the banquet of Halloween and hide, or throw pumpkins and shoot arrows until everybody is found. Type `!play pumpkins`.
   - Great Golden Pumpkins Banquet, search 215, map 2053. Skills, bodies and flight are programs of the client, things and sweets lie where the original had them, the rules are what players wrote in 2021 and 2022. EVT-005, W86.
   - For every game to come: any body (`Wear`), being out without being dead, a second energy with its bar, a bright edge around a thing, hooks for skills and hits.

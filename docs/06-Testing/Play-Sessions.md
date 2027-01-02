@@ -14,14 +14,14 @@ Everything that is built but not confirmed in the client, bundled into evenings.
 | Moving, windows and biographies | K01, K02, K06, K07, K55, K93, W08, W14, W52, W53, W55, W56, W59, W60, W61, W62, W63, W64, W65, W66, W67, W68, W69, W70, W71, W72, W73, W74, W75, W76, W15, W16, W18, W19, W21 |
 | Dungeons | D12, D02, D13, D15, D08, D52, D57, D60, W57, D98, D99, W80, W81 |
 | Equipment | B07, B04, B05, B06, B51, B52, T30 |
-| Crafting and shop | B01, B02, B03, B53, B54, B08, W03, W04, W05 |
+| Crafting and shop | B01, B02, B03, B53, B54, B55, B56, B08, W03, W04, W05 |
 
 ## Two players
 
 | Session | Cases |
 |---|---|
 | Start here: one dungeon together | T08, K08, K17, K13, S09, D11, D04, D01, D51, D54, D58, D61, D62, D63, D64, D65, D66, D67, D68, D69, D70, D71, D72, D73, D74, D75, D76, D77, D78, D79, D80, D81, D82, D83, D84, D85, D86, D87, D88, D89, D90, D91, D92, D93, D94, D95, D96, D97 |
-| Fighting together | S08, K16, D10, K54, K57, K59, D56, D59, S51, S52, S53, S54, S55, T44, T02, T03 |
+| Fighting together | S08, K16, D10, K54, K57, K59, D56, D59, S51, S52, S53, S54, S55, S56, T44, T02, T03 |
 | Trade, mail before auctions | S02, S03, T09, S06 |
 | Contacts and the window of the game master | S01, S04, S07, S10, W07, W09, W06, T63, W51, W54 |
 

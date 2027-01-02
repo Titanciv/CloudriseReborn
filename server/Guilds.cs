@@ -45,6 +45,8 @@ sealed partial class Guilds(IStorage store, Func<long, Connection?> playing, Fun
         // The rest belongs to the lock of Guilds
         public bool IsOpen, Announced, Told, Shown; // Told: the client heard of every change. Shown: it still has a guild, maybe an old one
         public long AtBank; // the guild whose bank its window shows, 0 for none
+        /// <summary>What the player gets for his part in the tasks. The game gives it, which has his bag.</summary>
+        public readonly System.Collections.Concurrent.ConcurrentQueue<(int Coins, int Reputation)> Earned = [];
         public Badge Entered = Badge.None; // what its own figure was built with
     }
 

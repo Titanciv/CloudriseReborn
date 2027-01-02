@@ -71,7 +71,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 | 4 | 2 | [BNK-001](Tasks/BNK-001.md) · Share storage between characters on one account | review | — | T33, B06 |
 | 4 | 2 | [EQP-002](Tasks/EQP-002.md) · Recover materials by dismantling gear | review | — | T28 |
 | 4 | 2 | [EQP-051](Tasks/EQP-051.md) · Restore the ladder of equipment | review | — | D55, K62, K63, K65, D65, B13 |
-| 4 | 2 | [VND-001](Tasks/VND-001.md) · Build the merchants that are still missing | review | — | B09, B11, B12 |
+| 4 | 2 | [VND-001](Tasks/VND-001.md) · Build the merchants that are still missing | review | — | B09, B11, B12, B55 |
 | 4 | 3 | [EQP-005](Tasks/EQP-005.md) · Save and switch equipment sets | review | — | T59 |
 
 ## Life skills
@@ -90,6 +90,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 |---|---|---|---|---|---|
 | 4 | 1 | [ACT-001](Tasks/ACT-001.md) · Track daily and weekly activities | review | — | T10 |
 | 4 | 1 | [REP-001](Tasks/REP-001.md) · Build reputation with the factions | review | — | W15, W14 |
+| 4 | 2 | [EQP-007](Tasks/EQP-007.md) · Make equipment with the Book of Mysteries | ready | — | B56 |
 | 4 | 3 | [ACT-003](Tasks/ACT-003.md) · Collect daily sign-in rewards | review | — | T27 |
 | 6 | 1 | [ACH-001](Tasks/ACH-001.md) · Build achievements | review | — | W14, W68 |
 | 6 | 1 | [COL-001](Tasks/COL-001.md) · Build collections | review | — | W72, W21 |
@@ -107,7 +108,7 @@ Who is on what: `git branch -r`. Push a branch of your own before you begin, see
 |---|---|---|---|---|---|
 | 3 | 1 | [GRP-002](Tasks/GRP-002.md) · Advertise parties and accept applicants | review | — | T35, D05 |
 | 3 | 2 | [GRP-003](Tasks/GRP-003.md) · Replace missing dungeon players | review | [GRP-001](Tasks/GRP-001.md) | T36, D05, D07 |
-| 5 | 2 | [GLD-001](Tasks/GLD-001.md) · Run guild activities and boss fights | backlog | — | T40, S04, S05 |
+| 5 | 2 | [GLD-001](Tasks/GLD-001.md) · Run guild activities and boss fights | in-progress | — | T40, S04, S05, S56 |
 | 5 | 3 | [GLD-002](Tasks/GLD-002.md) · Access guild land | backlog | — | T41, S05 |
 | 5 | 3 | [GLD-003](Tasks/GLD-003.md) · Investigate guild wars | backlog | [GLD-001](Tasks/GLD-001.md) | T42 |
 | 5 | 3 | [GRP-004](Tasks/GRP-004.md) · Keep a fixed team | backlog | [GRP-002](Tasks/GRP-002.md) | T57 |

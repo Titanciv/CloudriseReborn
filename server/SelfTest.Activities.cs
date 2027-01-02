@@ -16,6 +16,8 @@ static partial class SelfTest
             ActivityRules();
             await DailyLife(dir, new Accounts(dir), stop.Token);
             SignInRules();
+            OfferTables();
+            await OfferLife(Directory.CreateDirectory(Path.Combine(dir, "offers")).FullName, stop.Token);
             TitleRules();
             await TitleLife(Directory.CreateDirectory(Path.Combine(dir, "titles")).FullName, stop.Token);
             await SignInLife(Directory.CreateDirectory(Path.Combine(dir, "calendar")).FullName, stop.Token);
