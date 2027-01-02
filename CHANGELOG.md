@@ -80,6 +80,8 @@ Neueste Einträge oben. „Bestätigt“ heißt: am echten Client gesehen.
 
 - Improved: **One interruption is enough for somebody alone** A boss never asks for more interruptions than there are players to fight him.
   - `counter_level` of a skill, at least two in the original. K95.
+- Improved: **Heroic Event checks** Automated tests now check shared progress after each enemy falls.
+  - OPS-006 waits for each listed enemy to appear and checks both runs of the daily event with its regular goal.
 
 - Improved: **Tested player limit** New servers now allow up to 300 simultaneous connections by default.
   - OPS-001: All eight half-hour local load tests finished without disconnects. Explicit limits still apply. The test does not predict internet performance.
